@@ -1,8 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader"
 import { WAITLIST_URL, REPO_URL } from "@/lib/site"
 
-// DRAFT COPY for review: every string on this page is a working draft, not approved.
-
 const PILLARS = [
   {
     name: "Humans plan and decide",
@@ -147,7 +145,11 @@ export default function Home() {
             </div>
             <div className="space-y-4 text-lg text-muted-foreground">
               <p>
-                chytr is source-available under the Functional Source License (FSL-1.1-ALv2); each release becomes
+                chytr is source-available under the{" "}
+                <a href="/license" className="text-foreground underline underline-offset-4">
+                  Functional Source License (FSL-1.1-ALv2)
+                </a>
+                ; each release becomes
                 Apache 2.0 after two years. Run it yourself, read the code, and bring the agents you already use.
               </p>
               <p>
@@ -177,7 +179,12 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 font-mono text-sm text-muted-foreground sm:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/chytr-wordmark-light.svg" alt="chytr.ai" className="h-6 w-auto" />
-          <span>© {new Date().getFullYear()} chytr</span>
+          <div className="flex items-center gap-5">
+            <a href="/license" className="underline underline-offset-4 hover:text-foreground">
+              License
+            </a>
+            <span>© {new Date().getFullYear()} chytr</span>
+          </div>
         </div>
       </footer>
     </>

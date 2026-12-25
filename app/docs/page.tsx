@@ -34,16 +34,27 @@ export default function DocsIndexPage() {
         {sections.map((section) => (
           <section key={section.id}>
             <h2 className="mb-3 text-xl font-semibold text-foreground">{section.title}</h2>
-            <ul className="space-y-3">
-              {section.pages.map((page) => (
-                <li key={page.href}>
-                  <Link href={page.href} className="font-medium text-primary underline underline-offset-2">
-                    {page.title}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">{page.description}</p>
-                </li>
+            <div className="space-y-6">
+              {section.groups.map((group, index) => (
+                <div key={group.path.join("/") || `group-${index}`}>
+                  {group.path.length > 0 ? (
+                    <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                      {group.path.join(" · ")}
+                    </h3>
+                  ) : null}
+                  <ul className="space-y-3">
+                    {group.pages.map((page) => (
+                      <li key={page.href}>
+                        <Link href={page.href} className="font-medium text-primary underline underline-offset-2">
+                          {page.title}
+                        </Link>
+                        <p className="text-sm text-muted-foreground">{page.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
         ))}
       </div>

@@ -40,33 +40,48 @@ function NavLinks({ sections }: DocsNavProps) {
           {section.comingSoon ? (
             <p className="mb-2 mt-1 text-xs text-muted-foreground">Coming soon</p>
           ) : null}
-          <ul className="space-y-1">
-            {section.pages.map((page) => {
-              if (!page.listed) {
-                return (
-                  <li key={page.slug} className="px-2 py-1.5 text-sm text-muted-foreground">
-                    {page.title}
-                  </li>
-                )
-              }
-              const current = isCurrent(pathname, page.href)
-              return (
-                <li key={page.href}>
-                  <Link
-                    href={page.href}
-                    aria-current={current ? "page" : undefined}
-                    className={`block rounded-md px-2 py-1.5 text-sm ${
-                      current
-                        ? "bg-muted font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    {page.title}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          {section.groups.map((group, index) => {
+            const top = group.path[0] ?? null
+            const previousTop = index > 0 ? section.groups[index - 1].path[0] ?? null : null
+            const sub = group.path.slice(1).join(" · ")
+            return (
+              <div key={group.path.join("/") || `group-${index}`} className={index > 0 ? "mt-3" : ""}>
+                {top && top !== previousTop ? (
+                  <p className="mb-1 px-2 text-sm font-semibold text-foreground">{top}</p>
+                ) : null}
+                {sub ? (
+                  <p className="mb-1 px-2 text-xs font-medium text-muted-foreground">{sub}</p>
+                ) : null}
+                <ul className={`space-y-1 ${top ? "border-l border-border pl-2" : ""}`}>
+                  {group.pages.map((page) => {
+                    if (!page.listed) {
+                      return (
+                        <li key={page.slug} className="px-2 py-1.5 text-sm text-muted-foreground">
+                          {page.title}
+                        </li>
+                      )
+                    }
+                    const current = isCurrent(pathname, page.href)
+                    return (
+                      <li key={page.href}>
+                        <Link
+                          href={page.href}
+                          aria-current={current ? "page" : undefined}
+                          className={`block rounded-md px-2 py-1.5 text-sm ${
+                            current
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                          }`}
+                        >
+                          {page.title}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )
+          })}
         </div>
       ))}
     </nav>

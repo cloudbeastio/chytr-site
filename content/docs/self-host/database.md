@@ -34,24 +34,29 @@ The CLI applies `supabase/migrations` in filename order and records them in `sup
 
 The baseline needs the extensions listed in [Requirements](/docs/self-host/requirements). A local `supabase start` provides all of them.
 
+## Local stack
+
+From the repo root, `supabase start` applies `00000000000000_baseline.sql`, then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
+
 ### Known issue: placeholder owner id
 
-The baseline contains no real user id, but about 40 functions and 12 column defaults still refer to a fixed placeholder owner id instead of `app_settings.owner_user_id`. On a fresh install this shows up as:
+The baseline contains no real user id, but about 40 functions and 12 column defaults still refer to a fixed placeholder owner id instead of `app_settings.owner_user_id`. The self-host seed creates the one default project `task_create` uses, after `bootstrap_owner`. A later **New project** from the UI is a different path:
 
 - **New project** in chytr does not create the project. It creates a pending `project_create` approval, and approving it creates another pending approval instead of the project. The project gate exempts only the placeholder id, not your owner.
-- Creating a project fails outright until the `projects_creation_gate` actor exists in `ops.agent_actors`. The baseline ships that table empty.
+- The baseline migration still ships `ops.agent_actors` empty. The self-host seed registers `projects_creation_gate` so that diverted approval can be written.
 
-Until these are fixed in the baseline, a fresh install cannot create its first project from the UI. There is no supported workaround in this preview.
+The seed's default project is what the first `task_create` uses. Extra projects from the UI stay on this gate until the placeholder owner id is fixed in the baseline.
 
-This section will be removed when a release fixes the baseline.
 
-`db push` does not run `supabase/seed.sql`. `supabase db reset` does, but the shipped seed is empty, so either path gives an empty install. Neither path creates a user. See [First user](/docs/self-host/first-user).
+`db push` does not run `supabase/seed.sql`. `supabase start` and `supabase db reset` do. The seed inserts the three domains and the `projects_creation_gate` actor. It also sets `feature.cockpit_four_destinations` and `feature.cockpit_task_first` to `true` in `app_settings`, so a new install starts on the New UI. It skips the default project until `bootstrap_owner` has created the auth user, then a second run of the same file fills `public.projects` and `app_settings.default_project_id`. Neither path creates a user. See [First user](/docs/self-host/first-user).
 
 ## Edge Functions
 
 Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
 
 > The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
+
+**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows, the Queues screen and the `cron` jobs exist in the schema, but nothing ticks them on a fresh install. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
 
 ### Authentication
 
@@ -71,6 +76,8 @@ The auth modes in the table below are:
 - **User JWT.** A signed-in user, validated with `auth.getUser`.
 - **PAT or OAuth.** A personal access token or an OAuth token for an MCP client.
 - **HMAC.** A GitHub webhook signature.
+- **Svix signature.** The signed webhook headers Resend sends, checked against the stored webhook secret.
+- **Shared secret.** An `x-newsletter-signup-secret` header, compared in constant time against the stored signup secret.
 
 A call that fails every mode gets a 401.
 
@@ -78,7 +85,7 @@ A call that fails every mode gets a 401.
 
 | Function | What it does | Kind | Auth | Secrets and config it reads |
 |---|---|---|---|---|
-| `mcp` | The MCP server: tools for tasks, approvals, entities, search, files, and more | User-facing | PAT or OAuth | `MCP_RESOURCE_URL`, `MCP_PUBLIC_ORIGIN`, `MCP_AUTH_SERVER`, `COCKPIT_APP_URL`, `CHYTR_URL`, `CHYTR_API_KEY` (optional, best-effort) |
+| `mcp` | The MCP server: tools for tasks, approvals, entities, search, files, and more | User-facing | PAT or OAuth | `MCP_RESOURCE_URL`, `MCP_PUBLIC_ORIGIN`, `MCP_AUTH_SERVER`, `MCP_AUTO_ACTOR`, `COCKPIT_APP_URL`, `CHYTR_URL`, `CHYTR_API_KEY` (optional, best-effort) |
 | `auth-pages` | Serves the sign-in, token, account, integrations, and MCP consent pages | User-facing | Public HTML; the pages call Supabase Auth | `AUTH_PAGES_HTML`, `PUBLIC_BASE_URL`, `SUPPORT_EMAIL` |
 | `auth-token` | Password and email-code sign-in for the auth pages | User-facing | Public endpoint, validates credentials | none beyond platform keys |
 | `auth-pat` | Creates and manages personal access tokens | User-facing | User JWT | `AUTH_ALLOWED_ORIGINS` |
@@ -86,30 +93,30 @@ A call that fails every mode gets a 401.
 | `cockpit-api` | chytr reads, notification resolve, and redirect info | User-facing | User JWT (OAuth client tokens are rejected) | platform keys |
 | `search` | Semantic search over the RAG index | User-facing | User JWT (OAuth client tokens are rejected) | platform keys |
 | `task-close-gate` | Checks linked pull requests, merges them, and closes a task | User-facing | User JWT | GitHub App values below |
-| `github-repo-status` | Refreshes the cached repo, pull request, and branch state; archive action | User-facing and worker | User JWT, or cron secret or service key for reconcile. Archive needs a user JWT | `GITHUB_ORG`, GitHub App values below |
+| `github-repo-status` | Refreshes the cached repo, pull request, and branch state; archive action | User-facing and worker | User JWT, or cron secret or service key for reconcile. Archive needs a signed-in admin user | `GITHUB_ORG`, GitHub App values below |
 | `github-webhook` | Receives GitHub App webhooks to keep the pull request cache current | Webhook | HMAC (`X-Hub-Signature-256`) | `GITHUB_WEBHOOK_SECRET` |
-| `newsletter-subscribe` | Server-to-server signup; screens email, throttles 5/hr/IP, finds or creates contact, adds to default campaign and its Resend segment, sends welcome email | Webhook | Shared secret (`x-newsletter-signup-secret`) | `resend.signup_shared_secret`, Resend API key (chytr Settings > Integrations, not env vars) |
-| `newsletter-webhook` | Receives Resend webhooks (contact.updated, contact.deleted, email.bounced, email.complained) and syncs member status (unsubscribed, bounced, complained) | Webhook | Svix signature | `resend.webhook_secret` (chytr Settings > Integrations) |
-| `resend-publisher` | Every 15 min claims due approved items, sends test copy to `resend.test_recipient`, creates and sends Resend Broadcast to campaign segment; never approves | Worker | Cron secret or service key | Resend API key, `resend.test_recipient` (chytr Settings > Integrations) |
 | `voice-pages` | Serves the voice agent page | User-facing | Public HTML | `AUTH_PAGES_HTML` |
 | `voice-token` | Mints a short-lived PAT and an xAI client secret for the voice page | User-facing | User JWT | `XAI_API_KEY`, `XAI_SKILL_COLLECTION_ID` |
 | `record-update` | chytr entity edits that write to a GitHub wiki repository and mirror to Postgres | User-facing | User JWT | GitHub OAuth values, `GITHUB_ORG` |
 | `agent-bus` | HTTP facade for the agent message bus | Worker or client | Cron secret or service key. Reads and ack also accept an admin user | platform keys |
-| `cb-activity-classifier` | Labels activities with a quality class and work type | Worker | Cron secret or service key | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `CB_ROUTINES_REPO`, `CB_ROUTINES_REF`, `CB_ROUTINES_SKILL_BASE_URL` |
-| `cb-activity-process` | Per-activity processing: links, merge proposals, signals | Worker | Cron secret or service key | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `CB_ROUTINES_REPO`, `CB_ROUTINES_REF`, `CB_ROUTINES_SKILL_BASE_URL` |
-| `decision-worker` | Drains the decision job queue | Worker | Cron secret or service key | `ANTHROPIC_API_KEY` |
+| `cb-activity-classifier` | Labels activities with a quality class and work type | Worker | Cron secret or service key | The stored Anthropic key (see Secrets), `ANTHROPIC_MODEL`, `CB_ROUTINES_REPO`, `CB_ROUTINES_REF`, `CB_ROUTINES_SKILL_BASE_URL` |
+| `cb-activity-process` | Per-activity processing: links, merge proposals, signals | Worker | Cron secret or service key | The stored Anthropic key (see Secrets), `ANTHROPIC_MODEL`, `CB_ROUTINES_REPO`, `CB_ROUTINES_REF`, `CB_ROUTINES_SKILL_BASE_URL` |
+| `decision-worker` | Drains the decision job queue | Worker | Cron secret or service key | The stored Anthropic key (see Secrets) |
 | `enrichment-worker` | Drains the enrichment queue: link, enrich, web enrich, sentiment, scorecard | Worker | Cron secret or service key | `EXA_API_KEY`, `ENRICHMENT_WORKER_BATCH`, `CB_SCORECARD_ENABLED` |
 | `extraction-route` | Runs extraction for one activity, called by a database trigger | Worker | Cron secret or service key | platform keys |
 | `icp-scoring-worker` | Re-scores accounts against the active ICP version | Worker | Cron secret or service key | `XAI_API_KEY` |
 | `ingestion-worker` | Drains the Gmail and Calendar ingestion queue | Worker | Cron secret or service key | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `INGESTION_WORKER_BATCH` |
 | `google-sync` | Hourly poll that enqueues Gmail and Calendar ingestion per connection | Worker | Cron secret or service key | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` |
-| `notion-sync` | Readiness-gated poll of a Notion meeting-notes database | Worker | Cron secret, service key, or admin user | `NOTION_INTEGRATION_TOKEN`, `NOTION_MEETING_NOTES_DB_ID`, `MEETING_POLL_DRY_RUN`, `MEETING_POLL_DISPATCH`, `MEETING_POLL_SETTLE_MINUTES`, `MEETING_POLL_MAX_DISPATCH` |
+| `notion-sync` | Saves Notion meeting notes that have a summary and are not yet stored. Compares the full list on each run | Worker | Cron secret, service key, or admin user | `NOTION_INTEGRATION_TOKEN`, `NOTION_MEETING_NOTES_DB_ID`, `NOTION_MEETING_BLOCK_VERSION`, `MEETING_POLL_MODE`, `MEETING_POLL_DRY_RUN`, `MEETING_POLL_SETTLE_MINUTES`, `MEETING_POLL_MAX_SAVE_PER_TICK`, `MEETING_POLL_TIME_BUDGET_MS`, `MEETING_POLL_FETCH_BODY` |
 | `rag-worker` | Chunks and embeds content into the RAG index | Worker | Cron secret or service key | `RAG_WORKER_BATCH` |
 | `skill-sync` | Uploads skill markdown to an xAI collection | Worker | Cron secret or service key | `XAI_API_KEY`, `XAI_MANAGEMENT_API_KEY`, `XAI_SKILL_COLLECTION_ID`, `SKILL_SYNC_BATCH` |
 | `pgflow-step-worker` | Executes workflow step tasks | Worker | Cron secret or service key | platform keys |
 | `backfill-orchestrator` | Manual backfill of ingestion processing and embeddings | Operator | Service key | platform keys |
 | `search-maintenance` | Daily, weekly, and monthly search index maintenance | Worker | Service key only | platform keys |
-| `entity-extractor` | Retired. A no-op stub that returns `{"ok":true,"retired":true}` | None | Service key | none |
+| `newsletter-subscribe` | Records a newsletter signup sent by your website's server, then adds the contact to the Resend segment and sends the welcome email | Server-to-server | Shared secret | `NEWSLETTER_SIGNUP_SECRET`, `RESEND_API_KEY` |
+| `newsletter-webhook` | Receives Resend webhooks and marks subscribers unsubscribed, bounced, or complained | Webhook | Svix signature | `RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY` |
+| `resend-publisher` | Sends approved, scheduled newsletter issues as Resend broadcasts | Worker | Cron secret or service key | `RESEND_API_KEY` |
+| `entity-extractor` | Retired. A no-op stub that returns `{"ok":true,"retired":true,"entities_linked":0}` | None | Service key | none |
 
 Platform keys are `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_SECRET_KEY`. Supabase injects them into every function. You do not set them.
 
@@ -117,7 +124,8 @@ Notes on specific functions:
 
 - **`record-update`** reads a wiki entity file from a GitHub repository with the signed-in user's GitHub OAuth token, patches it, commits it, and mirrors the change into Postgres. The repository name is fixed in code and the owner comes from `GITHUB_ORG`. A standalone install has no such repository, so do not deploy this function unless you maintain a repository with that layout. chytr does not need it to load.
 - **`cb-activity-classifier` and `cb-activity-process`** fetch their prompt text as markdown from a GitHub repository at run time. A 404 or a network failure falls back to a bundled copy for known prompts. Set `CB_ROUTINES_SKILL_BASE_URL` to host the files yourself. Check this behavior on your project before trusting it.
-- **`notion-sync`** defaults to a dry run that writes nothing, and it never dispatches work unless you ask. See Notion below.
+- **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work. See Notion below.
+- **`newsletter-subscribe`, `newsletter-webhook`, and `resend-publisher`** were written for the publisher's own newsletter. The welcome email and the broadcast footer name the publisher's site in code. Read `supabase/functions/_shared/resendNewsletter.ts` and change that text before you send anything with them.
 - **`entity-extractor`** does nothing. Deploying it is harmless and unnecessary.
 
 ### What to deploy
@@ -137,14 +145,14 @@ Add the group for each feature you turn on:
 | Provider connect in Settings | `oauth-integrations` |
 | GitHub pull request tracking and task close | `github-webhook`, `github-repo-status`, `task-close-gate` |
 | Notion meeting notes | `notion-sync` |
-| Newsletter (Resend) | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` |
+| Newsletter through Resend | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` |
 | Voice | `voice-pages`, `voice-token`, `skill-sync` |
 | Workflows | `pgflow-step-worker` |
 | ICP scoring | `icp-scoring-worker` |
 | Agent message bus | `agent-bus` |
 | Operator tools | `backfill-orchestrator`, `search-maintenance` |
 
-Deploy functions by name rather than all at once. `supabase/config.toml` still contains blocks for functions that do not ship, and a full `supabase functions deploy` has not been run against a clean project.
+Deploy functions by name rather than all at once. A bare `supabase functions deploy` uploads every function under `supabase/functions`. That is the intended end state, but it has not been run against a clean project.
 
 ### How workers are scheduled
 
@@ -181,7 +189,7 @@ select cron.schedule(
 );
 ```
 
-There is no supported schedule list yet for the activity classifier, activity processor, decision worker, ICP scoring worker, or pgflow step worker. This release ships no cron jobs for them. Until a schedule is published, run them on demand or pick your own cadence and watch the Queues and Logs screens.
+There is no supported schedule list yet for the activity classifier, activity processor, decision worker, ICP scoring worker, pgflow step worker, or newsletter publisher. This release ships no cron jobs for them. Until a schedule is published, run them on demand or pick your own cadence and watch the Queues and Logs screens.
 
 Some of these workers also read a `routine_config` row by name and skip with `reason: disabled` if it is missing or disabled. Check that the rows you need exist before you schedule a routine worker.
 
@@ -191,9 +199,10 @@ Set function secrets with `supabase secrets set NAME=<value>`. Never commit a va
 
 Most provider secrets can also be stored in the app. The LLMs and Integrations screens write them for a user or for the workspace, and Vault holds the stored value. A function resolves a secret in this order: the signed-in user's value, the workspace value, the legacy Vault store, then the environment variable named below. An error in that lookup falls back to the environment. The Supabase platform keys are never resolved this way. They stay in the environment.
 
+**The Anthropic key is the exception.** It has one home: **Organization → Administration → Integrations** (`/settings/integrations`), where it is stored in Vault. Functions do not read `ANTHROPIC_API_KEY` from the environment, so setting it as a function secret has no effect. Without a stored key, the activity pipeline and the decision worker report a missing key.
+
 | Name | Used by | Required |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | `cb-activity-classifier`, `cb-activity-process`, `decision-worker` | Required for the activity pipeline |
 | `ANTHROPIC_MODEL` | `cb-activity-classifier`, `cb-activity-process` | Optional. Overrides the model |
 | `XAI_API_KEY` | `voice-token`, `skill-sync`, `icp-scoring-worker` | Optional. Voice, skill sync, ICP scoring |
 | `XAI_MANAGEMENT_API_KEY` | `skill-sync` | Optional |
@@ -208,18 +217,22 @@ Most provider secrets can also be stored in the app. The LLMs and Integrations s
 | `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state |
 | `NOTION_INTEGRATION_TOKEN` (alias `NOTION_INTERNAL_TOKEN`) | `notion-sync` | Required for Notion |
 | `NOTION_MEETING_NOTES_DB_ID` | `notion-sync` | Optional. Overrides the database id |
+| `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
+| `RESEND_WEBHOOK_SECRET` | `newsletter-webhook` | Required if you deploy the webhook |
+| `NEWSLETTER_SIGNUP_SECRET` | `newsletter-subscribe` | Required if you deploy the signup endpoint |
 | `OAUTH_INTEGRATIONS_REDIRECT_URI` | `oauth-integrations` | Optional. Overrides the callback URL |
 | `OAUTH_UI_RETURN_ORIGINS` | `oauth-integrations` | Optional. Extra allowed chytr origins, comma separated |
 | `COCKPIT_ORIGIN` | `oauth-integrations` | Set this to your chytr origin. The default points at the original deployment |
 | `COCKPIT_APP_URL` | `mcp` and shared links | Optional. Origin for chytr deep links. Falls back to `MCP_PUBLIC_ORIGIN` |
 | `MCP_RESOURCE_URL`, `MCP_PUBLIC_ORIGIN`, `MCP_AUTH_SERVER` | `mcp` | Optional. Public URLs advertised to MCP clients |
+| `MCP_AUTO_ACTOR` | `mcp` | Optional. `off` stops the server from inferring which agent runtime made a call |
 | `AUTH_ALLOWED_ORIGINS` | `auth-pat`, `auth-token`, `voice-token` | Optional. CORS origins, comma separated |
 | `AUTH_PAGES_HTML` | `auth-pages`, `voice-pages` | Optional. Set `true` with a custom domain to serve `text/html` |
 | `PUBLIC_BASE_URL`, `SUPPORT_EMAIL` | `auth-pages` | Optional. Shown on the pages |
 | `CB_ROUTINES_REPO`, `CB_ROUTINES_REF`, `CB_ROUTINES_SKILL_BASE_URL` | `cb-activity-classifier`, `cb-activity-process` | Optional. Where prompt markdown is fetched from |
 | `CB_SCORECARD_ENABLED` | `enrichment-worker` | Optional. `true` turns on scorecard jobs |
 | `RAG_WORKER_BATCH`, `INGESTION_WORKER_BATCH`, `ENRICHMENT_WORKER_BATCH`, `SKILL_SYNC_BATCH` | the matching worker | Optional. Batch sizes, capped at 50 |
-| `MEETING_POLL_DRY_RUN`, `MEETING_POLL_DISPATCH`, `MEETING_POLL_SETTLE_MINUTES`, `MEETING_POLL_MAX_DISPATCH` | `notion-sync` | Optional. Poll behavior |
+| `MEETING_POLL_MODE`, `MEETING_POLL_DRY_RUN`, `MEETING_POLL_SETTLE_MINUTES`, `MEETING_POLL_MAX_SAVE_PER_TICK`, `MEETING_POLL_TIME_BUDGET_MS`, `MEETING_POLL_FETCH_BODY`, `NOTION_MEETING_BLOCK_VERSION` | `notion-sync` | Optional. Sync behavior |
 | `GOOGLE_OAUTH_SCOPES`, `X_OAUTH_SCOPES`, `GITHUB_OAUTH_SCOPES` | `oauth-integrations` | Optional. Override the default scopes |
 
 chytr loads without any of the optional ones. The related screens stay idle.
@@ -257,7 +270,7 @@ Create a GitHub OAuth App. Set its callback URL to the same `oauth-integrations`
 3. Set `NOTION_MEETING_NOTES_DB_ID` to that database's id. Without it the function uses a default id from the original deployment.
 4. Deploy `notion-sync`.
 
-The poll defaults to a dry run that writes nothing and dispatches nothing. A request body of `{"dry_run": false}` or the `MEETING_POLL_DRY_RUN=false` variable turns writes on. Dispatching a note to an agent is a separate switch, `dispatch` or `MEETING_POLL_DISPATCH`. The agent dispatch functions do not ship, so leave dispatch off.
+The sync defaults to a dry run that writes nothing. A request body of `{"dry_run": false}` or the `MEETING_POLL_DRY_RUN=false` variable turns writes on. Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not start agent work. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
 
 ### xAI voice
 
@@ -265,7 +278,7 @@ Deploy `voice-pages` and `voice-token`. Set `XAI_API_KEY`. Set `XAI_SKILL_COLLEC
 
 ### LLM providers
 
-Set `ANTHROPIC_API_KEY` for the activity pipeline, or enter the key on the LLMs screen. Set `XAI_API_KEY` if you use xAI routes. `EXA_API_KEY` enables web enrichment.
+Store the Anthropic key on the Integrations screen for the activity pipeline. It is not read from the environment. Set `XAI_API_KEY` if you use xAI routes. `EXA_API_KEY` enables web enrichment.
 
 ### X
 

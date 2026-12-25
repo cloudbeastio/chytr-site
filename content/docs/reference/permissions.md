@@ -16,7 +16,7 @@ One permission layer, built on permission sets, covers the app and the API. A pe
 
 **Planned.** A signed-in user's API token inherits that user's full permission set, the same set the app uses.
 
-**Today.** `app_settings.feature.permission_sets_users` is on in production, so user grants are live. A fresh database still seeds the flag off, so check it before relying on this on a new deployment. With the flag on:
+**Today.** `app_settings.feature.permission_sets_users` gates user grants. A fresh database seeds the flag off, so turn it on before you rely on this. With the flag on:
 
 - `user_effective_scopes` returns the read-only floor (`pat_scopes.oauth_default`), plus the scopes of every set assigned to the user, plus the scopes of every set bundled by a [profile](#profiles) assigned to the user. The `admin` set contributes no scopes.
 - A user JWT on `POST /api/mcp` is gated by that union. If the resolver fails, the server falls closed to the read floor.

@@ -16,40 +16,75 @@
 
 ## Features
 
+### Home
+
 - [The New UI](https://chytr.ai/docs/features/new-ui)
 - [Dash](https://chytr.ai/docs/features/dash)
 - [Search](https://chytr.ai/docs/features/search)
+
+### Inbox
+
 - [Approvals](https://chytr.ai/docs/features/approvals)
+
+### Work
+
 - [Tasks](https://chytr.ai/docs/features/tasks)
+
+### Organization · Strategy
+
 - [Goals](https://chytr.ai/docs/features/goals)
+
+### Organization · Departments · Sales
+
 - [Campaigns](https://chytr.ai/docs/features/campaigns)
 - [Pipeline](https://chytr.ai/docs/features/pipeline)
 - [Deals](https://chytr.ai/docs/features/deals)
 - [Products](https://chytr.ai/docs/features/products)
+
+### Organization · Departments · Marketing
+
 - [Content](https://chytr.ai/docs/features/content)
 - [ICP](https://chytr.ai/docs/features/icp)
 - [Assets](https://chytr.ai/docs/features/assets)
+
+### Organization · Departments · Operations & Product
+
 - [Calendar](https://chytr.ai/docs/features/calendar)
 - [Work items](https://chytr.ai/docs/features/work-items)
 - [Pull requests](https://chytr.ai/docs/features/pull-requests)
 - [GitHub](https://chytr.ai/docs/features/github)
+
+### Organization · Departments · Support
+
 - [Cases](https://chytr.ai/docs/features/cases)
+
+### Organization · Workforce
+
 - [Users and members](https://chytr.ai/docs/features/users)
 - [Connecting agents](https://chytr.ai/docs/features/agents)
 - [Desks](https://chytr.ai/docs/features/desks)
 - [Permission sets](https://chytr.ai/docs/features/permission-sets)
+
+### Organization · Knowledge
+
 - [Accounts](https://chytr.ai/docs/features/accounts)
 - [Contacts](https://chytr.ai/docs/features/contacts)
 - [Activities](https://chytr.ai/docs/features/activities)
 - [Meetings and extraction](https://chytr.ai/docs/features/meetings)
 - [Territories](https://chytr.ai/docs/features/territories)
 - [Knowledge](https://chytr.ai/docs/features/knowledge)
+
+### Organization · Automations
+
 - [Routines](https://chytr.ai/docs/features/routines)
 - [LLMs](https://chytr.ai/docs/features/llms)
 - [Classifiers](https://chytr.ai/docs/features/classifiers)
 - [Decision flows](https://chytr.ai/docs/features/decision-flows)
 - [Decisions](https://chytr.ai/docs/features/decisions)
 - [Workflows](https://chytr.ai/docs/features/workflows)
+
+### Organization · Administration
+
 - [Integrations](https://chytr.ai/docs/features/integrations)
 - [API keys](https://chytr.ai/docs/features/api-keys)
 - [Domains](https://chytr.ai/docs/features/domains)

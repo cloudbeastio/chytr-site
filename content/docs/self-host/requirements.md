@@ -27,7 +27,7 @@ The database ships as one migration, `supabase/migrations/00000000000000_baselin
 | CLI | Supabase CLI, for `link`, `db push`, and `functions deploy` |
 | Local stack | Docker, only if you run `supabase start` on a machine |
 
-Clone this repository to get `apps/cockpit` and `supabase/`. No public clone URL is published with this preview.
+Clone the repository to get `apps/cockpit` and `supabase/`.
 
 ## Extensions the migrations enable
 
@@ -48,7 +48,7 @@ Not yet verified on a fresh project: that a new hosted Supabase project allows e
 
 ## What you do not get
 
-A self-host starts as your project. You do not receive another operator's accounts, mail, meetings, or approval history. `supabase/seed.sql` is intentionally empty, so a local `supabase start` or `supabase db reset` gives the same empty install as `db push`. Read [Database and Edge Functions](/docs/self-host/database) before you run it.
+A self-host starts as your project. You do not receive another operator's accounts, mail, meetings, or approval history. `supabase/seed.sql` is the self-host seed, not a migration: three domains (`ld`, `cb`, `shared`), the `projects_creation_gate` actor, and, once an auth owner exists, one default project. `supabase start` runs it. Run it again after [First user](/docs/self-host/first-user). Read [Database and Edge Functions](/docs/self-host/database) before you run it.
 
 ## Config uses placeholders
 

@@ -28,7 +28,14 @@ The login form will not create your user. `shouldCreateUser` is false. You creat
 
 2. Set the site URL and redirect allowlist to your chytr origin, and add the code to the Magic Link email. See [App and environment](/docs/self-host/app).
 3. Make that user the owner by running `select public.bootstrap_owner('<your-email>')` as the service role (see below).
-4. Open `/login`, enter the email, enter the 6-digit code from the email, and land on `/tasks`.
+4. Run `supabase/seed.sql` again so the default project is created for that owner:
+
+   ```bash
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
+   ```
+
+   On a local stack, `DATABASE_URL` is the Database URL from `supabase status` (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`). A second run is a no-op for the domains and the actor. It inserts one project, `Default`, and sets `app_settings.default_project_id`.
+5. Open `/login`, enter the email, enter the 6-digit code from the email, and land on `/tasks`.
 
 The Supabase dashboard click-path for adding a user and for the redirect allowlist has not been rechecked against the current dashboard. Use the Auth admin API call above if the dashboard differs, and look for the redirect URL settings under your project's Auth configuration.
 
@@ -65,26 +72,15 @@ A second call, from anyone, raises `owner already set`. `anon`, `authenticated` 
 
 `public.is_admin()` reads `user_profiles.is_admin`. `bootstrap_owner` sets that flag for the first owner. Some writes, including extraction thresholds, call `is_admin()`. Workspace membership roles (`owner`, `admin`, `member`) are a separate table, and the users screen can invite people only after an owner or admin membership already exists.
 
-In the app, the check is workspace membership, not `is_admin`. Every `/settings/*` screen, and the whole Admin navigation group (integrations, API keys, users, permission sets, domains, approval types, health, meeting pipeline, notifications), is open only to a user with an active `owner` or `admin` membership. Anyone else is redirected to `/`. `is_admin()` is checked by the database on specific writes, for example job control and activity edits. `bootstrap_owner` sets both, so the first owner passes both checks. A member who has `is_admin` set but no owner or admin membership would still be turned away from Settings.
+In the app, the check is workspace membership, not `is_admin`. Every `/settings/*` screen, and the Administration screens (integrations, API keys, users, permission sets, domains, approval types, health, meeting pipeline, notifications), is open only to a user with an active `owner` or `admin` membership. Anyone else is redirected to `/`. `is_admin()` is checked by the database on specific writes, for example job control and activity edits. `bootstrap_owner` sets both, so the first owner passes both checks. A member who has `is_admin` set but no owner or admin membership would still be turned away from Settings.
 
 ## What a finished install should prove
 
-After `bootstrap_owner` has run, the check is:
+After `bootstrap_owner` and a second run of `supabase/seed.sql`, the check is:
 
 1. `/login` returns a page.
 2. The one-time code signs the new user in.
 3. `/tasks` renders a board.
-4. Creating a task shows that task on the board, owned by the signed-in user.
+4. `task_create` on domain `shared` inserts a backlog task on the default project, from the signed-in session and over MCP.
 
-A new task needs a project and a domain. A fresh install has neither.
-
-### Known issue: the first task cannot be created
-
-On a local clean-stack rehearsal, steps 1 to 3 pass. Step 4 does not:
-
-- **New project** does not create a project on a fresh install. See the known issue in [Database and Edge Functions](/docs/self-host/database).
-- **New task** fails with `task_create: invalid domain: shared`, because the baseline ships `public.domains` empty.
-
-This page stays unpublished until both are fixed in the baseline.
-
-Re-run the four-step check once the baseline ships domains and owner-aware project creation. Until then this known issue stands.
+The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, and that default project.

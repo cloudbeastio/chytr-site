@@ -49,7 +49,7 @@ Labels live on [Domains](/docs/features/domains). They filter tasks and projects
 
 [Permission sets](/docs/features/permission-sets) can attach sets to a user. One permission layer covers the app and a signed-in user's API token. The person's permission set is that layer. Agent MCP tokens stay separate and keep the sets and extras on the token.
 
-**Status.** That attachment is behind `app_settings` key `feature.permission_sets_users`, which is on in production. A fresh database seeds it off. With it on, a user JWT on MCP holds the read floor plus the user's sets and profile. Tokens carry their own scopes. Details are in [Permissions and API keys](/docs/reference/permissions).
+**Status.** That attachment is behind `app_settings` key `feature.permission_sets_users`. A fresh database seeds it off. With it on, a user JWT on MCP holds the read floor plus the user's sets and profile. Tokens carry their own scopes. Details are in [Permissions and API keys](/docs/reference/permissions).
 
 ### Invite with a profile
 

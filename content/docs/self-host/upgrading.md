@@ -45,4 +45,3 @@ Not yet rehearsed: restoring from a backup and redeploying the previous app buil
 ## What an upgrade does not fix
 
 Upgrading does not remove the fixed operator id inside older migrations. Those files have already run on any database that applied them. A later migration would have to rewrite the rows on purpose. No such migration is documented here because it does not exist.
-

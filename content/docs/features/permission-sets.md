@@ -16,7 +16,7 @@ Permission sets bundle scopes so a token carries one list of what it may call, a
 
 Open **Perm Sets** (`/settings/permission-sets`). A set has a slug, a name, and a list of scopes from `pat_scopes`. Seeded slugs include `mcp-readonly`, `cockpit-ops`, and `crm-read`. You can change them after install. A retired scope stays in the catalog so old tokens can be understood, and it is not offered for new grants.
 
-Creating, editing, and archiving a set requires an admin session. The built-in `admin` set cannot be renamed or archived. A set can also be attached directly to a user, instead of to a token. That is behind `app_settings` key `feature.permission_sets_users`, which is on in production. A fresh database seeds it off, so check it on a new deployment. While it is off, user grants resolve to the read floor and tokens are the only enforcement path.
+Creating, editing, and archiving a set requires an admin session. The built-in `admin` set cannot be renamed or archived. A set can also be attached directly to a user, instead of to a token. That is behind `app_settings` key `feature.permission_sets_users`. A fresh database seeds it off, so turn it on before you rely on it. While it is off, user grants resolve to the read floor and tokens are the only enforcement path.
 
 ### Profiles
 

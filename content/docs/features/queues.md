@@ -15,6 +15,14 @@ unlisted: false
 Queues show whether work is waiting, running, or stuck, so you can repair the clock without reading a database.
 
 > **Self-hosted installs:** the scheduler behind this screen is not in the release. The `ops-heartbeat` function, which runs a tick, and the dispatch function it calls are left out of the export. The screen loads and shows queue depth and leases. `run_now` calls that missing function and fails. `bootstrap` only re-registers the cron job that would call it. No tick fires on a clock. Routines do not start on a schedule until you supply your own scheduler.
+>
+> In an install without those functions:
+>
+> - **Run now** (`run_now`) calls the `ops-heartbeat` Edge Function. The function is not deployed, so the call fails and the route returns HTTP 500 with a message that starts `ops-heartbeat` followed by the upstream status (expect a 404) and the error text. Nothing is dispatched.
+> - **Repair** (`bootstrap`) runs a database function that registers the heartbeat job and a cron entry, then reports success. It does not check that the function exists. The cron entry fires on schedule and calls the missing function, so no tick runs. A success message from this action does not mean ticks are working.
+> - The queue snapshot, job list, and enable or disable toggles are database reads and writes, so they still load. Expect empty depth and no recent ticks.
+>
+> Treat this screen as informational unless you deploy your own function under the same name.
 
 Open **Organization → Administration → Queues** (`/queue`). The panel is the tick snapshot: queue depth, in-progress leases, and recent ticks. From here you can repair the heartbeat cron (`bootstrap`) or dispatch a tick now (`run_now`). You can also enable or disable a job on the cron plane. Binding a routine to a runtime is saved through the jobs route.
 

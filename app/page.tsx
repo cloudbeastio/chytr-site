@@ -1,20 +1,18 @@
 import { SiteHeader } from "@/components/SiteHeader"
 import { WAITLIST_URL, REPO_URL } from "@/lib/site"
 
-// DRAFT COPY for review: every string on this page is a working draft, not approved.
-
 const PILLARS = [
   {
-    name: "Clarity",
-    body: "See what your agents did, for whom, and why. One receipt per action, written in plain language, in one place.",
+    name: "Humans plan and decide",
+    body: "You set the goals, and you choose what runs on its own and what waits for approval. Gates sit where the stakes are.",
   },
   {
-    name: "Controls",
-    body: "Decide what runs on its own and what waits for a human. Approval gates sit where the stakes are, and you set the thresholds.",
+    name: "Agents do the work",
+    body: "They pick up tasks, draft and propose changes. Each action leaves a chyt in plain language: what the agent did, for whom, and why.",
   },
   {
-    name: "Accountability",
-    body: "Every approval and every rejection is on the record. When something goes wrong, you can trace it to the action, the agent and the decision.",
+    name: "The organization retains the knowledge",
+    body: "Work links to the campaigns, accounts, contacts and deals it touches. Swap an agent and the history stays: every approval, every rejection, and the reason.",
   },
 ]
 
@@ -53,8 +51,8 @@ export default function Home() {
             Every AI action has a receipt.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            chytr turns what your agents do into a <span className="font-mono text-foreground">chit</span>: a short,
-            reviewable record of the action, the reason and the decision. You stay in charge without reading every log.
+            Humans plan and decide. Agents do the work. The organization retains the knowledge. chytr is the receipt: a{" "}
+            <span className="font-mono text-foreground">chyt (chit)</span> for each action, with the reason and the decision.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <a
@@ -80,21 +78,21 @@ export default function Home() {
 
         <section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 className="font-mono text-sm uppercase tracking-widest text-muted-foreground">The chit</h2>
+            <h2 className="font-mono text-sm uppercase tracking-widest text-muted-foreground">The chyt</h2>
             <div className="mt-6 grid gap-10 lg:grid-cols-2">
               <div className="space-y-4 text-lg text-muted-foreground">
                 <p>
-                  A chit is the receipt for one agent action. It says what the agent did, what it touched, why it did it,
+                  A chyt is the receipt for one agent action. It says what the agent did, what it touched, why it did it,
                   and who approved it.
                 </p>
                 <p>
                   Agents are fast and they are not always right. Instead of trusting them blindly or watching them
-                  constantly, you read the chits that matter and approve the ones that need you.
+                  constantly, you read the chyts that matter and approve the ones that need you.
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-muted p-5 font-mono text-sm" aria-label="Example chit">
+              <div className="rounded-lg border border-border bg-muted p-5 font-mono text-sm" aria-label="Example chyt">
                 <div className="mb-3 flex items-center justify-between text-muted-foreground">
-                  <span>chit · example</span>
+                  <span>chyt · example</span>
                   <span className="text-foreground">
                     <span className="mr-2 inline-block h-2 w-2 bg-chyt" aria-hidden />
                     awaiting approval
@@ -113,7 +111,7 @@ export default function Home() {
 
         <section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 className="font-mono text-sm uppercase tracking-widest text-muted-foreground">What you get</h2>
+            <h2 className="font-mono text-sm uppercase tracking-widest text-muted-foreground">Humans, agents, organization</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {PILLARS.map((p) => (
                 <article key={p.name} className="rounded-lg border border-border p-6">
@@ -147,7 +145,11 @@ export default function Home() {
             </div>
             <div className="space-y-4 text-lg text-muted-foreground">
               <p>
-                chytr is source-available under the Functional Source License (FSL-1.1-ALv2); each release becomes
+                chytr is source-available under the{" "}
+                <a href="/license" className="text-foreground underline underline-offset-4">
+                  Functional Source License (FSL-1.1-ALv2)
+                </a>
+                ; each release becomes
                 Apache 2.0 after two years. Run it yourself, read the code, and bring the agents you already use.
               </p>
               <p>
@@ -177,7 +179,12 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 font-mono text-sm text-muted-foreground sm:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/chytr-wordmark-light.svg" alt="chytr.ai" className="h-6 w-auto" />
-          <span>© {new Date().getFullYear()} chytr</span>
+          <div className="flex items-center gap-5">
+            <a href="/license" className="underline underline-offset-4 hover:text-foreground">
+              License
+            </a>
+            <span>© {new Date().getFullYear()} chytr</span>
+          </div>
         </div>
       </footer>
     </>

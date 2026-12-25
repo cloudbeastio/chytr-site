@@ -3,7 +3,7 @@ title: Goals
 description: Charters and the metrics that show whether a goal is moving.
 keywords: goals, charters, metrics, scorecard, charters:read, metrics:read
 section: features
-order: 2
+order: 6
 status: published
 unlisted: false
 ---

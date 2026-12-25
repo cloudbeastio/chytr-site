@@ -3,7 +3,7 @@ title: Search
 description: Name search in the top bar versus semantic search over indexed text.
 keywords: search, global search, rag, hybrid search, chat, entity match
 section: features
-order: 42
+order: 3
 status: published
 unlisted: false
 ---
@@ -35,7 +35,8 @@ Indexed text (activities and entity notes that passed the quality gate) is embed
 
 You use that index from:
 
-- `/chat`, the knowledge-graph chat
+- Goose, the assistant bar at the bottom of every page in the New UI. See [The New UI](/docs/features/new-ui)
+- `/chat`, the older knowledge-graph chat, on the old sidebar. With the New UI on, `/chat` opens Goose
 - the approval deck's card chat
 - MCP `search`, `rag_search`, and `entity_context_query` (scope `rag:read`)
 
@@ -68,7 +69,7 @@ Name search will not invent a link between a person and an account. Matching a f
 | `GET` | `/cockpit/api/records/search` | Picker lookup |
 | `GET` | `/cockpit/api/accounts/search` | Account picker lookup |
 
-Chat on `/chat` and the deck card chat call the semantic index from the session. They are not a third search engine.
+Goose, chat on `/chat`, and the deck card chat call the semantic index from the session. They are not a third search engine.
 
 ## Permissions
 

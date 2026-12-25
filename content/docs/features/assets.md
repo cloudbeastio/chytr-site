@@ -3,7 +3,7 @@ title: Assets
 description: Marketing files with versions, so the bytes live once and the identity stays stable.
 keywords: assets, files, versions, marketing_asset_create, file_reserve, file_commit
 section: features
-order: 11
+order: 13
 status: published
 unlisted: false
 ---

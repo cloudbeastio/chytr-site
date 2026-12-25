@@ -3,7 +3,7 @@ title: Users and members
 description: Workspace roles, invites, and what a member can do.
 keywords: users, members, roles, owner, admin, invite
 section: features
-order: 34
+order: 19
 status: published
 unlisted: false
 ---
@@ -14,7 +14,7 @@ unlisted: false
 
 Users are the people who can sign in, so an owner can invite a teammate and a member cannot administer the workspace.
 
-**Admin → Users** (`/settings/users`) lists the people in the current workspace. An owner or an admin can invite, change a role, and deactivate. A member cannot administer this screen. Calls go through workspace membership checks. A personal access token cannot administer users.
+**Organization → Workforce → Users** (`/settings/users`) lists the people in the current workspace. An owner or an admin can invite, change a role, and deactivate. A member cannot administer this screen. Calls go through workspace membership checks. A personal access token cannot administer users.
 
 ## Roles
 
@@ -49,13 +49,19 @@ Labels live on [Domains](/docs/features/domains). They filter tasks and projects
 
 [Permission sets](/docs/features/permission-sets) can attach sets to a user. One permission layer covers the app and a signed-in user's API token. The person's permission set is that layer. Agent MCP tokens stay separate and keep the sets and extras on the token.
 
-**Status.** That attachment is behind `app_settings` key `feature.permission_sets_users`, and the flag defaults off. While it is off, the user-grant table is not the enforcement path. A user JWT on MCP holds the read floor. Tokens carry their own scopes. Details are in [Permissions and API keys](/docs/reference/permissions).
+**Status.** That attachment is behind `app_settings` key `feature.permission_sets_users`, which is on in production. A fresh database seeds it off. With it on, a user JWT on MCP holds the read floor plus the user's sets and profile. Tokens carry their own scopes. Details are in [Permissions and API keys](/docs/reference/permissions).
+
+### Invite with a profile
+
+Every invite needs a **profile**. The invite form has no "none" option and no role picker. The person joins as a workspace `member` with that profile. Pick the profile on **Users**, or create one on [Permission sets](/docs/features/permission-sets). To make someone an admin or owner, change their role after they join. A role never comes from a profile.
+
+An admin can change a member's profile at any time from the **Profile** column. If assigning the profile fails after the person is added, they stay a plain member and the screen shows a warning. Nothing widens on an error.
 
 ## Rows a member can see
 
 A row belongs to the person who created it. Members see their own rows. Admins and owners see every row. Sharing comes later. The column is `owner_user_id`, stamped on insert.
 
-**Status.** That creator rule is the model. Approvals already use it, plus `is_admin()` and a token scope. Core CRM policies are still wider than "rows I created." See [Row access](/docs/reference/permissions#row-access).
+**Status.** That creator rule is the model. Approvals and the core CRM tables use it, plus `is_admin()` and, for a token, a matching scope. One exception is deliberate: the `crm-read` set carries `crm:read_all`, so a holder, such as a member with the Consultant profile, can read every account, contact, deal, project, and campaign. They can edit or delete only the ones they created. See [Row access](/docs/reference/permissions#row-access).
 
 ## Integrations
 

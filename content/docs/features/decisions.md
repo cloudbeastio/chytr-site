@@ -3,7 +3,7 @@ title: Decisions
 description: The audit of activity-quality classification, separate from the approval queue.
 keywords: decisions, quality class, shadow, gates, rank1, activity.quality
 section: features
-order: 30
+order: 33
 status: published
 unlisted: false
 ---

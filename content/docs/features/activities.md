@@ -3,7 +3,7 @@ title: Activities
 description: Mail, calendar, and meeting rows, and the feed an agent reads.
 keywords: activities, email, meetings, quality_class, activity_timeline, mentions
 section: features
-order: 7
+order: 25
 status: published
 unlisted: false
 ---

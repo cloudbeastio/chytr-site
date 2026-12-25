@@ -3,7 +3,7 @@ title: Routines
 description: Scheduled and instant jobs bound to a runtime, separate from workflow templates.
 keywords: routines, jobs, cron, runtimes, schedules, ops jobs
 section: features
-order: 23
+order: 29
 status: published
 unlisted: false
 ---

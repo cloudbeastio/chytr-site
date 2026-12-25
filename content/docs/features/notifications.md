@@ -3,7 +3,7 @@ title: Notifications
 description: The in-app inbox, and the same read and dismiss calls an agent can make.
 keywords: notifications, inbox, unread, cockpit_notifications_list, dismiss
 section: features
-order: 40
+order: 41
 status: published
 unlisted: false
 ---

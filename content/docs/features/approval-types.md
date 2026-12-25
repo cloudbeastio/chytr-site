@@ -3,7 +3,7 @@ title: Approval types
 description: The field shapes and type contracts that decide what a create card may contain.
 keywords: approval types, shapes, entity fields, approval-shapes, graph_entity_create
 section: features
-order: 37
+order: 38
 status: published
 unlisted: false
 ---

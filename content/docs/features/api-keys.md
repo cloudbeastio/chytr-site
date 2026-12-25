@@ -3,7 +3,7 @@ title: API keys
 description: Personal access tokens, the permission sets on them, and the one-time secret.
 keywords: api keys, personal access tokens, cbpat, permission sets, scopes, revoke
 section: features
-order: 33
+order: 36
 status: published
 unlisted: false
 ---

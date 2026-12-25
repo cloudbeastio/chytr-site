@@ -3,7 +3,7 @@ title: Domains
 description: The workspace label catalog for tasks, projects, and filters.
 keywords: domains, labels, catalog, filters, tasks, projects
 section: features
-order: 36
+order: 37
 status: published
 unlisted: false
 ---
@@ -14,7 +14,7 @@ unlisted: false
 
 Domains are labels you define, so tasks, projects, and comments can be filtered by the same short code.
 
-Open **Domains** (`/settings/domains`). A domain has a code, a label, a color, and a sort order. The code does not change after create. You can archive a code and restore it. Archiving hides it from pickers. It does not delete the tasks that used it.
+Open **Organization → Administration → Domains** (`/settings/domains`). A domain has a code, a label, a color, and a sort order. The code does not change after create. You can archive a code and restore it. Archiving hides it from pickers. It does not delete the tasks that used it.
 
 A domain is not a permission and not an email domain. It does not grant scopes. The [Dash](/docs/features/dash) domain filter uses this catalog.
 

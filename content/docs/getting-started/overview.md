@@ -1,7 +1,7 @@
 ---
 title: Overview
 description: What chytr is, who it is for, and how the screens are organized.
-keywords: cockpit, control plane, agents, approvals, sidebar
+keywords: cockpit, control plane, agents, approvals, new ui, home, inbox, work, organization, sidebar
 section: getting-started
 order: 1
 status: published
@@ -20,27 +20,47 @@ Cloudbeast.io LLC publishes chytr for technical operators and builders. There is
 - Track tasks across a board, assign them to people or agent runtimes, and close them with an explicit human gate when you want one.
 - Keep accounts, contacts, deals, campaigns, and projects in one place, with an activity history behind them.
 - Connect agents over MCP with personal access tokens, and wake them from desks and routines.
-- Search records by name from the top bar, and ask questions over indexed text from chat.
+- Search records by name from the top bar, and ask Goose, the assistant bar on every page, about your records and notes.
 
 ## The app
 
-After you sign in, the sidebar is the map. The home redirect sends an authenticated session to `/dash` unless the deploy sets `COCKPIT_HOME`.
+After sign-in, a new install shows the New UI: a rail with four destinations. See [The New UI](/docs/features/new-ui).
+
+| Destination | Route | What is there |
+|---|---|---|
+| Home | `/home` | Daily brief, goals, priorities, decisions ready |
+| Inbox | `/approvals` | The approval queue |
+| Work | `/tasks` | The task board |
+| Organization | `/org` | A searchable directory of every other screen |
+
+Sign-in lands on `/home` when the New UI and the fuller Home are both on for the user. Otherwise it lands on `/approvals`, unless the deploy sets `COCKPIT_HOME`.
+
+**Organization directory**
 
 | Section | Screens |
 |---|---|
-| Quick | Dash, Goals, Approvals, Calendar |
-| Relationships | Accounts, Contacts, Activities, Territories |
-| Marketing | Content, ICP, Assets |
-| Sales | Campaigns, Pipeline, Deals, Products |
-| Work | Desks, Tasks, Work Items, Pull requests |
-| Support | Cases |
-| Agents | Agents, Routines, Knowledge, Queues, Logs |
-| Automations | LLMs, Classifiers, Decision flows, Decisions, Workflows |
-| Admin | Integrations, API keys, Users, Permission sets, Domains, Approval types, KG Health, Meeting pipeline, Notifications |
+| Strategy | Dash, Goals |
+| Departments · Sales | Campaigns, Pipeline, Deals, Products |
+| Departments · Marketing | Content, ICP, Assets |
+| Departments · Operations & Product | Calendar, Approvals, Escalations, Tasks, Work Items, PRs |
+| Departments · Support | Cases |
+| Workforce | Users, Agents, Desks, Perm Sets |
+| Knowledge | Accounts, Contacts, Activities, Territories, Knowledge |
+| Automations | Routines, LLMs, Classifiers, Decision Flows, Decisions, Workflows, Workflow Triggers |
+| Administration | Integrations, API Keys, Organization settings, Goose, Domains, Email rules, Approval types, KG Health, Meeting Pipeline, Notifications, Queues, Logs |
+| Workspace | Org Structure, Projects, Timeline, Comments, Chat, Deck |
 
-A few surfaces are not in the sidebar. `/chat` is the knowledge-graph chat. Comments are the handoff inbox between people and agents. Most lists open an entity drawer for the record you click.
+Escalations (`/escalations`, admins): set the default escalation agent and the escalation timers, and view and resolve open escalation tickets.
+
+Workflow Triggers (`/settings/workflow-triggers`): build triggers that fire on database events. A new trigger starts in shadow mode, which records matches and runs nothing until you take it live.
+
+**Goose** is the assistant bar at the bottom of every page. With the New UI on, `/chat` opens Goose. **Comments** (`/comments`) are the handoff inbox between people and agents. Most lists open an entity drawer for the record you click.
 
 **LLMs** is the provider and named-instance registry. **Classifiers** edits flow definitions and question sets, and shows usage stats. **Decision flows** lists and creates flows. A new flow starts disabled, thresholds at 1.0, and the act allowlist empty (mint, enqueue, and patch stay off until an admin opts in). The path canvas and dry-run are on `/decisions/<flowKey>`.
+
+### The old sidebar
+
+Installs created before the New UI default, and members who have not switched it on, see the old grouped sidebar: Quick, Relationships, Marketing, Sales, Work, Support, Agents, Automations, Admin. It holds the same screens at the same URLs. Switch between the two with **New UI** in the account menu at the bottom left. Only owners and admins can read the install default, so a member starts on the old sidebar until they switch.
 
 ## How the pieces fit
 
@@ -50,4 +70,4 @@ The app never writes the database tables directly from the browser. It calls a s
 
 Extraction is headless. There is no extraction screen. Review is the approvals API and the extraction MCP tools, on the same permission layer. See [Meetings and extraction](/docs/features/meetings) and [Permissions and API keys](/docs/reference/permissions).
 
-Read [Core concepts](/docs/getting-started/core-concepts) for the object model, then [Quickstart](/docs/getting-started/quickstart) for the first session. Self-host install is in preview and is not linked from these pages.
+Read [Core concepts](/docs/getting-started/core-concepts) for the object model, then [Quickstart](/docs/getting-started/quickstart) for the first session. Installing chytr is covered by the self-host pages that ship in the repository under `docs/cockpit/self-host`.

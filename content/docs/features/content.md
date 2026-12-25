@@ -3,7 +3,7 @@ title: Content
 description: A read-only board of marketing content items the engine has already produced.
 keywords: marketing content, content calendar, channels, status, read-only
 section: features
-order: 9
+order: 11
 status: published
 unlisted: false
 ---

@@ -3,7 +3,7 @@ title: Logs
 description: Heartbeat ticks and recent agent runs, plus hook stats for the last week.
 keywords: logs, heartbeat, ticks, runs, hook stats, work_log
 section: features
-order: 26
+order: 43
 status: published
 unlisted: false
 ---

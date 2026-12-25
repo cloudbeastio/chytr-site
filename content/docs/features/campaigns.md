@@ -3,7 +3,7 @@ title: Campaigns
 description: The motions that group members, products, and ICP profiles.
 keywords: campaigns, motions, members, outbound, campaign_list, campaign_member_add
 section: features
-order: 12
+order: 7
 status: published
 unlisted: false
 ---

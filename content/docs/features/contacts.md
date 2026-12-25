@@ -3,7 +3,7 @@ title: Contacts
 description: People on accounts, and the approval an agent uses to propose one.
 keywords: contacts, people, crm, contact_intake, approval_create, notes
 section: features
-order: 6
+order: 24
 status: published
 unlisted: false
 ---

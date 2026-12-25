@@ -3,7 +3,7 @@ title: Workflows
 description: Workflow templates, what a trigger does today, and how to run one.
 keywords: workflows, templates, triggers, workflow_apply, workflow_trigger, tasks
 section: features
-order: 31
+order: 34
 status: published
 unlisted: false
 ---
@@ -16,7 +16,7 @@ Workflows turn a named recipe into tasks on a desk, so a repeated motion starts 
 
 A workflow template is a named recipe: a desk, a description, steps, and an optional trigger. Applying it creates a parent task and child tasks on that desk. It does not run arbitrary code inside the template step. The shipped step type creates tasks.
 
-Open **Automations → Workflows** (`/settings/workflows`). You can list templates, filter by status, and edit one in the drawer. The API is under `/cockpit/api/workflows`.
+Open **Organization → Automations → Workflows** (`/settings/workflows`). You can list templates, filter by status, and edit one in the drawer. The API is under `/cockpit/api/workflows`.
 
 This screen is not **Decision flows**. Decision flows are a different object, on `/settings/decision-flows`.
 

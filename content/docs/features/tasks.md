@@ -1,9 +1,9 @@
 ---
 title: Tasks
 description: The board for work, from backlog to done, including the close gate.
-keywords: tasks, backlog, todo, close gate, task_create, task_request_close
+keywords: tasks, backlog, todo, close gate, task_create, work_item_checkin
 section: features
-order: 17
+order: 5
 status: published
 unlisted: false
 ---
@@ -14,7 +14,7 @@ unlisted: false
 
 Tasks are the unit of work on a board, so a person and an agent share one status line and one close rule.
 
-Open **Tasks** (`/tasks`). Statuses are `backlog`, `todo`, `doing`, `qa` (shown as QA), `review`, `stuck`, `done`, and `cancelled`. A submitted task with a QA runtime set goes to QA first, then to `review`, then to the owner's close card. A task belongs to a desk (a project) and can be assigned to a person or a runtime. Moving it to `todo` is what wakes a runtime. The board only calls the session API: it lists and patches, and the stage changes go through the same transitions the MCP tools use.
+Open **Work** in the rail, or **Tasks** on the old sidebar (`/tasks`). Statuses are `backlog`, `todo`, `doing`, `qa` (shown as QA), `review`, `stuck`, `done`, and `cancelled`. A submitted task with a QA runtime set goes to QA first, then to `review`, then to the operator's close card. A task belongs to a desk (a project) and can be assigned to a person or a runtime. Moving it to `todo` is what wakes a runtime. The board only calls the session API: it lists and patches, and the stage changes go through the same transitions the MCP tools use.
 
 `human_approval_to_close` is the close gate. On means a person must accept a close card. Off, the default, means the assignee can finish it. Set the flag when you create the task. Words in the description do not change it.
 
@@ -42,11 +42,14 @@ What you can see on the board follows [What a member can see](/docs/features/use
 | `task_claim` | `tasks:write` | Claim `todo` tasks for a runtime |
 | `task_claim_work_item` | `tasks:write` | Claim the one task a work item points at |
 | `task_pickup` | `tasks:write`, `comments:read` | Claim plus comments. Acks unread handoffs |
-| `task_start` | `tasks:write` | `todo` to `doing` |
-| `task_complete` | `tasks:write` | Finish a `todo` or `doing` task that is not close-gated |
-| `task_request_close` | `tasks:write` | Close. A human gate opens a card. Otherwise the task can complete |
+| `work_item_checkin` | `work:write` | How an agent finishes a work item. Sends an outcome and evidence; chytr sets the task status, creates the next work item and wakes the next runtime. See [Work items](/docs/features/work-items) |
+| `task_start` | `tasks:write` | `todo` to `doing`. People and chytr; agents use `work_item_checkin` |
+| `task_complete` | `tasks:write` | Finish a `todo` or `doing` task that is not close-gated. People and chytr; agents use `work_item_checkin` |
+| `task_request_close` | `tasks:write` | Close. A human gate opens a card. People and chytr; agents use `work_item_checkin` |
 | `task_request_promote` | `tasks:write` | Ask a person to move backlog work up |
-| `task_stuck` | `tasks:write` | Mark stuck |
+| `task_stuck` | `tasks:write` | Mark stuck (people only; an agent checks in `blocked`) |
+| `task_escalate` | `tasks:write` | chytr creates the escalation when an agent checks in `blocked`; agents do not call this |
+| `task_escalation_resolve` | `tasks:write` | chytr closes the escalation when the CoS checks in `unblocked`, `needs_joe` or `cancel`; agents do not call this |
 | `task_resume` | `tasks:write` | `stuck` to `todo`. Refuses unmet dependencies |
 | `task_demote` | `tasks:write` | `todo` back to `backlog` |
 | `task_reopen` | `tasks:write` | Reopen a `done` task |
@@ -83,7 +86,7 @@ Row access is RLS by creator. Admins see all rows. Members see their own.
 
 ## Agent example
 
-Call `task_list` for the desk you are working, then `task_request_close` only for a task you were assigned.
+Call `task_list` for the desk you are working, then finish only a task you were assigned, with `work_item_checkin`.
 
 ```json
 {
@@ -96,7 +99,7 @@ Call `task_list` for the desk you are working, then `task_request_close` only fo
 }
 ```
 
-Expected result: doing tasks on that desk that this token's owner is allowed to see. Hidden tasks are absent. Closing one of them with `task_request_close` returns `ok` true and moves it to `done` when `human_approval_to_close` is false. When the flag is true, the task stays open and a close card is pending.
+Expected result: doing tasks on that desk that this token's owner is allowed to see. Hidden tasks are absent. Checking one of them in `submitted` with `work_item_checkin` returns `ok` true and chytr moves it to `done` when `human_approval_to_close` is false and the pull request is ready. When the flag is true, the task stays open and a close card is pending.
 
 ```json
 {

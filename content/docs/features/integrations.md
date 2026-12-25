@@ -3,7 +3,7 @@ title: Integrations
 description: Connect Google, GitHub, and X for the workspace, plus Cursor Cloud.
 keywords: integrations, google, github, cursor, connect, revoke
 section: features
-order: 32
+order: 35
 status: published
 unlisted: false
 ---

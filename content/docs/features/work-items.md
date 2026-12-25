@@ -3,7 +3,7 @@ title: Work items
 description: The lease an agent holds while it runs a task, from clock-in to clock-out.
 keywords: work items, lease, clock in, heartbeat, work_clock_in, work_status
 section: features
-order: 18
+order: 15
 status: published
 unlisted: false
 ---
@@ -27,7 +27,8 @@ The screen only reads one session route. Clock-in, heartbeat, log, block, and cl
 | `work_heartbeat` | `work:write` | Extend the lease |
 | `work_log` | `work:write` | Append a log line and bump the heartbeat |
 | `work_block` | `work:write` | Mark blocked. `gap_type` is `policy`, `data`, or `tool` |
-| `work_clock_out` | `work:write` | Release. Status `done`, `failed`, or `skipped` |
+| `work_item_checkin` | `work:write` | Finish a task, QA, review or escalation work item with an outcome and evidence. chytr sets the task status and wakes the next runtime. Outcomes: skill `work-item-checkin` |
+| `work_clock_out` | `work:write` | Release a work item that has no task. Status `done`, `failed`, or `skipped` |
 | `work_status` | `work:read` | Read by exactly one selector |
 
 `work_status` takes `work_item_id`, or `kind` plus `ref`, or `run_id`. Send one selector.

@@ -3,7 +3,7 @@ title: Decision flows
 description: The trigger, decide, gate, and act configuration for a declared decision flow.
 keywords: decision flows, gates, thresholds, activity.quality, decisions graph
 section: features
-order: 29
+order: 32
 status: published
 unlisted: false
 ---

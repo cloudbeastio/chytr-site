@@ -3,7 +3,7 @@ title: Pipeline
 description: Campaign members, CRM prospects, and the inbound intake queue.
 keywords: pipeline, campaign members, prospects, intake, campaign_member_add, sdr
 section: features
-order: 13
+order: 8
 status: published
 unlisted: false
 ---

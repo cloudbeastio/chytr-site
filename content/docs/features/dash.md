@@ -3,7 +3,7 @@ title: Dash
 description: The home screen for what needs a person today.
 keywords: dash, home, needs attention, pending approvals, tasks, deals
 section: features
-order: 1
+order: 2
 status: published
 unlisted: false
 ---
@@ -14,9 +14,9 @@ unlisted: false
 
 Dash shows the work that needs a person, so the next decision is obvious when you open chytr.
 
-It is the default home after sign-in unless the deploy sets `COCKPIT_HOME`. The board only calls the session API: the browser calls one session route and renders the tiles. It does not write records. You act on the screen the tile links to — Approvals, Tasks, Deals, or Pull requests.
+Open **Organization → Strategy → Dash** (`/dash`). Sign-in lands on Home in the New UI, or on Approvals on the old sidebar; set `COCKPIT_HOME=dash` to land here instead. The board only calls the session API: the browser calls one session route and renders the tiles. It does not write records. You act on the screen the tile links to — Approvals, Tasks, Deals, or Pull requests.
 
-Tiles group into what needs attention (overdue tasks, stalled deals, pending approvals, open pull requests), motions (campaigns and the deal funnel), delivery (tasks and work by desk), and recent CRM changes. A domain filter limits the tiles to one label from Admin → Domains. `all` clears it.
+Tiles group into what needs attention (overdue tasks, stalled deals, pending approvals, open pull requests), motions (campaigns and the deal funnel), delivery (tasks and work by desk), and recent CRM changes. A domain filter limits the tiles to one label from **Organization → Administration → Domains**. `all` clears it.
 
 **Approvals by desk** lists pending cards grouped by desk, with inline Approve and Reject. See [Approvals](/docs/features/approvals#by-desk).
 

@@ -3,7 +3,7 @@ title: Classifiers
 description: Create and edit classification flows and their pinned question sets, and read usage.
 keywords: classifiers, flows, question sets, gates, confidence, choice, score, bool
 section: features
-order: 28
+order: 31
 status: published
 unlisted: false
 ---

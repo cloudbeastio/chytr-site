@@ -10,7 +10,7 @@ unlisted: false
 
 # Database and Edge Functions
 
-> **Preview.** Self-hosting chytr is not yet verified on a clean stack. `supabase/config.toml` ships placeholders (`project_id = "your-project-ref"`, a placeholder `site_url`, example redirect URLs) that you replace with your own project's values. The baseline still refers to a fixed placeholder owner id in some functions (see [Database and Edge Functions](/docs/self-host/database)), and `public.bootstrap_owner` claims a fresh install for its first owner. This page describes the intended flow. Do not treat it as a supported install.
+> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
 
 Apply the database before you deploy the app. The app calls RPCs that the migrations define.
 
@@ -49,7 +49,7 @@ This section will be removed when a release fixes the baseline.
 
 ## Edge Functions
 
-Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 29 functions ship in this export.
+Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
 
 > The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
 
@@ -88,6 +88,9 @@ A call that fails every mode gets a 401.
 | `task-close-gate` | Checks linked pull requests, merges them, and closes a task | User-facing | User JWT | GitHub App values below |
 | `github-repo-status` | Refreshes the cached repo, pull request, and branch state; archive action | User-facing and worker | User JWT, or cron secret or service key for reconcile. Archive needs a user JWT | `GITHUB_ORG`, GitHub App values below |
 | `github-webhook` | Receives GitHub App webhooks to keep the pull request cache current | Webhook | HMAC (`X-Hub-Signature-256`) | `GITHUB_WEBHOOK_SECRET` |
+| `newsletter-subscribe` | Server-to-server signup; screens email, throttles 5/hr/IP, finds or creates contact, adds to default campaign and its Resend segment, sends welcome email | Webhook | Shared secret (`x-newsletter-signup-secret`) | `resend.signup_shared_secret`, Resend API key (chytr Settings > Integrations, not env vars) |
+| `newsletter-webhook` | Receives Resend webhooks (contact.updated, contact.deleted, email.bounced, email.complained) and syncs member status (unsubscribed, bounced, complained) | Webhook | Svix signature | `resend.webhook_secret` (chytr Settings > Integrations) |
+| `resend-publisher` | Every 15 min claims due approved items, sends test copy to `resend.test_recipient`, creates and sends Resend Broadcast to campaign segment; never approves | Worker | Cron secret or service key | Resend API key, `resend.test_recipient` (chytr Settings > Integrations) |
 | `voice-pages` | Serves the voice agent page | User-facing | Public HTML | `AUTH_PAGES_HTML` |
 | `voice-token` | Mints a short-lived PAT and an xAI client secret for the voice page | User-facing | User JWT | `XAI_API_KEY`, `XAI_SKILL_COLLECTION_ID` |
 | `record-update` | chytr entity edits that write to a GitHub wiki repository and mirror to Postgres | User-facing | User JWT | GitHub OAuth values, `GITHUB_ORG` |
@@ -134,6 +137,7 @@ Add the group for each feature you turn on:
 | Provider connect in Settings | `oauth-integrations` |
 | GitHub pull request tracking and task close | `github-webhook`, `github-repo-status`, `task-close-gate` |
 | Notion meeting notes | `notion-sync` |
+| Newsletter (Resend) | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` |
 | Voice | `voice-pages`, `voice-token`, `skill-sync` |
 | Workflows | `pgflow-step-worker` |
 | ICP scoring | `icp-scoring-worker` |

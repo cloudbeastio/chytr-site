@@ -3,7 +3,7 @@ title: Approvals
 description: How agent cards work, and how to approve or reject them.
 keywords: approvals, deck, review queue, on_approve, approval_create, approval_resolve
 section: features
-order: 3
+order: 4
 status: published
 unlisted: false
 ---
@@ -16,7 +16,7 @@ Approvals give you one queue for every proposal an agent files, so the database 
 
 Approvals are the decision queue. An agent, a workflow, or an ingest job inserts a `pending` row. You resolve it. The database runs the card's `on_approve` action only when the status becomes `approved`.
 
-Open **Approvals** (`/approvals`). **Deck** is one card at a time: approve, reject, or skip. **List** is the same pending queue with a domain filter, type tabs, and bulk approve or reject. `/deck` redirects to the deck view. The list and the deck call the same resolve API.
+Open **Inbox** in the rail, or **Approvals** on the old sidebar (`/approvals`). **Deck** is one card at a time: approve, reject, or skip. **List** is the same pending queue with a domain filter, type tabs, and bulk approve or reject. `/deck` redirects to the deck view. The list and the deck call the same resolve API.
 
 You can also open a card's chat from the deck. That chat can search indexed text. It does not resolve the card for you.
 
@@ -61,7 +61,7 @@ An approve must be attributed. A session in chytr, or `resolve_approval` from a 
 | `row_status` | Flip an allow-listed marketing or campaign-member status |
 | `enqueue` | Send a job to an allow-listed queue |
 
-Duplicate protection on create skips the insert when the slug or domain is already present. Keys that are not in the entity shape are dropped. Shapes are editable under **Admin → Approval types** (`/settings/approvals`).
+Duplicate protection on create skips the insert when the slug or domain is already present. Keys that are not in the entity shape are dropped. Shapes are editable under **Organization → Administration → Approval types** (`/settings/approvals`).
 
 ## What you send on a create card
 

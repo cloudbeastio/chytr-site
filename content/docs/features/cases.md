@@ -3,7 +3,7 @@ title: Cases
 description: Support cases on an account, with outcomes that a person confirms.
 keywords: cases, support, outcomes, case_create, case_update, accounts
 section: features
-order: 21
+order: 18
 status: published
 unlisted: false
 ---

@@ -16,12 +16,13 @@ One permission layer, built on permission sets, covers the app and the API. A pe
 
 **Planned.** A signed-in user's API token inherits that user's full permission set, the same set the app uses.
 
-**Today.** `app_settings.feature.permission_sets_users` defaults to off. While it is off:
+**Today.** `app_settings.feature.permission_sets_users` is on in production, so user grants are live. A fresh database still seeds the flag off, so check it before relying on this on a new deployment. With the flag on:
 
-- Grants in `user_permission_sets` are empty. `user_effective_scopes` returns the read-only floor (`pat_scopes.oauth_default`) and nothing from the user's sets.
-- A user JWT on `POST /api/mcp` is gated by that floor. If the resolver fails, the server falls closed to the same read list.
-- The chytr session is a Supabase session cookie. Row access is the database policies described under [Row access](#row-access). The session does not load the user's permission set.
-- Assigning a set to a user raises while the flag is off.
+- `user_effective_scopes` returns the read-only floor (`pat_scopes.oauth_default`), plus the scopes of every set assigned to the user, plus the scopes of every set bundled by a [profile](#profiles) assigned to the user. The `admin` set contributes no scopes.
+- A user JWT on `POST /api/mcp` is gated by that union. If the resolver fails, the server falls closed to the read floor.
+- Issuing or widening a token is capped at the caller's own effective scopes.
+- The chytr session is a Supabase session cookie. Most app actions are still gated by row policies and admin checks, not by a per-action scope check on the user's sets. That wiring is planned work.
+- If the flag is turned off, grants stop resolving and users fall back to the read floor. Assigning a set to a user raises while the flag is off.
 
 Agent personal access tokens are live and are not waiting on this flag. See [Agent tokens](#agent-tokens).
 
@@ -63,13 +64,28 @@ Workflow trigger tools take the workspace from this token's binding. Do not pass
 
 `GET`, `POST`, and `PATCH /cockpit/api/permission-sets` list, create, and archive sets. `GET` and `POST /cockpit/api/permission-sets/admin` are the admin operations.
 
+## Profiles
+
+A profile is a named, reusable bundle of permission sets that an admin assigns to a person, usually when inviting them. It is a permission set with `kind = profile`, not a second model.
+
+- A profile bundles ordinary sets. It carries no scopes of its own, and it cannot include another profile.
+- It is live. Editing an included set changes the access of everyone who holds the profile.
+- A profile can never include the `admin` set or any set with a `marketing:*:write` scope. The database refuses it, so the screen cannot work around it. A profile cannot be attached to an API token.
+- Archiving a profile stops it granting anything. The Perm Sets screen shows how many people hold it first.
+- Creating a new profile is a data change on **Admin → Perm Sets → Profiles** (create, clone, edit, archive). It needs no deploy.
+- Every change to a set or profile definition is written to an append-only audit log. Granting and revoking a profile is logged with the other user grants.
+
+Seeded profile: **Consultant** = `crm-read` + `cockpit-ops`. A consultant works in chytr and can read the CRM. A consultant has no admin rights and no direct database access. The profile does not replace the member baseline. A member who holds it has both.
+
+`POST /cockpit/api/permission-sets` with `kind: "profile"` and `includeSetIds` creates or updates a profile. `PATCH` with `op: "clone"` copies one. A request that sends scopes for a profile is refused.
+
 ## Scope catalog
 
 A tool runs only when the caller's scopes are a superset of `required_scopes` in the MCP manifest. Dynamic tools check the table at call time (`contacts:read` versus `deals:read`, for example).
 
 | Area | Scopes |
 |---|---|
-| CRM | `accounts:read` `accounts:write` `contacts:read` `contacts:write` `deals:read` `deals:write` `campaigns:read` `campaigns:write` `projects:read` `projects:write` |
+| CRM | `crm:read_all` `accounts:read` `accounts:write` `contacts:read` `contacts:write` `deals:read` `deals:write` `campaigns:read` `campaigns:write` `projects:read` `projects:write` |
 | Activity | `activities:read` `activities:write` `mentions:read` `mentions:write` |
 | Approvals and notes | `approvals:read` `approvals:write` `notes:read` `notes:write` |
 | Search | `rag:read` |
@@ -108,7 +124,8 @@ Some tables also have `created_by` as text (tasks, briefs). That string is attri
 **Status.** This creator rule is the model. It is not the policy on every table yet.
 
 - `approvals` uses it. A session sees or updates a row when `owner_user_id` is that user, or `is_admin()` is true, or the caller holds the matching approvals scope. Null owners were backfilled. A token with that scope can still see rows that person did not create.
-- Core CRM tables (`accounts`, `contacts`, `deals`, `activities`, and the same family) still allow a row when `is_owner()` or `is_admin()` is true, or when the caller holds the matching PAT scope. That is wider than "rows I created."
+- Core CRM tables (`accounts`, `contacts`, `deals`, `projects`, `campaigns`, `activities`, and the same family) allow a row to an admin, or to the person who created it. A PAT must also hold the matching scope. The scope never widens which rows are visible.
+- **CRM read-all.** The scope `crm:read_all`, carried by the `crm-read` set, lets its holder read every record in `accounts`, `contacts`, `deals`, `projects`, and `campaigns`. It applies to a signed-in user (through a set or the Consultant profile) and to an agent token that holds it. It is read only. A holder can update or delete only the records they created, and cannot create a record owned by someone else. It does not cover activities, notes, mentions, tasks, approvals, or files.
 - Some later tables already use `owner_user_id =` the caller, or `is_admin()` (files, and parts of the task and comment spine).
 - `resolve_approval` refuses a session user who is not the row's `owner_user_id` and is not `is_admin()`. chytr's resolve routes update the row directly. The same RLS applies, and the chokepoint records the session user as human. An approve with no session, and not through `resolve_approval`, is refused.
 - Extraction list, bulk review, and metrics filter to the caller's `owner_user_id` inside the tool. They do not widen for an admin.

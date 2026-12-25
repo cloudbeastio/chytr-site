@@ -10,7 +10,7 @@ unlisted: false
 
 # Upgrading
 
-> **Preview.** Self-hosting chytr is not yet verified on a clean stack. `supabase/config.toml` ships placeholders (`project_id = "your-project-ref"`, a placeholder `site_url`, example redirect URLs) that you replace with your own project's values. The baseline still refers to a fixed placeholder owner id in some functions (see [Database and Edge Functions](/docs/self-host/database)), and `public.bootstrap_owner` claims a fresh install for its first owner. This page describes the intended flow. Do not treat it as a supported install.
+> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
 
 The app and the database version together. Migrate the database before you deploy a newer app. An app build can call RPCs that the previous schema does not have.
 
@@ -45,4 +45,3 @@ Not yet rehearsed: restoring from a backup and redeploying the previous app buil
 ## What an upgrade does not fix
 
 Upgrading does not remove the fixed operator id inside older migrations. Those files have already run on any database that applied them. A later migration would have to rewrite the rows on purpose. No such migration is documented here because it does not exist.
-

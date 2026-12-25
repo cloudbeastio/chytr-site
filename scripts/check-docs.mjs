@@ -15,7 +15,7 @@ async function walk(dir) {
 }
 
 const errors = []
-for (const root of ["content/docs", "public/docs"]) {
+for (const root of ["content/docs", "content/docs-site", "public/docs"]) {
   for (const file of await walk(root)) {
     const text = await readFile(file, "utf8")
     for (const hit of findPrivateData(text)) errors.push(`${file}: ${hit.name} "${hit.match}"`)

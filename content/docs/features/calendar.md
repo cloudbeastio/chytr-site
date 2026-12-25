@@ -3,7 +3,7 @@ title: Calendar
 description: Month, day, and list views of meetings, plus a proposal when a gap needs a decision.
 keywords: calendar, meetings, timeline, gap, briefs, activities
 section: features
-order: 4
+order: 14
 status: published
 unlisted: false
 ---

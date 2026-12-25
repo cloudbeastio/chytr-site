@@ -24,6 +24,8 @@ type NavPage = {
   order: number
   status: DocStatus
   unlisted: boolean
+  /** Optional heading inside a section. Levels are separated by " · ". */
+  group?: string
 }
 
 type NavSection = {
@@ -46,10 +48,18 @@ export type ListedNavPage = {
   description: string
 }
 
+/** Pages that share one `group` in _nav.json, in page order. */
+export type NavGroup<Page> = {
+  /** Group levels, outermost first. Empty when the pages have no group. */
+  path: string[]
+  pages: Page[]
+}
+
 export type ListedNavSection = {
   id: string
   title: string
   pages: ListedNavPage[]
+  groups: NavGroup<ListedNavPage>[]
 }
 
 export type SidebarNavPage = {
@@ -65,6 +75,7 @@ export type SidebarNavSection = {
   /** Every page in the section is draft or unlisted. Names stay visible, with no links. */
   comingSoon: boolean
   pages: SidebarNavPage[]
+  groups: NavGroup<SidebarNavPage>[]
 }
 
 export type Doc = {
@@ -205,6 +216,31 @@ export function allDocParams(): { section: string; slug: string }[] {
   return listDocFiles().filter((item) => getDoc(item.section, item.slug)?.listed)
 }
 
+const GROUP_SEPARATOR = " · "
+
+function groupPath(group: unknown): string[] {
+  if (typeof group !== "string") return []
+  return group
+    .split(GROUP_SEPARATOR)
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+/** Consecutive pages with the same group become one block. Page order is kept. */
+function groupPages<Page>(entries: { page: Page; group: unknown }[]): NavGroup<Page>[] {
+  const out: NavGroup<Page>[] = []
+  for (const entry of entries) {
+    const path = groupPath(entry.group)
+    const last = out[out.length - 1]
+    if (last && last.path.join(GROUP_SEPARATOR) === path.join(GROUP_SEPARATOR)) {
+      last.pages.push(entry.page)
+    } else {
+      out.push({ path, pages: [entry.page] })
+    }
+  }
+  return out
+}
+
 function navSectionsInOrder(): NavSection[] {
   return [...readNav().sections].sort((a, b) => a.order - b.order)
 }
@@ -229,6 +265,7 @@ export function getSidebarNav(): SidebarNavSection[] {
       title: section.title,
       comingSoon: items.every((page) => !page.listed),
       pages: items,
+      groups: groupPages(items.map((item, index) => ({ page: item, group: pages[index].group }))),
     })
   }
   return out
@@ -239,27 +276,56 @@ export function getListedNav(): ListedNavSection[] {
   for (const section of navSectionsInOrder()) {
     const pages = [...section.pages].sort((a, b) => a.order - b.order)
     const listed: ListedNavPage[] = []
+    const grouped: { page: ListedNavPage; group: unknown }[] = []
     for (const page of pages) {
       const doc = getDoc(section.id, page.slug)
       if (!doc?.listed) continue
-      listed.push({
+      const item: ListedNavPage = {
         slug: page.slug,
         title: page.title,
         href: doc.href,
         description: doc.description,
-      })
+      }
+      listed.push(item)
+      grouped.push({ page: item, group: page.group })
     }
     if (listed.length > 0) {
-      out.push({ id: section.id, title: section.title, pages: listed })
+      out.push({ id: section.id, title: section.title, pages: listed, groups: groupPages(grouped) })
     }
   }
   return out
 }
 
+/** One listed section (id from _nav.json), or null when it has no listed pages. */
+export function getListedSection(id: string): ListedNavSection | null {
+  return getListedNav().find((section) => section.id === id) ?? null
+}
+
+/** Section ids that get an index page at /docs/<section>. */
+export function listedSectionIds(): string[] {
+  return getListedNav().map((section) => section.id)
+}
+
+/** Plain-Markdown index for one section: its title and every listed page in nav order. */
+export function renderSectionMarkdown(section: ListedNavSection, absolute = false): string {
+  const lines: string[] = [`# ${section.title}`, ""]
+  for (const group of section.groups) {
+    if (group.path.length > 0) lines.push(`## ${group.path.join(GROUP_SEPARATOR)}`, "")
+    for (const page of group.pages) {
+      const href = absolute ? `${SITE_URL}${page.href}` : page.href
+      lines.push(`- [${page.title}](${href}) — ${page.description}`)
+    }
+    lines.push("")
+  }
+  return lines.join("\n")
+}
+
 export function listedDocPaths(): string[] {
   try {
-    const pages = getListedNav().flatMap((section) => section.pages.map((page) => page.href))
-    return [BASE_PATH, ...pages]
+    const nav = getListedNav()
+    const sections = nav.map((section) => `${BASE_PATH}/${section.id}`)
+    const pages = nav.flatMap((section) => section.pages.map((page) => page.href))
+    return [BASE_PATH, ...sections, ...pages]
   } catch (err) {
     console.error("[docs] listed paths failed", err)
     return []
@@ -273,10 +339,13 @@ export function renderIndexMarkdown(): string {
   }
   for (const section of getListedNav()) {
     lines.push(`## ${section.title}`, "")
-    for (const page of section.pages) {
-      lines.push(`- [${page.title}](${SITE_URL}${page.href}) — ${page.description}`)
+    for (const group of section.groups) {
+      if (group.path.length > 0) lines.push(`### ${group.path.join(GROUP_SEPARATOR)}`, "")
+      for (const page of group.pages) {
+        lines.push(`- [${page.title}](${SITE_URL}${page.href}) — ${page.description}`)
+      }
+      lines.push("")
     }
-    lines.push("")
   }
   return lines.join("\n")
 }
@@ -293,6 +362,10 @@ export function docsMarkdownResponse(
     }
     const rest = clean.slice(BASE_PATH.length + 1)
     const parts = rest.split("/")
+    if (parts.length === 1) {
+      const section = getListedSection(parts[0])
+      return section ? { body: renderSectionMarkdown(section, true), status: 200 } : null
+    }
     if (parts.length !== 2) return null
     const doc = getDoc(parts[0], parts[1])
     if (!doc?.listed) return null

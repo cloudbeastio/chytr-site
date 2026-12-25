@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import type { Metadata } from "next"
+import { DocsFooter } from "@/components/docs/DocsFooter"
 import { DocsNav } from "@/components/docs/DocsNav"
 import { DOCS_INDEX_DESCRIPTION, getSidebarNav } from "@/lib/docs"
 import { SiteHeader } from "@/components/SiteHeader"
@@ -22,7 +23,10 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
           <DocsNav sections={sections} />
-          <div className="min-w-0">{children}</div>
+          <div className="min-w-0">
+            {children}
+            <DocsFooter />
+          </div>
         </div>
       </div>
     </div>

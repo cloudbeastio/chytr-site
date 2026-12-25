@@ -10,7 +10,7 @@ unlisted: false
 
 # App and environment
 
-> **Preview.** Self-hosting chytr is not yet verified on a clean stack. `supabase/config.toml` ships placeholders (`project_id = "your-project-ref"`, a placeholder `site_url`, example redirect URLs) that you replace with your own project's values. The baseline still refers to a fixed placeholder owner id in some functions (see [Database and Edge Functions](/docs/self-host/database)), and `public.bootstrap_owner` claims a fresh install for its first owner. This page describes the intended flow. Do not treat it as a supported install.
+> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
 
 The app lives in `apps/cockpit`. It is a Next.js app. The browser talks to `/cockpit/api` on the same host. That API uses the signed-in user's Supabase session.
 
@@ -25,16 +25,17 @@ Copy `apps/cockpit/.env.example` to `.env.local` for a local run. On a host, set
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Yes for invites, ingest, and other privileged routes. Never expose it to the client bundle |
 | `MCP_RESOURCE_URL` | Server | Optional. Defaults to this host's `/api/mcp` |
 | `MCP_AUTH_SERVER` | Server | Optional. Defaults to `<SUPABASE_URL>/auth/v1` |
-| `ANTHROPIC_API_KEY` | Server | Optional. Deck chat and graph chat |
+| `GOOSE_RUNNER_SECRET` | Server | Optional. Needed only for Goose background threads. Must equal the Vault secret `goose_runner_secret` |
 | `XAI_API_KEY` | Server | Optional. Voice routes |
 | `NEXT_PUBLIC_WIKI_GITHUB_BASE` | Client | Optional. Base URL for wiki links. Leave empty if you have no wiki |
-| `COCKPIT_HOME` | Server | Optional. Overrides the authenticated redirect from `/` |
+| `COCKPIT_HOME` | Server | Optional. Overrides the authenticated redirect from `/`. Allowed values: `deck`, `dash`, or `tasks`. Unset, the redirect goes to `/home` when the New UI and the fuller Home are on for the user, otherwise to `/approvals` |
 | `COCKPIT_APP_URL` | Server | Origin of this app, no path. Invite links redirect to `<origin>/login`. `NEXT_PUBLIC_SITE_URL` and `APP_URL` are accepted aliases. Never set it to the Supabase API host |
 | `COCKPIT_ALLOWED_HOSTS` | Server | Optional. Comma-separated hostnames, no scheme. When no app URL variable is set, the invite redirect may use the request's own origin, but only if its host is listed here. Set it to your chytr hostname if you rely on that fallback |
-| `NEXT_PUBLIC_SITE_URL`, `APP_URL` | Server | Optional aliases for `COCKPIT_APP_URL`, checked in that order after it |
 | `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL`, `VERCEL_URL`, `VERCEL_ENV` | Server | Set by Vercel. The invite redirect falls back to them when no app URL variable is set. You do not set them yourself |
 
-`apps/cockpit/.env.example` lists every variable above that you set yourself, with empty values. `MCP_PUBLIC_ORIGIN` is read by the `mcp` Edge Function, not by the app. Set it as a function secret. See [Database and Edge Functions](/docs/self-host/database).
+`XAI_API_KEY`, `NEXT_PUBLIC_WIKI_GITHUB_BASE`, `COCKPIT_HOME`, and `GOOSE_RUNNER_SECRET` are read by the app and are not listed in `.env.example`. `MCP_PUBLIC_ORIGIN` is read by the `mcp` Edge Function, not by the app. Set it as a function secret. See [Database and Edge Functions](/docs/self-host/database).
+
+**The Anthropic key is not an app variable.** Goose, deck chat and graph chat read it from **Organization → Administration → Integrations** (`/settings/integrations`), where it is stored in Vault. Setting `ANTHROPIC_API_KEY` in the app environment has no effect. Without a stored key those features report that chat is not configured.
 
 The service-role key bypasses row security. The app uses it only on routes that already checked a workspace owner or admin, plus the ingest route, which accepts only a personal access token holding the `agent_logs:write` scope instead of a user session. Treat the key as production secret material.
 
@@ -51,11 +52,7 @@ npm run start
 
 On Vercel, set the root directory to `apps/cockpit` and set the variables above in the project environment.
 
-`npm run build` reads `.env.local`, and the client inlines the `NEXT_PUBLIC_*` values at build time, so set them before you build. `npm run start` serves on port 3000.
-
-### Build status of the export
-
-Earlier preview exports failed `npm run build` for two packaging reasons: the docs copy step looked only in `docs/public/cockpit`, and one line of `components/settings/KnowledgeSettings.tsx` was broken by the export scrub. The copy step now also reads `docs/cockpit`, the layout this tree uses (`apps/cockpit/lib/copyCockpitDocs.ts`), and that line now exports as plain text. A full build of a fresh export has not been re-run since those fixes. If the build fails, report it as described in `SECURITY.md` or `CONTRIBUTING.md`.
+`npm run build` reads `.env.local`, and the client inlines the `NEXT_PUBLIC_*` values at build time, so set them before you build. `npm run start` serves on port 3000. The build copies docs from `docs/cockpit` in the export, or from `docs/public/cockpit` in the source repo. A clean export build completes.
 
 ## Auth URLs
 

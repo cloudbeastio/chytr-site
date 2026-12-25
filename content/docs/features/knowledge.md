@@ -3,7 +3,7 @@ title: Knowledge
 description: The skill registry agents can read, update, and dispatch.
 keywords: knowledge, skills, skill_create, skill_list, families, dispatch
 section: features
-order: 24
+order: 28
 status: published
 unlisted: false
 ---

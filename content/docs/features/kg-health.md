@@ -3,7 +3,7 @@ title: KG Health
 description: Counts and extraction gaps for the knowledge graph, not the review queue.
 keywords: health, knowledge graph, extraction gaps, hygiene, counts
 section: features
-order: 38
+order: 39
 status: published
 unlisted: false
 ---

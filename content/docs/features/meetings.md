@@ -3,7 +3,7 @@ title: Meetings and extraction
 description: Headless extraction contract — review calls, thresholds, statuses, and how a proposal is filed.
 keywords: meetings, extraction, graph check-in, thresholds, calendar, activities
 section: features
-order: 41
+order: 26
 status: published
 unlisted: false
 ---

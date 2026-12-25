@@ -3,7 +3,7 @@ title: Products
 description: The catalog you attach to a deal or a campaign, with create and rename gated for agents.
 keywords: products, catalog, product_upsert, product_list, line items, pricing
 section: features
-order: 15
+order: 10
 status: published
 unlisted: false
 ---

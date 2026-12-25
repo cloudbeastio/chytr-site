@@ -3,7 +3,7 @@ title: ICP
 description: Ideal-customer profiles, fit scores, and the approval that activates a new version.
 keywords: icp, fit, intent, win rate, icp_propose_version, account_fit_score
 section: features
-order: 10
+order: 12
 status: published
 unlisted: false
 ---

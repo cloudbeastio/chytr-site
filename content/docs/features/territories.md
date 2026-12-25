@@ -3,7 +3,7 @@ title: Territories
 description: Coverage slices for a channel partner, proposed by an agent and accepted by a person.
 keywords: territories, coverage, partners, regions, approval_create, entity_field_write
 section: features
-order: 8
+order: 27
 status: published
 unlisted: false
 ---

@@ -3,7 +3,7 @@ title: Accounts
 description: The company list, and how an agent proposes a company instead of inserting one.
 keywords: accounts, companies, crm, enrichment, entity_field_write, approval_create
 section: features
-order: 5
+order: 23
 status: published
 unlisted: false
 ---

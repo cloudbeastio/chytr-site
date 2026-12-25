@@ -3,7 +3,7 @@ title: LLMs
 description: Named model instances and provider credentials. chytr edits the registry. Edge workers call the provider.
 keywords: llms, providers, model bindings, vault, pinned model, kill switch
 section: features
-order: 27
+order: 30
 status: published
 unlisted: false
 ---
@@ -14,7 +14,7 @@ unlisted: false
 
 LLMs is the registry of named model instances and the providers they call. Each instance pins a model id on a provider for one flow and one role (`primary`, `shadow`, or `escalation`). A swap is an edit of that row. You do not deploy code to change the model.
 
-Open **LLMs** (`/settings/llms`). The screen has two parts:
+Open **Organization → Automations → LLMs** (`/settings/llms`). The screen has two parts:
 
 - **Providers** — a key, an `https` endpoint, an enabled flag, and an optional API token. The token is written to Vault. The screen never shows it again. `has_vault` is true when a token is stored.
 - **Named instances** — instance name, flow, role, provider, pinned model id, a JSON params object, and an enabled flag.
@@ -25,7 +25,7 @@ A blank token on edit keeps the stored secret. A new provider can be saved with 
 
 One instance per flow and role. To point the same flow at a different pinned model, edit the existing row. Floating aliases such as `latest` are rejected.
 
-Provider API tokens are not agent personal access tokens. Issue agent tokens under **API Keys**. Register webhook runtimes under **Agents**.
+Provider API tokens are not agent personal access tokens. Issue agent tokens under **Organization → Administration → API Keys**. Register webhook runtimes under **Organization → Workforce → Agents**.
 
 ## MCP tools
 

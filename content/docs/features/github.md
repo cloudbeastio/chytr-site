@@ -3,7 +3,7 @@ title: GitHub
 description: How pull requests link to tasks, how a close merges them, and what a failed merge means.
 keywords: github, pull requests, merge, merge commit, base branch, routine, merge gate, chytr
 section: features
-order: 20
+order: 17
 status: published
 unlisted: false
 ---
@@ -20,7 +20,7 @@ Connect GitHub once on [Integrations](/docs/features/integrations). After that, 
 
 A pull request is linked to a task in any of these ways:
 
-- An agent passes `pr_url` to `task_request_close`. The tool records the link before it looks at the task.
+- An agent passes `pr_url` in the evidence of `work_item_checkin` (`submitted`). chytr records the link before it looks at the task.
 - A person pastes the pull request URL when moving a task to **Review** in the task drawer.
 - A work item registers the pull request (`work_register_pr`, or the `prs` list on clock-out). The task picks it up through its work item.
 
@@ -40,8 +40,8 @@ Which path runs depends on the task's `human_approval_to_close` flag.
 
 | Task | Who closes | What happens |
 |---|---|---|
-| Not close-gated | The assignee, with `task_request_close` | If the linked pull request is ready, it is merged and the task goes straight to `done`. No close card is created. If it is not ready, nothing merges, the task stays open, and the result says why. With no pull request, the task closes straight to `done`. |
-| Close-gated | A person, on the close card | `task_request_close` moves the task to `review` and opens a close card in [Approvals](/docs/features/approvals). **Approving the card merges the linked pull requests, then closes the task.** Clicking **Close** on the board does the same. |
+| Not close-gated | The assignee, by checking in `submitted` | If the linked pull request is ready, it is merged and the task goes straight to `done`. No close card is created. If it is not ready, nothing merges, the task stays open, and the result says why. With no pull request, the task closes straight to `done`. |
+| Close-gated | A person, on the close card | The `submitted` check-in moves the task to `review` and opens a close card in [Approvals](/docs/features/approvals). **Approving the card merges the linked pull requests, then closes the task.** Clicking **Close** on the board does the same. |
 
 For a close-gated task, the person's approve or Close click is the authorization. The merge is not skipped and not automatic before that click.
 
@@ -85,7 +85,7 @@ A close-gated task keeps its close card **pending** after a failure, so the card
 
 ## MCP tools
 
-No tool is named for GitHub. The tool that reaches a pull request is `task_request_close` (`tasks:write`), described on [Tasks](/docs/features/tasks). Pass `pr_url` to link and merge in the same call.
+No tool is named for GitHub. The tool that reaches a pull request is `work_item_checkin`, described on [Tasks](/docs/features/tasks). Pass `pr_url` and `head_sha` in its evidence to link and merge in the same call.
 
 ## HTTP endpoints
 
@@ -147,19 +147,23 @@ The log drain forwards agent session logs to an external viewer. It is separate 
 
 ## Permissions
 
-Connecting, revoking, and the endpoints above use the signed-in session. Closing through an agent needs `tasks:write`. GitHub access is the workspace connection, not a scope on a token. Row access follows RLS: admins see all rows, members see their own.
+Connecting, revoking, and the endpoints above use the signed-in session. Checking in through an agent needs `work:write`. GitHub access is the workspace connection, not a scope on a token. Row access follows RLS: admins see all rows, members see their own.
 
 ## Agent example
 
-Call `task_request_close` with the pull request URL. There is no merge tool.
+Call `work_item_checkin` with the pull request URL in the evidence. There is no merge tool.
 
 ```json
 {
-  "tool": "task_request_close",
+  "tool": "work_item_checkin",
   "arguments": {
-    "task_ids": ["task-1"],
-    "pr_url": "https://github.com/example/app/pull/18",
-    "note": "Docs match the branch."
+    "work_item_id": "work-item-1",
+    "outcome": "submitted",
+    "note": "Docs match the branch.",
+    "evidence": {
+      "pr_url": "https://github.com/example/app/pull/18",
+      "head_sha": "0123abc"
+    }
   }
 }
 ```

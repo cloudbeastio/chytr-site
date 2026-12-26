@@ -1,8 +1,8 @@
 {
   "features/queues.md": "b8904164b93f8c13fc5e5112234851833d5e9a980f207e441277dbe52c05f9e3",
-  "self-host/app.md": "3d3de89f0d71b3c8ad0481712af3129911404410a09d12092463d5e24c37d17e",
-  "self-host/database.md": "0ce57ae92a302079121a8c60fc828602a9b578bfb2bfb274ed9c7bea8339491d",
-  "self-host/first-user.md": "567eda128b35f19e37d5d60a9bf8201f7001f779a46c7f57562c8fa1a1d25ebe",
-  "self-host/requirements.md": "5ef5348b08680456dca3000c0ccb41bacd3feb5aecc55b787b28da43d980f9ff",
-  "self-host/upgrading.md": "a20e5f7405b5ad8263e581d6034aa512777a832af53540f62144fd5ca491434b"
+  "self-host/app.md": "2cf7201f90f9b9af1531f5c0466503a83f01af45c735c3cf8985d6121cca174e",
+  "self-host/database.md": "70d24aa980868286492f89ebc7772cfec5727ced53e221542ebce8d9ac06a5ad",
+  "self-host/first-user.md": "71dca29c60046cff429519aa43d256b915eaeafce563c361f6477ff706bce51e",
+  "self-host/requirements.md": "aa3e355ea220f98d0a30c3eaaa19f428c59c730b35f8feffa63f5b1c63d2fac6",
+  "self-host/upgrading.md": "bf5e4d15aa8400e48bf30cacec2b10272af97d40f7b9fd59a4ef3a6159e0c34a"
 }

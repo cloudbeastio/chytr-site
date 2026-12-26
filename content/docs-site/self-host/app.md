@@ -10,7 +10,7 @@ unlisted: false
 
 # App and environment
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 The app lives in `apps/cockpit`. It is a Next.js app. The browser talks to `/cockpit/api` on the same host. That API uses the signed-in user's Supabase session.
 
@@ -75,6 +75,8 @@ On a hosted project, edit **Authentication → Emails → Magic Link**. On a loc
 subject = "Your chytr sign-in code"
 content_path = "./supabase/templates/magic_link.html"
 ```
+
+The repository does not ship that file. Create `supabase/templates/magic_link.html` yourself. Its content is the `<p>Your chytr sign-in code: {{ .Token }}</p>` line shown earlier in this section. The path is relative to the repo root.
 
 MCP OAuth consent is a different URL. `supabase/config.toml` points the OAuth server authorization path at the `auth-pages` Edge Function, not at chytr `/login`.
 

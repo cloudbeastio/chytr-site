@@ -10,7 +10,7 @@ unlisted: false
 
 # Database and Edge Functions
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 Apply the database before you deploy the app. The app calls RPCs that the migrations define.
 
@@ -37,6 +37,10 @@ The baseline needs the extensions listed in [Requirements](/docs/self-host/requi
 ## Local stack
 
 From the repo root, `supabase start` applies `00000000000000_baseline.sql`, then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
+
+`supabase start` on a current CLI prints the keys as **Publishable** and **Secret**. Publishable is the value for `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Secret is the value for `SUPABASE_SERVICE_ROLE_KEY` and for the service-role calls in [First user](/docs/self-host/first-user).
+
+If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]` and `[inbucket]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` section, so add one with `enabled = true` and a `port`. Then use those ports wherever these pages say `54321` or `54322`.
 
 ### Known issue: placeholder owner id
 

@@ -10,7 +10,7 @@ unlisted: false
 
 # Requirements
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 You bring the database and the app host. chytr does not ship as a managed service.
 

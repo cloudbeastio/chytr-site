@@ -168,7 +168,7 @@ The top bar search matches tasks, accounts, contacts, and deals by name after tw
 
 # Requirements
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 You bring the database and the app host. chytr does not ship as a managed service.
 
@@ -218,7 +218,7 @@ Not yet verified: the minimum Supabase credentials a new operator needs. Expect 
 
 # Database and Edge Functions
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 Apply the database before you deploy the app. The app calls RPCs that the migrations define.
 
@@ -245,6 +245,10 @@ The baseline needs the extensions listed in [Requirements](/docs/self-host/requi
 ## Local stack
 
 From the repo root, `supabase start` applies `00000000000000_baseline.sql`, then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
+
+`supabase start` on a current CLI prints the keys as **Publishable** and **Secret**. Publishable is the value for `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Secret is the value for `SUPABASE_SERVICE_ROLE_KEY` and for the service-role calls in [First user](/docs/self-host/first-user).
+
+If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]` and `[inbucket]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` section, so add one with `enabled = true` and a `port`. Then use those ports wherever these pages say `54321` or `54322`.
 
 ### Known issue: placeholder owner id
 
@@ -500,7 +504,7 @@ The chytr log drain is not included. Its ingest function does not ship.
 
 # App and environment
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 The app lives in `apps/cockpit`. It is a Next.js app. The browser talks to `/cockpit/api` on the same host. That API uses the signed-in user's Supabase session.
 
@@ -566,6 +570,8 @@ subject = "Your chytr sign-in code"
 content_path = "./supabase/templates/magic_link.html"
 ```
 
+The repository does not ship that file. Create `supabase/templates/magic_link.html` yourself. Its content is the `<p>Your chytr sign-in code: {{ .Token }}</p>` line shown earlier in this section. The path is relative to the repo root.
+
 MCP OAuth consent is a different URL. `supabase/config.toml` points the OAuth server authorization path at the `auth-pages` Edge Function, not at chytr `/login`.
 
 `supabase/config.toml` ships placeholders: a `site_url` built on the `your-project-ref` placeholder host, and example redirect URLs on `chytr.example.com`. Replace them with your own values, keeping the rule above: Site URL is your project's API host (`https://<your-project-ref>.supabase.co`), and `<your-app-origin>/login` goes in Redirect URLs. The exact dashboard click-path has not been rechecked against the current Supabase UI.
@@ -578,7 +584,7 @@ The login page is email plus a one-time code. The email field starts empty.
 
 # First user
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 The login form will not create your user. `shouldCreateUser` is false. You create the user first, then sign in with a one-time code.
 
@@ -603,7 +609,7 @@ The login form will not create your user. `shouldCreateUser` is false. You creat
    ```
 
    On a local stack, `DATABASE_URL` is the Database URL from `supabase status` (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`). A second run is a no-op for the domains and the actor. It inserts one project, `Default`, and sets `app_settings.default_project_id`.
-5. Open `/login`, enter the email, enter the 6-digit code from the email, and land on `/tasks`.
+5. Open `/login`, enter the email, enter the 6-digit code from the email, and land on `/home`. **Work** (`/tasks`) shows the board.
 
 The Supabase dashboard click-path for adding a user and for the redirect allowlist has not been rechecked against the current dashboard. Use the Auth admin API call above if the dashboard differs, and look for the redirect URL settings under your project's Auth configuration.
 
@@ -649,15 +655,19 @@ After `bootstrap_owner` and a second run of `supabase/seed.sql`, the check is:
 1. `/login` returns a page.
 2. The one-time code signs the new user in.
 3. `/tasks` renders a board.
-4. `task_create` on domain `shared` inserts a backlog task on the default project, from the signed-in session and over MCP.
+4. `task_create` on domain `shared` inserts a backlog task on the default project, from the signed-in session and over MCP. In the app that is **Work → New**; Project is required there, so type `Default` and pick it.
 
-The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, and that default project.
+The MCP half needs the `mcp` Edge Function running. Over MCP, `task_create` needs `title`, `assignee_type` (`user` or `agent_runtime`) and `assignee_id`. For a first check, assign it to yourself: `assignee_type: "user"` and the `user_id` that `bootstrap_owner` returned. Without them the call fails with `task_create: invalid assignee_type`.
+
+To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id (`"task_ids": ["<task id>"]`). A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). Approving it moves the task from `backlog` to `todo`. Approve shows an **Undo** for a few seconds and saves the decision when that ends, so leave the page open until the card is gone.
+
+The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, and that default project.
 
 # source: https://chytr.ai/docs/self-host/upgrading
 
 # Upgrading
 
-> **Pre-release.** Not yet verified by an outside install. The baseline installs on a clean stack in CI (see EXPORT.md); report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 The app and the database version together. Migrate the database before you deploy a newer app. An app build can call RPCs that the previous schema does not have.
 

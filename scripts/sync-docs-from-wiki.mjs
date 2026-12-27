@@ -11,6 +11,11 @@
  * fails the sync if any private data survives the transform. Never writes
  * landing-page files.
  *
+ * Guides: content/docs-guides/guides/<slug>.md are written on this site. Every run adds
+ * them as the "Guides" nav section (after Getting started), lists them in llms.txt, and
+ * adds a "Guides that use this" list to each feature page a guide names. See
+ * scripts/lib/guides.mjs. `npm run sync:guides` runs only this step.
+ *
  * Site-maintained pages: content/docs-site/<section>/<slug>.md replaces the synced
  * page of the same path. These pages hold text that exists only on this site, merged
  * by hand with the source page. content/docs-site/_sources.json records the hash of
@@ -22,11 +27,11 @@ import { cp, mkdir, readFile, readdir, rm, stat, writeFile, access } from "node:
 import path from "node:path"
 import { createHash } from "node:crypto"
 import { fileURLToPath } from "node:url"
+import { applyGuides, writeAgentIndexes } from "./lib/guides-apply.mjs"
 import { SITE_PUBLISHED_SECTIONS, findPrivateData, publishFrontmatter, renameText, transformNav } from "./lib/docs-transform.mjs"
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const DEST = path.join(SITE_ROOT, "content", "docs")
-const DEST_PUBLIC = path.join(SITE_ROOT, "public", "docs")
 const SITE_PAGES = path.join(SITE_ROOT, "content", "docs-site")
 const SITE_PAGE_SOURCES = path.join(SITE_PAGES, "_sources.json")
 const ARGS = process.argv.slice(2)
@@ -118,41 +123,20 @@ async function main() {
     )
   }
 
+  // Guides are written on this site (content/docs-guides). Add them to the fresh pages:
+  // their own nav section, and a back-link on every feature page a guide uses.
+  const guideRun = await applyGuides(SITE_ROOT)
+  problems.push(...guideRun.problems)
+
   // Agent indexes: regenerate from the published pages rather than copy the wiki's
   // (those carry the source site's URLs).
-  await mkdir(DEST_PUBLIC, { recursive: true })
-  const nav = JSON.parse(await readFile(path.join(DEST, "_nav.json"), "utf8"))
-  const index = ["# chytr docs", ""]
-  const full = []
-  for (const section of [...nav.sections].sort((a, b) => a.order - b.order)) {
-    index.push(`## ${section.title}`, "")
-    let group = ""
-    for (const page of [...section.pages].sort((a, b) => a.order - b.order)) {
-      if (page.status !== "published" || page.unlisted) continue
-      if ((page.group || "") !== group) {
-        group = page.group || ""
-        if (group) index.push(...(index[index.length - 1] === "" ? [] : [""]), `### ${group}`, "")
-      }
-      const body = await readFile(path.join(DEST, section.id, `${page.slug}.md`), "utf8")
-      const url = `https://chytr.ai/docs/${section.id}/${page.slug}`
-      index.push(`- [${page.title}](${url})`)
-      full.push(`# source: ${url}\n\n${body.replace(/^---[\s\S]*?---\n/, "").trim()}\n`)
-    }
-    index.push("")
-  }
-  await writeFile(path.join(DEST_PUBLIC, "llms.txt"), index.join("\n"), "utf8")
-  await writeFile(path.join(DEST_PUBLIC, "llms-full.txt"), full.join("\n"), "utf8")
-  for (const f of ["llms.txt", "llms-full.txt"]) {
-    for (const hit of findPrivateData(await readFile(path.join(DEST_PUBLIC, f), "utf8"))) {
-      problems.push(`public/docs/${f}: ${hit.name} "${hit.match}"`)
-    }
-  }
+  problems.push(...(await writeAgentIndexes(SITE_ROOT)))
 
   if (problems.length) {
     console.error("sync stopped:\n" + problems.join("\n"))
     process.exit(1)
   }
-  console.log(`synced ${written.length} files → content/docs, public/docs/llms*.txt (${Object.keys(sourceHashes).length} site-maintained)`)
+  console.log(`synced ${written.length} files → content/docs, public/docs/llms*.txt (${Object.keys(sourceHashes).length} site-maintained, ${guideRun.guides.length} guide(s))`)
 }
 
 main().catch((err) => {

@@ -6,6 +6,12 @@
 - [Core concepts](https://chytr.ai/docs/getting-started/core-concepts)
 - [Quickstart](https://chytr.ai/docs/getting-started/quickstart)
 
+## Guides
+
+### Start here
+
+- [Connect your first agent](https://chytr.ai/docs/guides/connect-your-first-agent)
+
 ## Self-host
 
 - [Requirements](https://chytr.ai/docs/self-host/requirements)

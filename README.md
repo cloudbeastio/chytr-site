@@ -33,7 +33,7 @@ The sync:
 Lowercase `cockpit` inside API paths (`/cockpit/api/...`), MCP tool names, and scopes is the real
 wire format and is intentionally left as-is.
 
-No login. Do not edit `content/docs/` by hand; fix the source and re-sync.
+No login. Do not edit `content/docs/` by hand; fix the source (or the guide) and re-sync.
 
 ### Site-maintained pages
 
@@ -48,6 +48,40 @@ site page, check each fact against the release, then record the new hashes:
 ```bash
 npm run sync:docs -- /path/to/chytr-release-checkout --record-site-pages
 ```
+
+### Guides
+
+Guides are written here, not in the release docs. They live in `content/docs-guides/`:
+
+- `guides/<slug>.md` is one guide. Frontmatter: `title`, `description`, `section: guides`, `group`
+  (one of Start here, Marketing, Sales, Client delivery, Operations), `order`, `status`, `unlisted`,
+  and `features` (the feature and reference pages it uses, such as `features/tasks`).
+- `_example/larkfield.json` is the one made-up company every guide uses. Take names from it and add
+  new ones there, not in a page.
+
+Every sync adds the guides as the **Guides** section, right after Getting started, lists them in
+`llms.txt`, and writes a "Guides that use this" list at the end of each page named in `features`.
+A group shows only when it has a page. To apply guides without a release checkout:
+
+```bash
+npm run sync:guides
+npm run check:docs
+npm test
+```
+
+Each guide has these sections, in this order, and the sync stops if one is missing: What you end up
+with, What you need, Steps, When a step is rejected or stuck, Finished result, Features used.
+"Features used" links every page in `features`.
+
+Rules for a guide:
+
+- Run it on a new install of the release before writing it up, with the made-up data. Screenshots
+  come from that install and go in `public/docs/guides/<slug>/`.
+- Describe only what the installable version does. A new install does not wake agents or run
+  schedules, so say how the agent gets its work.
+- No real client, contact or agent names, task numbers, session links or private URLs, in pages,
+  images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
+  allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.
 
 ### Sidebar groups
 

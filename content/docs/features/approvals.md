@@ -178,3 +178,6 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 }
 ```
 
+## Guides that use this
+
+- [Connect your first agent](/docs/guides/connect-your-first-agent)

@@ -31,9 +31,25 @@
       ]
     },
     {
+      "id": "guides",
+      "title": "Guides",
+      "order": 2,
+      "pages": [
+        {
+          "slug": "connect-your-first-agent",
+          "title": "Connect your first agent",
+          "order": 1,
+          "status": "published",
+          "unlisted": false,
+          "group": "Start here"
+        }
+      ],
+      "site": true
+    },
+    {
       "id": "self-host",
       "title": "Self-host",
-      "order": 2,
+      "order": 3,
       "pages": [
         {
           "slug": "requirements",
@@ -75,7 +91,7 @@
     {
       "id": "features",
       "title": "Features",
-      "order": 3,
+      "order": 4,
       "pages": [
         {
           "slug": "new-ui",
@@ -426,7 +442,7 @@
     {
       "id": "reference",
       "title": "Reference",
-      "order": 4,
+      "order": 5,
       "pages": [
         {
           "slug": "mcp-tools",

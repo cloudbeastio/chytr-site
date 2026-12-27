@@ -89,6 +89,24 @@ A page in `_nav.json` may carry a `group`, with levels separated by ` · `
 (`Organization · Departments · Sales`). The sidebar, the docs index and `llms.txt` show the pages
 under those headings, in page order. Groups never change a URL.
 
+## Sitemap, robots and page addresses
+
+`/sitemap.xml` and `/robots.txt` are built by `app/sitemap.ts` and `app/robots.ts`. The sitemap
+lists the home page, the license page and every published, listed docs page, so a new docs page
+appears on the next build with no manual edit. A new page outside `/docs` is added to
+`STATIC_PATHS` in `app/sitemap.ts`.
+
+`SITE_URL` in `lib/site.ts` is the address that answers without a redirect (`www`). Canonical
+tags, `og:url` and the sitemap all use it. After a build, check them:
+
+```bash
+npm run build
+npm run check:seo
+```
+
+The check fails when a page has no title or description of its own, shares one with another page,
+has a canonical tag or `og:url` on another address, or is missing from the sitemap.
+
 ## License wording
 
 chytr is source-available under the Functional Source License (FSL-1.1-ALv2); each release becomes

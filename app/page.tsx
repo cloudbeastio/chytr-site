@@ -1,5 +1,12 @@
 import { SiteHeader } from "@/components/SiteHeader"
-import { WAITLIST_URL, REPO_URL } from "@/lib/site"
+import type { Metadata } from "next"
+import { SITE_URL, WAITLIST_URL, REPO_URL } from "@/lib/site"
+
+// Title, description and og:url come from the root layout. The canonical tag is set here so
+// other pages do not inherit the home address.
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+}
 
 const PILLARS = [
   {

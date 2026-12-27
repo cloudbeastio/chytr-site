@@ -361,3 +361,7 @@ Provider tokens go to Vault and are never returned. `has_vault` is the only secr
 | `llm_binding_disable` | `decisions:write` | Kill switch. The row stays. | `id` |
 
 See [LLMs](/docs/features/llms).
+
+## Guides that use this
+
+- [Connect your first agent](/docs/guides/connect-your-first-agent)

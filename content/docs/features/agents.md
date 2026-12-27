@@ -146,3 +146,6 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 }
 ```
 
+## Guides that use this
+
+- [Connect your first agent](/docs/guides/connect-your-first-agent)

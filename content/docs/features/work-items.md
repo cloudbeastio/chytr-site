@@ -76,3 +76,7 @@ Expected result: a claimed lease. A second clock-in with the same kind and ref, 
   "status": "claimed"
 }
 ```
+
+## Guides that use this
+
+- [Connect your first agent](/docs/guides/connect-your-first-agent)

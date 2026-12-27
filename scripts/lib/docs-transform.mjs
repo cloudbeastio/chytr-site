@@ -24,7 +24,9 @@ const RENAMES = [
 /** Anything matching these must never reach the public site. */
 export const PRIVATE_PATTERNS = [
   { name: "uuid", re: /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi },
-  { name: "email", re: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi },
+  // Addresses on reserved example domains (RFC 2606) cannot belong to anyone, so the
+  // guides' made-up company may use them.
+  { name: "email", re: /\b[A-Z0-9._%+-]+@(?![A-Z0-9.-]*\.example\b)(?!example\.(?:com|org|net)\b)[A-Z0-9.-]+\.[A-Z]{2,}\b/gi },
   { name: "supabase-project-ref", re: /\b(?:oxouemuxadqcpkjzfatz|jxavpigmekqcinvabpzq)\b/g },
   { name: "internal-hostname", re: /\b(?:main\.cloudbeast\.io|[a-z0-9-]+\.supabase\.co)\b/gi },
   { name: "private-task-id", re: /\b[TW]\d{7}\b/g },

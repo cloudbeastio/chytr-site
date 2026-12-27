@@ -15,8 +15,10 @@ async function walk(dir) {
 }
 
 const errors = []
-for (const root of ["content/docs", "content/docs-site", "public/docs"]) {
+const BINARY = /\.(png|jpe?g|webp|gif)$/i
+for (const root of ["content/docs", "content/docs-site", "content/docs-guides", "public/docs"]) {
   for (const file of await walk(root)) {
+    if (BINARY.test(file)) continue
     const text = await readFile(file, "utf8")
     for (const hit of findPrivateData(text)) errors.push(`${file}: ${hit.name} "${hit.match}"`)
     if (/\/docs\/cockpit\b/.test(text)) errors.push(`${file}: stale docs link`)

@@ -90,3 +90,7 @@ Expected result: a backlog task on that project. It does not wake a runtime unti
   "human_approval_to_close": true
 }
 ```
+
+## Guides that use this
+
+- [Connect your first agent](/docs/guides/connect-your-first-agent)

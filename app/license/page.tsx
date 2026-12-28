@@ -4,12 +4,18 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { SiteHeader } from "@/components/SiteHeader"
 import { DocBody } from "@/components/docs/DocBody"
+import { SITE_URL } from "@/lib/site"
 
 const LICENSE_TEXT = fs.readFileSync(path.join(process.cwd(), "content", "license", "fsl-1.1-alv2.md"), "utf8")
 
+const DESCRIPTION = "The Functional Source License (FSL-1.1-ALv2) that covers the chytr software."
+const CANONICAL = `${SITE_URL}/license`
+
 export const metadata: Metadata = {
   title: "License",
-  description: "The Functional Source License (FSL-1.1-ALv2) that covers the chytr software.",
+  description: DESCRIPTION,
+  alternates: { canonical: CANONICAL },
+  openGraph: { title: "License | chytr", description: DESCRIPTION, url: CANONICAL },
 }
 
 export default function LicensePage() {

@@ -23,7 +23,7 @@ This guide takes one agent from nothing to a finished task. You register the age
 
 Every guide uses the same made-up company, **Larkfield Studio**, a twelve-person studio that looks after websites for small businesses. Its people, desks, agents and clients are in one file, [larkfield.json](/docs/guides/larkfield.json). Use your own names if you prefer. The steps do not change.
 
-Checked on a new install of chytr v0.1.5. The screenshots are from that install.
+Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 
 ## What you end up with
 
@@ -117,7 +117,7 @@ Open **Work** (`/tasks`) and choose **New**.
 
 Choose **Create in backlog**. Note the task's short id (`T` and seven digits). The calls below write it as `TASK_ID`.
 
-Now move it to Todo. Open the task, choose **Actions → Override move → Todo → Confirm move**.
+Now move it to Todo. The **Backlog** column starts folded; click it to see the task. Open the task, choose **Actions → Override move → Todo → Confirm move**.
 
 The task shows **Todo · larkfield-helper — dispatch**, and its activity shows **Build pending**. That pending item is the [work item](/docs/features/work-items): the one unit of work the agent will claim.
 

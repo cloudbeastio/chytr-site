@@ -10,7 +10,7 @@ unlisted: false
 
 # App and environment
 
-> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 The app lives in `apps/cockpit`. It is a Next.js app. The browser talks to `/cockpit/api` on the same host. That API uses the signed-in user's Supabase session.
 
@@ -20,7 +20,7 @@ Copy `apps/cockpit/.env.example` to `.env.local` for a local run. On a host, set
 
 | Variable | Where it is read | Required |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Browser and server | Yes. Your project URL, `https://<your-project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Browser and server | Yes. Your project URL, `https://<your-project-ref>.supabase.co` on a hosted project |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server | Yes. The anon or publishable key only |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Yes for invites, ingest, and other privileged routes. Never expose it to the client bundle |
 | `MCP_RESOURCE_URL` | Server | Optional. Defaults to this host's `/api/mcp` |
@@ -33,7 +33,22 @@ Copy `apps/cockpit/.env.example` to `.env.local` for a local run. On a host, set
 | `COCKPIT_ALLOWED_HOSTS` | Server | Optional. Comma-separated hostnames, no scheme. When no app URL variable is set, the invite redirect may use the request's own origin, but only if its host is listed here. Set it to your chytr hostname if you rely on that fallback |
 | `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL`, `VERCEL_URL`, `VERCEL_ENV` | Server | Set by Vercel. The invite redirect falls back to them when no app URL variable is set. You do not set them yourself |
 
+### Local stack values
+
+On a local stack, `supabase start` and `supabase status` print the values you need.
+
+| Variable | Local value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `http://127.0.0.1:54321` (the API URL on default ports) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the key labelled **Publishable** (the anon key) |
+| `SUPABASE_SERVICE_ROLE_KEY` | the key labelled **Secret** (the service-role key) |
+| `COCKPIT_APP_URL` | `http://127.0.0.1:3000` |
+
+If you changed ports in `supabase/config.toml`, use the API URL that `supabase start` printed. Leave `MCP_RESOURCE_URL` and `MCP_AUTH_SERVER` empty. The defaults are correct for a local run.
+
 `XAI_API_KEY`, `NEXT_PUBLIC_WIKI_GITHUB_BASE`, `COCKPIT_HOME`, and `GOOSE_RUNNER_SECRET` are read by the app and are not listed in `.env.example`. `MCP_PUBLIC_ORIGIN` is read by the `mcp` Edge Function, not by the app. Set it as a function secret. See [Database and Edge Functions](/docs/self-host/database).
+
+`.env.example` lists the variables a first install needs: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `COCKPIT_APP_URL`, `MCP_RESOURCE_URL`, `MCP_AUTH_SERVER`, and `SUPABASE_SERVICE_ROLE_KEY`. Add the optional ones by hand only when you use the feature.
 
 **The Anthropic key is not an app variable.** Goose, deck chat and graph chat read it from **Organization → Administration → Integrations** (`/settings/integrations`), where it is stored in Vault. Setting `ANTHROPIC_API_KEY` in the app environment has no effect. Without a stored key those features report that chat is not configured.
 
@@ -42,6 +57,8 @@ The service-role key bypasses row security. The app uses it only on routes that 
 ## Build
 
 Intended local commands:
+
+`npm install` rewrites the tracked `package-lock.json`. Use `npm ci` if you want the tree left unchanged.
 
 ```bash
 cd apps/cockpit
@@ -58,7 +75,7 @@ On Vercel, set the root directory to `apps/cockpit` and set the variables above 
 
 Set `COCKPIT_APP_URL` to the chytr origin, for example `https://chytr.example.com`. Invites redirect to `https://chytr.example.com/login`.
 
-In Supabase Auth, add that `/login` URL to **Redirect URLs**. **Site URL** stays the API host that serves the OAuth consent page. It is not the chytr origin. The invite email href must be `{{ .ConfirmationURL }}`, which carries the allowlisted redirect. Do not use `{{ .SiteURL }}` as the href.
+In Supabase Auth, add that `/login` URL to **Redirect URLs**. **Site URL** stays the API host that serves the OAuth consent page. It is not the chytr origin. On a local stack, leave `site_url` in `supabase/config.toml` as shipped. The invite email href must be `{{ .ConfirmationURL }}`, which carries the allowlisted redirect. Do not use `{{ .SiteURL }}` as the href.
 
 ## Sign-in email must carry the code
 
@@ -80,7 +97,7 @@ The repository does not ship that file. Create `supabase/templates/magic_link.ht
 
 MCP OAuth consent is a different URL. `supabase/config.toml` points the OAuth server authorization path at the `auth-pages` Edge Function, not at chytr `/login`.
 
-`supabase/config.toml` ships placeholders: a `site_url` built on the `your-project-ref` placeholder host, and example redirect URLs on `chytr.example.com`. Replace them with your own values, keeping the rule above: Site URL is your project's API host (`https://<your-project-ref>.supabase.co`), and `<your-app-origin>/login` goes in Redirect URLs. The exact dashboard click-path has not been rechecked against the current Supabase UI.
+`supabase/config.toml` ships placeholders: a `site_url` built on the `your-project-ref` placeholder host, and example redirect URLs on `chytr.example.com`. They apply to a local stack only, and sign-in works there with the shipped values. On a hosted project, set **Site URL** and **Redirect URLs** in the dashboard under **Authentication → URL Configuration**, keeping the rule above: Site URL is your project's API host (`https://<your-project-ref>.supabase.co`), and `<your-app-origin>/login` goes in Redirect URLs. The hosted dashboard steps are not rehearsed against a clean project.
 
 ## Sign-in form
 

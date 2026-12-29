@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { isValidElement, type ReactNode } from "react"
 import Link from "next/link"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
@@ -33,7 +33,26 @@ function DocAnchor({
   )
 }
 
+/** Plain text of a rendered heading, so `code` inside a heading counts too. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join("")
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children)
+  return ""
+}
+
+/** The id GitHub gives a heading, so `#section` links work here and in the repository. */
+function headingId(children: ReactNode): string {
+  return textOf(children)
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-")
+}
+
 const COMPONENTS: Components = {
+  h2: ({ children }) => <h2 id={headingId(children)} className="scroll-mt-24">{children}</h2>,
+  h3: ({ children }) => <h3 id={headingId(children)} className="scroll-mt-24">{children}</h3>,
   a: ({ href, children }) => <DocAnchor href={href}>{children}</DocAnchor>,
   code: ({ className, children, ...props }) => {
     if (className) {

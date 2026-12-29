@@ -88,3 +88,7 @@ The MCP half needs the `mcp` Edge Function running. Over MCP, `task_create` need
 To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id (`"task_ids": ["<task id>"]`). A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). Approving it moves the task from `backlog` to `todo`. Approve shows an **Undo** for a few seconds and saves the decision when that ends, so leave the page open until the card is gone.
 
 The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, and that default project.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

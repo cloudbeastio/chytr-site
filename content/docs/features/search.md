@@ -104,3 +104,6 @@ Expected result: fused keyword and vector hits from indexed text the token may s
 }
 ```
 
+## Integration pages
+
+- [Supabase](/integrations/supabase)

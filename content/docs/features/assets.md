@@ -80,4 +80,5 @@ Expected result: an asset row with no current file yet. `marketing_asset_version
 
 ## Guides that use this
 
+- [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

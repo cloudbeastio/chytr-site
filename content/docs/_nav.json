@@ -44,9 +44,17 @@
           "group": "Start here"
         },
         {
+          "slug": "how-we-run-our-marketing",
+          "title": "How we run our marketing with chytr",
+          "order": 2,
+          "status": "published",
+          "unlisted": false,
+          "group": "Marketing"
+        },
+        {
           "slug": "deal-to-signed-sow",
           "title": "Run a deal from first call to signed SOW",
-          "order": 2,
+          "order": 3,
           "status": "published",
           "unlisted": false,
           "group": "Sales"

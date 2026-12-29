@@ -59,3 +59,7 @@ Expected result: published items visible to that user, newest window first, with
   "has_more": false
 }
 ```
+
+## Guides that use this
+
+- [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)

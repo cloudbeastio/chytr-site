@@ -117,3 +117,4 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 ## Guides that use this
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

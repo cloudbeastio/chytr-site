@@ -12,6 +12,10 @@
 
 - [Connect your first agent](https://chytr.ai/docs/guides/connect-your-first-agent)
 
+### Sales
+
+- [Run a deal from first call to signed SOW](https://chytr.ai/docs/guides/deal-to-signed-sow)
+
 ## Self-host
 
 - [Requirements](https://chytr.ai/docs/self-host/requirements)

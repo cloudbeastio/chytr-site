@@ -10,19 +10,19 @@ unlisted: false
 
 # Database and Edge Functions
 
-> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `bootstrap_owner`, re-run `supabase/seed.sql`, sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
 
 Apply the database before you deploy the app. The app calls RPCs that the migrations define.
 
 ## Link your project
 
-From the repo root, point the CLI at the project you created. `supabase/config.toml` ships the placeholder `project_id = "your-project-ref"`; replace it with your project ref, or leave it and link explicitly:
+From the repo root, point the CLI at the project you created. Do not use the `project_id` in `supabase/config.toml`: it is the placeholder `your-project-ref` and names the local stack only.
 
 ```bash
 supabase link --project-ref <your-project-ref>
 ```
 
-Always pass `--project-ref` with your own ref. Before you push anything, check which project the CLI is linked to (`supabase projects list` marks the linked one). Linking on a fresh project has not yet been rehearsed end to end.
+Always pass `--project-ref` with your own ref. `supabase link` stores it under `supabase/.temp/`, and later `db push` and `functions deploy` commands use it. Before you push anything, check which project the CLI is linked to (`supabase projects list` marks the linked one). Linking on a fresh project has not yet been rehearsed end to end.
 
 ## Apply migrations
 
@@ -30,29 +30,27 @@ Always pass `--project-ref` with your own ref. Before you push anything, check w
 supabase db push
 ```
 
-The CLI applies `supabase/migrations` in filename order and records them in `supabase_migrations.schema_migrations`. Today that is one file, `00000000000000_baseline.sql`. A second `db push` reports `Local database is up to date` (or the remote equivalent). Do not edit a migration after it has been applied. Do not run dashboard DDL as a substitute.
+The CLI applies `supabase/migrations` in filename order and records them in `supabase_migrations.schema_migrations`. That is the frozen baseline, `00000000000000_baseline.sql`, and then one `<version>_release_<line>.sql` file per release since v0.1.4 (see [Upgrading](/docs/self-host/upgrading)). A second `db push` reports `Local database is up to date` (or the remote equivalent). Do not edit a migration after it has been applied. Do not run dashboard DDL as a substitute.
 
 The baseline needs the extensions listed in [Requirements](/docs/self-host/requirements). A local `supabase start` provides all of them.
 
 ## Local stack
 
-From the repo root, `supabase start` applies `00000000000000_baseline.sql`, then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
+From the repo root, `supabase start` applies every file in `supabase/migrations` (the baseline, then the release files), then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
 
 `supabase start` on a current CLI prints the keys as **Publishable** and **Secret**. Publishable is the value for `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Secret is the value for `SUPABASE_SERVICE_ROLE_KEY` and for the service-role calls in [First user](/docs/self-host/first-user).
 
-If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]` and `[inbucket]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` section, so add one with `enabled = true` and a `port`. Then use those ports wherever these pages say `54321` or `54322`.
+If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
 
-### Known issue: placeholder owner id
+Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. The app's own URL, `http://127.0.0.1:3000`, does not change.
 
-The baseline contains no real user id, but about 40 functions and 12 column defaults still refer to a fixed placeholder owner id instead of `app_settings.owner_user_id`. The self-host seed creates the one default project `task_create` uses, after `bootstrap_owner`. A later **New project** from the UI is a different path:
+### The owner id
 
-- **New project** in chytr does not create the project. It creates a pending `project_create` approval, and approving it creates another pending approval instead of the project. The project gate exempts only the placeholder id, not your owner.
-- The baseline migration still ships `ops.agent_actors` empty. The self-host seed registers `projects_creation_gate` so that diverted approval can be written.
+The baseline contains no real user id. About 30 functions and 12 column defaults assign one fixed owner id to records that agents and background jobs create. The setup command creates the first admin with that id, so those records belong to a real person. See [First user](/docs/self-host/first-user). Until the setup command has run, no user holds the id and writes that assign it fail on the owner foreign key.
 
-The seed's default project is what the first `task_create` uses. Extra projects from the UI stay on this gate until the placeholder owner id is fixed in the baseline.
+**New project** from the UI goes through the project gate: it creates a pending `project_create` approval, and the project is written when that approval is approved. The gate lets the owner id through, which is now the first admin. Before v0.1.6 the first user had a different id and approving the card produced another pending card instead of the project. The approve step was not walked through the UI again on v0.1.6; report it if the project does not appear. The self-host seed registers the `projects_creation_gate` actor that the gate writes its card as, and creates the `Default` project that the first `task_create` uses.
 
-
-`db push` does not run `supabase/seed.sql`. `supabase start` and `supabase db reset` do. The seed inserts the three domains and the `projects_creation_gate` actor. It also sets `feature.cockpit_four_destinations` and `feature.cockpit_task_first` to `true` in `app_settings`, so a new install starts on the New UI. It skips the default project until `bootstrap_owner` has created the auth user, then a second run of the same file fills `public.projects` and `app_settings.default_project_id`. Neither path creates a user. See [First user](/docs/self-host/first-user).
+`db push` does not run `supabase/seed.sql`. `supabase start` and `supabase db reset` do. The seed inserts the three domains, the `projects_creation_gate` actor and the actors that approval cards are written as. It also sets `feature.cockpit_four_destinations` and `feature.cockpit_task_first` to `true` in `app_settings`, so a new install starts on the New UI. It skips the default project until the first admin exists. The setup command (`node scripts/setup.mjs`) creates that person and then runs the same file again, which fills `public.projects` and `app_settings.default_project_id`. Neither `db push` nor the seed creates a user. See [First user](/docs/self-host/first-user).
 
 ## Edge Functions
 
@@ -122,14 +120,14 @@ A call that fails every mode gets a 401.
 | `resend-publisher` | Sends approved, scheduled newsletter issues as Resend broadcasts | Worker | Cron secret or service key | `RESEND_API_KEY` |
 | `entity-extractor` | Retired. A no-op stub that returns `{"ok":true,"retired":true,"entities_linked":0}` | None | Service key | none |
 
-Platform keys are `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_SECRET_KEY`. Supabase injects them into every function. You do not set them.
+Platform keys are `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_DB_URL`. Supabase injects them into every function. You do not set them.
 
 Notes on specific functions:
 
 - **`record-update`** reads a wiki entity file from a GitHub repository with the signed-in user's GitHub OAuth token, patches it, commits it, and mirrors the change into Postgres. The repository name is fixed in code and the owner comes from `GITHUB_ORG`. A standalone install has no such repository, so do not deploy this function unless you maintain a repository with that layout. chytr does not need it to load.
 - **`cb-activity-classifier` and `cb-activity-process`** fetch their prompt text as markdown from a GitHub repository at run time. A 404 or a network failure falls back to a bundled copy for known prompts. Set `CB_ROUTINES_SKILL_BASE_URL` to host the files yourself. Check this behavior on your project before trusting it.
 - **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work. See Notion below.
-- **`newsletter-subscribe`, `newsletter-webhook`, and `resend-publisher`** were written for the publisher's own newsletter. The welcome email and the broadcast footer name the publisher's site in code. Read `supabase/functions/_shared/resendNewsletter.ts` and change that text before you send anything with them.
+- **`newsletter-subscribe`, `newsletter-webhook`, and `resend-publisher`** take the sender name, postal address and site in the email footer from **Settings → Organization**. A send is refused while the legal name or postal address is missing. The welcome email uses the copy stored on the newsletter campaign, or a neutral default.
 - **`entity-extractor`** does nothing. Deploying it is harmless and unnecessary.
 
 ### What to deploy
@@ -174,7 +172,7 @@ Two mechanisms drive the workers:
 | `project_url` | Base URL of your project, `https://<your-project-ref>.supabase.co`, no trailing slash |
 | `edge_cron_secret` | Random value of at least 32 characters. `util.invoke_edge_function` sends it, and `edge_cron_secret_verify` compares it |
 
-The migrations that created `edge_cron_secret` mint a random value if none exists. Whether the shipped baseline creates either secret is not verified, so check `select name from vault.secrets` after `db push`. To create a missing one, use the Vault function the migrations use:
+The migrations that created `edge_cron_secret` mint a random value if none exists. A new local install of v0.1.7 has neither secret. Check with `select name from vault.secrets`. To create a missing one, use the Vault function the migrations use:
 
 ```sql
 select vault.create_secret('<random value, 32+ characters>', 'edge_cron_secret', 'x-cron-secret for Edge Functions');
@@ -220,7 +218,7 @@ Most provider secrets can also be stored in the app. The LLMs and Integrations s
 | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | `oauth-integrations` | Optional. See the X note below |
 | `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state |
 | `NOTION_INTEGRATION_TOKEN` (alias `NOTION_INTERNAL_TOKEN`) | `notion-sync` | Required for Notion |
-| `NOTION_MEETING_NOTES_DB_ID` | `notion-sync` | Optional. Overrides the database id |
+| `NOTION_MEETING_NOTES_DB_ID` | `notion-sync` | Required for Notion. The id of your meeting-notes database |
 | `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
 | `RESEND_WEBHOOK_SECRET` | `newsletter-webhook` | Required if you deploy the webhook |
 | `NEWSLETTER_SIGNUP_SECRET` | `newsletter-subscribe` | Required if you deploy the signup endpoint |
@@ -240,6 +238,12 @@ Most provider secrets can also be stored in the app. The LLMs and Integrations s
 | `GOOGLE_OAUTH_SCOPES`, `X_OAUTH_SCOPES`, `GITHUB_OAUTH_SCOPES` | `oauth-integrations` | Optional. Override the default scopes |
 
 chytr loads without any of the optional ones. The related screens stay idle.
+
+To list most of the names the functions read from the environment, search the tree:
+
+```bash
+grep -rhoE "Deno\.env\.get\(['\"][A-Z0-9_]+" supabase/functions | sort -u
+```
 
 ## Integrations (optional)
 
@@ -271,8 +275,9 @@ Create a GitHub OAuth App. Set its callback URL to the same `oauth-integrations`
 
 1. Create an internal integration in Notion and copy its token into `NOTION_INTEGRATION_TOKEN`.
 2. Share your meeting-notes database with the integration.
-3. Set `NOTION_MEETING_NOTES_DB_ID` to that database's id. Without it the function uses a default id from the original deployment.
-4. Deploy `notion-sync`.
+3. Set `NOTION_MEETING_NOTES_DB_ID` to that database's id. The default in the code is a placeholder, not a database of yours.
+4. Deploy `notion-sync`. A local stack already serves it.
+5. Switch the sync on, after the first admin exists. See [Known issue: meeting sync](#known-issue-meeting-sync).
 
 The sync defaults to a dry run that writes nothing. A request body of `{"dry_run": false}` or the `MEETING_POLL_DRY_RUN=false` variable turns writes on. Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not start agent work. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
 
@@ -291,3 +296,19 @@ The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` 
 ### chytr log drain
 
 The chytr log drain is not included. Its ingest function does not ship.
+
+## Known issue: meeting sync
+
+Meeting sync (`notion-sync`) is off on a new install, because the install ships no `routine_config` row for it. Until you switch it on, every call answers `{"skipped":true,"reason":"disabled"}`.
+
+**Create the first admin before you switch it on.** Run `node scripts/setup.mjs` first (see [First user](/docs/self-host/first-user)). A live sync that runs before a first admin exists saves no meetings but still reports success: the answer is `"ok":true` with HTTP 200, and the run is recorded as `success`. The only sign is `"saved":0` and a foreign key error inside `errors`. Once the first admin exists, the next live sync saves the same notes.
+
+To switch it on, add the row. On a local stack, `DATABASE_URL` is the database URL that `supabase status` prints:
+
+```bash
+psql "$DATABASE_URL" -c "insert into public.routine_config (slug, enabled) values ('notion-sync', true) on conflict (slug) do update set enabled = true;"
+```
+
+Switching it on does not schedule it. The sync runs only when something calls it, and it is a dry run unless you send `{"dry_run": false}`. After a live run, read `saved` and `errors`, not only `ok`.
+
+Checked on a new local install of chytr v0.1.7, against a stand-in Notion server rather than a real workspace.

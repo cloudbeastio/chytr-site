@@ -414,6 +414,10 @@ What you have now is the loop every other guide builds on: a person hands over a
 - [Approvals](/docs/features/approvals): the Inbox and the close card.
 - [MCP tools](/docs/reference/mcp-tools): `task_list`, `task_update`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.
 
+## Integration pages
+
+- [Supabase](/integrations/supabase)
+
 # source: https://chytr.ai/docs/self-host/requirements
 
 # Requirements
@@ -463,6 +467,10 @@ A self-host starts as your project. You do not receive another operator's accoun
 `supabase/config.toml` ships with `project_id = "your-project-ref"`, a placeholder `site_url`, and example redirect URLs (`https://chytr.example.com/login`, plus `127.0.0.1:3000` and `localhost:3000` for local runs). Link the CLI at your own ref when you reach the database step, and replace the example origin with yours.
 
 Not yet verified: the minimum Supabase credentials a new operator needs. Expect to need the project's database password for `supabase link` and `db push`, and a Supabase access token for the CLI. Use your own project's values and keep them out of the repo.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/self-host/database
 
@@ -750,6 +758,10 @@ The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` 
 
 The chytr log drain is not included. Its ingest function does not ship.
 
+## Integration pages
+
+- [Supabase](/integrations/supabase)
+
 # source: https://chytr.ai/docs/self-host/app
 
 # App and environment
@@ -829,6 +841,10 @@ MCP OAuth consent is a different URL. `supabase/config.toml` points the OAuth se
 ## Sign-in form
 
 The login page is email plus a one-time code. The email field starts empty.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/self-host/first-user
 
@@ -912,6 +928,10 @@ The MCP half needs the `mcp` Edge Function running. Over MCP, `task_create` need
 To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id (`"task_ids": ["<task id>"]`). A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). Approving it moves the task from `backlog` to `todo`. Approve shows an **Undo** for a few seconds and saves the decision when that ends, so leave the page open until the card is gone.
 
 The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, and that default project.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/self-host/upgrading
 
@@ -1210,6 +1230,10 @@ Expected result: fused keyword and vector hits from indexed text the token may s
   ]
 }
 ```
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/approvals
 
@@ -3988,6 +4012,11 @@ Expected result: active connections, without stored secrets. Each item names a `
 }
 ```
 
+## Integration pages
+
+- [All integrations](/integrations)
+- [Supabase](/integrations/supabase)
+
 # source: https://chytr.ai/docs/features/api-keys
 
 # API keys
@@ -4051,6 +4080,10 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 ## Guides that use this
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/domains
 

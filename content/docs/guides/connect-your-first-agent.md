@@ -264,3 +264,7 @@ What you have now is the loop every other guide builds on: a person hands over a
 - [Work items](/docs/features/work-items): the claim and its lease.
 - [Approvals](/docs/features/approvals): the Inbox and the close card.
 - [MCP tools](/docs/reference/mcp-tools): `task_list`, `task_update`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

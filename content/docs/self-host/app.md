@@ -85,3 +85,7 @@ MCP OAuth consent is a different URL. `supabase/config.toml` points the OAuth se
 ## Sign-in form
 
 The login page is email plus a one-time code. The email field starts empty.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

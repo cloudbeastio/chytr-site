@@ -291,3 +291,7 @@ The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` 
 ### chytr log drain
 
 The chytr log drain is not included. Its ingest function does not ship.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

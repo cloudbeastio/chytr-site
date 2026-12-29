@@ -43,15 +43,16 @@ chytr is single tenant: one install serves one organization.
 - Docker or another Docker-compatible runtime, running. The first start downloads several GB of images.
 - The Supabase CLI. This page used 2.75.0. Install steps are in the Supabase CLI docs: https://supabase.com/docs/guides/local-development/cli/getting-started
 - Node.js 22 or newer, npm, git, and `psql`.
-- The chytr repository at tag `v0.1.7`. See [Requirements](/docs/self-host/requirements).
+- The chytr repository at tag `v0.1.7`. See step 1 and [Requirements](/docs/self-host/requirements).
 - No Supabase account and no cost for the local stack.
 
 ## Set it up
 
 ### 1. Get the code
 
+The chytr repository is not open to everyone yet. [Ask for early access](/#early-access) to get it, then clone the repository. [Requirements](/docs/self-host/requirements) lists the versions you need.
+
 ```bash
-git clone https://github.com/cloudbeastio/chytr.git
 cd chytr
 git checkout v0.1.7
 ```
@@ -107,7 +108,7 @@ npm run build
 npm run start
 ```
 
-Open `http://127.0.0.1:3000/login`, enter the email, choose **Send code**, read the code in Mailpit at `http://127.0.0.1:54324`, enter it, choose **Verify**. You land on Home. In this release the app's own screens still show the name Cockpit.
+Open `http://127.0.0.1:3000/login`, enter the email, choose **Send code**, read the code in Mailpit at `http://127.0.0.1:54324`, enter it, choose **Verify**. You land on Home. In this release some of the app's own screens still show an older name.
 
 ![The chytr sign-in page asking for an email](/integrations/supabase/sign-in.png)
 

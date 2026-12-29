@@ -20,6 +20,8 @@ The rules are in the README, under "Integration pages". The short version:
 - A new install has no scheduler. Say what runs, and how the reader runs it by hand.
 - Check the provider's steps against the provider's own current docs. Follow their rules on name and logo.
   No wording that implies a partnership.
+- Do not print a repository address or a git clone URL. Say "clone the repository" and link
+  Requirements and the early-access list (/#early-access).
 - Keep the six sections below, with these headings, in this order. The check stops the sync if one is missing.
 -->
 

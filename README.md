@@ -119,6 +119,8 @@ Rules for an integration page:
   on its name and logo, and use no wording that implies a partnership.
 - The same privacy rules as a guide: no real names, internal ids or private links, in pages,
   images, commits or pull requests.
+- Do not print a repository address or a `git clone` URL. Say "clone the repository" and link
+  Requirements and the early-access list (`/#early-access`). `npm test` fails if a page has one.
 
 ```bash
 npm run sync:guides

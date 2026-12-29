@@ -4,6 +4,7 @@ Public site for chytr (chytr.ai). Next.js, static.
 
 - `/` is the landing page.
 - `/docs` is the product and self-host documentation, rendered from `content/docs/` (markdown plus `_nav.json`).
+- `/integrations` is a hub with one page per service chytr connects to, rendered from `content/integrations/`.
 
 ## Docs sync
 
@@ -83,6 +84,51 @@ Rules for a guide:
   images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
   allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.
 
+### Integration pages
+
+`/integrations` and `/integrations/<name>` sit outside `/docs`. They are for people who do not know
+chytr yet and searched for a provider's name. Each page is one file, `content/integrations/<name>.md`.
+Start from `content/integrations/_template.md`; a file that starts with `_` is never published.
+
+Frontmatter: `name` (the provider, as the hub shows it), `title` (the page title, written for the
+search "<name> + AI agents / business OS"), `description`, `summary` (one line for the hub),
+`order`, `status` (`published` or `draft`), `checked_on` (the release tag the steps were run on),
+and `docs` (the docs pages the page links, such as `self-host/database`).
+
+A published page appears on the hub, in the sitemap and in the header link with no other edit. The
+hub lists only published pages. A draft is not built.
+
+Each page has these sections, in this order, and the sync stops if one is missing or out of order:
+What it does in chytr, What you need, Set it up (numbered steps), What it can access, Limits,
+Related docs and guides. "Related docs and guides" links every page in `docs`.
+
+Links go both ways. Every sync, and `npm run sync:guides`, writes an "Integration pages" list at
+the end of each docs page named in `docs`, and on the docs page for the Integrations screen, which
+also links the hub. Do not copy docs text into an integration page; link it.
+
+Rules for an integration page:
+
+- Run every step on a clean install of the current release before writing it, with its own project
+  name and ports. If a step cannot be run, keep the page a draft and say so; do not write the step
+  from the code.
+- Screenshots come from that install, with the made-up company from the guides, and go in
+  `public/integrations/<name>/`. No keys, tokens or real email addresses in an image.
+- State the limits plainly. A new install has no scheduler, so nothing syncs, sends or wakes an
+  agent on a clock. Say what does run and how the reader runs it.
+- Check the provider's steps against the provider's own current docs. Follow the provider's rules
+  on its name and logo, and use no wording that implies a partnership.
+- The same privacy rules as a guide: no real names, internal ids or private links, in pages,
+  images, commits or pull requests.
+- Do not print a repository address or a `git clone` URL. Say "clone the repository" and link
+  Requirements and the early-access list (`/#early-access`). `npm test` fails if a page has one.
+
+```bash
+npm run sync:guides
+npm run check:docs
+npm test
+npm run build && npm run check:seo
+```
+
 ### Sidebar groups
 
 A page in `_nav.json` may carry a `group`, with levels separated by ` · `
@@ -93,8 +139,9 @@ under those headings, in page order. Groups never change a URL.
 
 `/sitemap.xml` and `/robots.txt` are built by `app/sitemap.ts` and `app/robots.ts`. The sitemap
 lists the home page, the license page and every published, listed docs page, so a new docs page
-appears on the next build with no manual edit. A new page outside `/docs` is added to
-`STATIC_PATHS` in `app/sitemap.ts`.
+appears on the next build with no manual edit. The hub and every published integration page are
+listed the same way. Any other new page outside `/docs` is added to `STATIC_PATHS` in
+`app/sitemap.ts`.
 
 `SITE_URL` in `lib/site.ts` is the address that answers without a redirect (`www`). Canonical
 tags, `og:url` and the sitemap all use it. After a build, check them:

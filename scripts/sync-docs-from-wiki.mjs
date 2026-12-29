@@ -28,6 +28,7 @@ import path from "node:path"
 import { createHash } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { applyGuides, writeAgentIndexes } from "./lib/guides-apply.mjs"
+import { applyIntegrations } from "./lib/integrations-apply.mjs"
 import { SITE_PUBLISHED_SECTIONS, findPrivateData, publishFrontmatter, renameText, transformNav } from "./lib/docs-transform.mjs"
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -127,6 +128,11 @@ async function main() {
   // their own nav section, and a back-link on every feature page a guide uses.
   const guideRun = await applyGuides(SITE_ROOT)
   problems.push(...guideRun.problems)
+
+  // Integration pages live outside /docs (content/integrations). Write their links onto the
+  // docs pages they name, after the guides, which rewrite the end of each page.
+  const integrationRun = await applyIntegrations(SITE_ROOT)
+  problems.push(...integrationRun.problems)
 
   // Agent indexes: regenerate from the published pages rather than copy the wiki's
   // (those carry the source site's URLs).

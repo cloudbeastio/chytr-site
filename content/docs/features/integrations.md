@@ -59,3 +59,8 @@ Expected result: active connections, without stored secrets. Each item names a `
   ]
 }
 ```
+
+## Integration pages
+
+- [All integrations](/integrations)
+- [Supabase](/integrations/supabase)

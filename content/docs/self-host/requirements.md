@@ -55,3 +55,7 @@ A self-host starts as your project. You do not receive another operator's accoun
 `supabase/config.toml` ships with `project_id = "your-project-ref"`, a placeholder `site_url`, and example redirect URLs (`https://chytr.example.com/login`, plus `127.0.0.1:3000` and `localhost:3000` for local runs). Link the CLI at your own ref when you reach the database step, and replace the example origin with yours.
 
 Not yet verified: the minimum Supabase credentials a new operator needs. Expect to need the project's database password for `supabase link` and `db push`, and a Supabase access token for the CLI. Use your own project's values and keep them out of the repo.
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

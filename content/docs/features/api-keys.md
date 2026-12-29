@@ -69,3 +69,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 ## Guides that use this
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
+
+## Integration pages
+
+- [Supabase](/integrations/supabase)

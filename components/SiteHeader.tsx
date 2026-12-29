@@ -14,6 +14,9 @@ export function SiteHeader() {
           <Link href="/docs" className="hover:text-foreground">
             Docs
           </Link>
+          <Link href="/integrations" className="hover:text-foreground">
+            Integrations
+          </Link>
           <a
             href={WAITLIST_URL}
             className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground hover:opacity-90"

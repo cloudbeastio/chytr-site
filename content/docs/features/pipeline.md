@@ -75,3 +75,7 @@ Expected result: that member's status is `working`, and `metadata_sdr.last_touch
   "member_status": "working"
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

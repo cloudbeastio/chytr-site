@@ -71,3 +71,7 @@ Expected result: no catalog row yet. A pending `product_create` card is filed. T
   }
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

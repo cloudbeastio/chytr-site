@@ -80,3 +80,7 @@ Expected result: a pending approval. The account row does not exist until a pers
   "title": "Create account: Example Co"
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

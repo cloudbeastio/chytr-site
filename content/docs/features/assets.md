@@ -77,3 +77,7 @@ Expected result: an asset row with no current file yet. `marketing_asset_version
   "slug": "data-quality-one-pager"
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

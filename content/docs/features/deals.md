@@ -120,3 +120,7 @@ Expected result: those fields update on the deal the token may see. `deals_list`
   "next_steps": "Send the revised scope."
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

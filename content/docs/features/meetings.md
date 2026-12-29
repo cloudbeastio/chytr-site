@@ -166,3 +166,7 @@ Expected result: an array of pending rows, or `[]`. `extraction_review` with `de
   }
 ]
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

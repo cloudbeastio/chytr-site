@@ -42,6 +42,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Start here"
+        },
+        {
+          "slug": "deal-to-signed-sow",
+          "title": "Run a deal from first call to signed SOW",
+          "order": 2,
+          "status": "published",
+          "unlisted": false,
+          "group": "Sales"
         }
       ],
       "site": true

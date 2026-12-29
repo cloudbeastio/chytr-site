@@ -81,3 +81,7 @@ Expected result: one activity row. Calling again with the same `source` and `sou
   "summary": "Scoped the rollout to one region."
 }
 ```
+
+## Guides that use this
+
+- [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)

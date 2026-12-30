@@ -267,4 +267,5 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)

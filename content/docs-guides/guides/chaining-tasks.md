@@ -263,6 +263,8 @@ The next task was not on the start card you approved, so chytr does not start it
 
 The tasks behind it wait for good. Cancelled is not done, and nothing restarts them. Moving one to Todo by hand does not work either: chytr puts it back in Backlog, and the orange line now names the task it is waiting for.
 
+"Schedule the send" in this screenshot comes from a separate test, not from the five tasks above. It shows the same thing: a Backlog task waiting on a cancelled one.
+
 ![A task in Backlog that waits on a cancelled task](/docs/guides/chaining-tasks/waiting-on-cancelled.png)
 
 1. Ask the agent to remove the link to the cancelled task:

@@ -416,6 +416,7 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/guides/how-we-run-our-marketing
@@ -1509,6 +1510,8 @@ The next task was not on the start card you approved, so chytr does not start it
 ### You cancel a task in the middle
 
 The tasks behind it wait for good. Cancelled is not done, and nothing restarts them. Moving one to Todo by hand does not work either: chytr puts it back in Backlog, and the orange line now names the task it is waiting for.
+
+"Schedule the send" in this screenshot comes from a separate test, not from the five tasks above. It shows the same thing: a Backlog task waiting on a cancelled one.
 
 ![A task in Backlog that waits on a cancelled task](/docs/guides/chaining-tasks/waiting-on-cancelled.png)
 
@@ -2768,6 +2771,10 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Chaining tasks](/docs/guides/chaining-tasks)
 
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
+
 # source: https://chytr.ai/docs/features/tasks
 
 # Tasks
@@ -2883,6 +2890,10 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Chaining tasks](/docs/guides/chaining-tasks)
+
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
 
 # source: https://chytr.ai/docs/features/goals
 
@@ -4186,6 +4197,10 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Chaining tasks](/docs/guides/chaining-tasks)
 
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
+
 # source: https://chytr.ai/docs/features/desks
 
 # Desks
@@ -5441,6 +5456,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 ## Integration pages
 
 - [All integrations](/integrations)
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/api-keys
@@ -5510,6 +5526,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/domains

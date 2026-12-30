@@ -153,3 +153,7 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Chaining tasks](/docs/guides/chaining-tasks)
+
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)

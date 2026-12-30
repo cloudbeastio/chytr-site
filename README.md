@@ -78,6 +78,9 @@ Rules for a guide:
 
 - Run it on a new install of the release before writing it up, with the made-up data. Screenshots
   come from that install and go in `public/docs/guides/<slug>/`.
+- One exception: `how-we-run-our-marketing` shows CloudBeast's own published marketing instead of a
+  test run, with cropped screenshots of our own posts. It may name CloudBeast, Mark and the
+  marketing engine. Every other rule here still applies to it, and no other guide may do this.
 - Describe only what the installable version does. A new install does not wake agents or run
   schedules, so say how the agent gets its work.
 - No real client, contact or agent names, task numbers, session links or private URLs, in pages,

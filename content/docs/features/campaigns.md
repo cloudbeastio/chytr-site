@@ -71,3 +71,7 @@ Expected result: one member row. Listing with `campaign_members_list` returns th
   "contact_id": "contact-1"
 }
 ```
+
+## Guides that use this
+
+- [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)

@@ -70,3 +70,7 @@ Expected result when the task is not close-gated and the request is open with gr
   "status": "done"
 }
 ```
+
+## Guides that use this
+
+- [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)

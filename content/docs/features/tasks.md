@@ -120,3 +120,4 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
+- [Chaining tasks](/docs/guides/chaining-tasks)

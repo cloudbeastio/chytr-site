@@ -109,3 +109,6 @@ Expected result: the input contract for that template. `workflow_trigger` with a
 }
 ```
 
+## Guides that use this
+
+- [Chaining tasks](/docs/guides/chaining-tasks)

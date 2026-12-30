@@ -66,6 +66,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Client delivery"
+        },
+        {
+          "slug": "chaining-tasks",
+          "title": "Chaining tasks",
+          "order": 5,
+          "status": "published",
+          "unlisted": false,
+          "group": "Operations"
         }
       ],
       "site": true

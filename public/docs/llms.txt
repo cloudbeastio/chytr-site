@@ -29,6 +29,7 @@
 ### Operations
 
 - [Chaining tasks](https://chytr.ai/docs/guides/chaining-tasks)
+- [Stop duplicate records and tasks](https://chytr.ai/docs/guides/stop-duplicates)
 
 ## Self-host
 

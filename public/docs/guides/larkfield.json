@@ -63,7 +63,9 @@
       "domain": "tumbledowncycles.example",
       "status": "prospect",
       "contacts": [
-        { "name": "Rafe Ellery", "title": "Founder", "email": "rafe@tumbledowncycles.example" }
+        { "name": "Rafe Ellery", "title": "Founder", "email": "rafe@tumbledowncycles.example" },
+        { "name": "Joe Marlow", "title": "Workshop manager", "email": "joe@tumbledowncycles.example" },
+        { "name": "Joel Marlow", "title": "Bookkeeper", "email": "joel@tumbledowncycles.example" }
       ]
     },
     {
@@ -154,6 +156,15 @@
       "use": "The operations guide on chaining tasks."
     }
   ],
+  "misheard_names": {
+    "company": { "right": "Quillfeather Dental", "written": "Quill Feather Dental" },
+    "lookalike": ["Joe Marlow", "Joel Marlow"],
+    "call": "Catch-up: Quill Feather Dental opening hours",
+    "existing_task": "Send Quillfeather Dental the new opening hours page",
+    "search_tests_only": ["Katherine Boyle", "Gordon Tate", "Ralph Tate"],
+    "agent": "larkfield-ops",
+    "use": "The operations guide on stopping duplicates. Joe and Joel are two people."
+  },
   "checked_task": {
     "title": "Build the opening-hours notice for Brambleby Bakery",
     "account": "Brambleby Bakery",

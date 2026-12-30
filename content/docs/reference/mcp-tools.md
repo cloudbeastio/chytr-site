@@ -372,3 +372,4 @@ See [LLMs](/docs/features/llms).
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)

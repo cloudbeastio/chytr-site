@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { DocsVideo } from "@/components/docs/DocsVideo"
 import {
   DOCS_INDEX_DESCRIPTION,
   DOCS_LEDE,
+  getDocsVideo,
   getListedNav,
 } from "@/lib/docs"
 import { SITE_URL } from "@/lib/site"
@@ -30,6 +32,7 @@ export default function DocsIndexPage() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
+      <DocsVideo video={getDocsVideo()} />
       <div className="space-y-10">
         {sections.map((section) => (
           <section key={section.id}>

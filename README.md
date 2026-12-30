@@ -87,6 +87,17 @@ Rules for a guide:
   images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
   allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.
 
+### Docs landing page video
+
+The video on `/docs` is written here, not in the release docs. `content/docs-landing/video.json`
+holds its title, the line above it, the file paths, the size and the on-screen text. The files are in
+`public/docs/media/`. A sync does not touch either. `/docs` in markdown and `llms.txt` get one line
+with the title and link.
+
+Keep the video at 5 MB or less, in H.264 with the index at the front of the file (`+faststart`), so
+it plays before it is fully downloaded. The page loads only the still image until the reader presses
+play. `npm test` checks the size, the index and the files.
+
 ### Integration pages
 
 `/integrations` and `/integrations/<name>` sit outside `/docs`. They are for people who do not know

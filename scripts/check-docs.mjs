@@ -15,8 +15,8 @@ async function walk(dir) {
 }
 
 const errors = []
-const BINARY = /\.(png|jpe?g|webp|gif)$/i
-for (const root of ["content/docs", "content/docs-site", "content/docs-guides", "content/integrations", "public/docs"]) {
+const BINARY = /\.(png|jpe?g|webp|gif|mp4)$/i
+for (const root of ["content/docs", "content/docs-site", "content/docs-guides", "content/docs-landing", "content/integrations", "public/docs"]) {
   for (const file of await walk(root)) {
     if (BINARY.test(file)) continue
     const text = await readFile(file, "utf8")

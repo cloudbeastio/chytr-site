@@ -1,5 +1,7 @@
 # chytr docs
 
+Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-action-has-a-receipt.mp4)
+
 ## Getting started
 
 - [Overview](https://chytr.ai/docs/getting-started/overview)

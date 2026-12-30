@@ -95,6 +95,12 @@ export async function writeAgentIndexes(siteRoot) {
   await mkdir(destPublic, { recursive: true })
   const nav = JSON.parse(await readFile(path.join(dest, "_nav.json"), "utf8"))
   const index = ["# chytr docs", ""]
+  // The landing page video, when there is one: title and link only.
+  const videoText = await readFile(path.join(siteRoot, "content", "docs-landing", "video.json"), "utf8").catch(() => null)
+  if (videoText !== null) {
+    const video = JSON.parse(videoText)
+    index.push(`Video: [${video.title}](https://chytr.ai${video.src})`, "")
+  }
   const full = []
   for (const section of [...nav.sections].sort((a, b) => a.order - b.order)) {
     index.push(`## ${section.title}`, "")

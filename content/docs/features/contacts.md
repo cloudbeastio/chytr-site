@@ -86,3 +86,4 @@ Expected result: a pending card. No contact row until a person approves it. `lif
 ## Guides that use this
 
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)

@@ -60,3 +60,7 @@ Expected result: an aggregate that includes health counts for the token's owner.
   }
 }
 ```
+
+## Guides that use this
+
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)

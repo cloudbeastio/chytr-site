@@ -67,3 +67,7 @@ Expected result: a pending card. Fields not in the contact shape are dropped, no
   "item_type": "graph_entity_create"
 }
 ```
+
+## Guides that use this
+
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)

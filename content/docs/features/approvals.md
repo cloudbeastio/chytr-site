@@ -187,6 +187,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)
 
 ## Integration pages
 

@@ -90,6 +90,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Operations"
+        },
+        {
+          "slug": "stop-duplicates",
+          "title": "Stop duplicate records and tasks",
+          "order": 8,
+          "status": "published",
+          "unlisted": false,
+          "group": "Operations"
         }
       ],
       "site": true

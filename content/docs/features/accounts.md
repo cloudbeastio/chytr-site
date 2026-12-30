@@ -86,3 +86,4 @@ Expected result: a pending approval. The account row does not exist until a pers
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)

@@ -104,6 +104,10 @@ Expected result: fused keyword and vector hits from indexed text the token may s
 }
 ```
 
+## Guides that use this
+
+- [Stop duplicate records and tasks](/docs/guides/stop-duplicates)
+
 ## Integration pages
 
 - [Supabase](/integrations/supabase)

@@ -69,3 +69,7 @@ Expected result: the call succeeds when the set includes `approvals:read`. The s
   "approvals": []
 }
 ```
+
+## Guides that use this
+
+- [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)

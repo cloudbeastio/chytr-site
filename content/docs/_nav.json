@@ -58,6 +58,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Sales"
+        },
+        {
+          "slug": "clients-desks-agents",
+          "title": "Run several clients with a desk and an agent for each",
+          "order": 4,
+          "status": "published",
+          "unlisted": false,
+          "group": "Client delivery"
         }
       ],
       "site": true

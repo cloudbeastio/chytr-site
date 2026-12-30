@@ -74,3 +74,4 @@ Expected result when the task is not close-gated and the request is open with gr
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+- [Have one agent check another's work](/docs/guides/one-agent-checks-another)

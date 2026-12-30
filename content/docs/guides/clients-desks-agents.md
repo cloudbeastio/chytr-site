@@ -315,6 +315,8 @@ Both tasks are in **Done**, on one board, each under its own client.
 
 A third client is the same five things: an account, an agent, a desk, a pinned note and a key from the **Client agent** set.
 
+To have other agents check a client's work before you see it, see [Have one agent check another's work](/docs/guides/one-agent-checks-another).
+
 ## Features used
 
 - [Desks](/docs/features/desks): a desk per client, the Team view, and the desk memory each agent reads.

@@ -68,9 +68,17 @@
           "group": "Client delivery"
         },
         {
+          "slug": "one-agent-checks-another",
+          "title": "Have one agent check another's work",
+          "order": 5,
+          "status": "published",
+          "unlisted": false,
+          "group": "Client delivery"
+        },
+        {
           "slug": "chaining-tasks",
           "title": "Chaining tasks",
-          "order": 5,
+          "order": 6,
           "status": "published",
           "unlisted": false,
           "group": "Operations"

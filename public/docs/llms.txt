@@ -12,6 +12,10 @@
 
 - [Connect your first agent](https://chytr.ai/docs/guides/connect-your-first-agent)
 
+### Marketing
+
+- [How we run our marketing with chytr](https://chytr.ai/docs/guides/how-we-run-our-marketing)
+
 ### Sales
 
 - [Run a deal from first call to signed SOW](https://chytr.ai/docs/guides/deal-to-signed-sow)

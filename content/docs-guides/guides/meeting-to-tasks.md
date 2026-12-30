@@ -250,15 +250,17 @@ The task is closed. A task that starts from a meeting card does not wait for you
 
 ### 8. If your notes are in Notion
 
-chytr can copy meeting notes from a Notion database, so you don't paste them. [Database and Edge Functions](/docs/self-host/database#notion) has the setup: the Notion token, the database id, and the one command that switches the import on. Set the token as that page says, not on the **Integrations** screen: on a new install of v0.1.7, saving a token there fails with `unknown_slot`. We ran this step against a stand-in for Notion with the same transcript, not a real Notion workspace.
+chytr can copy meeting notes from a Notion database, so you don't paste them. From v0.1.8 you set this up in the app: save the Notion token and the link of your meetings database on the **Integrations** screen, run a check, then turn the sync on. It then runs every hour. The steps are in [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
-Until you switch it on, the import answers this and does nothing:
+We ran this step on v0.1.7, by hand, against a stand-in for Notion with the same transcript, not a real Notion workspace.
+
+You can also call the import yourself. A live call made before you turn the sync on saves nothing and answers with this:
 
 ```json
 {"skipped":true,"reason":"disabled"}
 ```
 
-Once it is on, call it yourself. Nothing on a new install runs it on a clock. `SUPABASE_URL` is your Supabase project's address (on a local stack, the API URL that `supabase start` printed) and `SUPABASE_SECRET` is its secret key. Don't give that key to an agent:
+`SUPABASE_URL` is your Supabase project's address (on a local stack, the API URL that `supabase start` printed) and `SUPABASE_SECRET` is its secret key. Don't give that key to an agent:
 
 ```bash
 export SUPABASE_URL="https://<your-project-ref>.supabase.co"

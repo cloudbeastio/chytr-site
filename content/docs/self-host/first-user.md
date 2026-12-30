@@ -42,15 +42,16 @@ The login form will not create your user. `shouldCreateUser` is false. The setup
    The code is in the `Text` field of the answer, for example `Your chytr sign-in code: 123456`. If `Text` holds only a link, the email template has no code yet; see step 2.
 4. Create an API token and connect an MCP client, so an agent can call the install. Both steps are below.
 
-Do this before you switch on meeting sync: a sync that runs before a first admin exists saves nothing and still reports success. See [Known issue: meeting sync](/docs/self-host/database#known-issue-meeting-sync).
+Do this before you turn on meeting sync: without a first admin, the sync refuses to run. See [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
 ## What the setup command does
 
-It does three things, in order, and stops at the first one that fails:
+It does four things, in order, and stops at the first one that fails:
 
 1. Creates the auth user for that address, with a confirmed email, through the Auth admin API.
 2. Calls `public.bootstrap_owner`, which makes that user the first admin and the owner of the install.
 3. Runs `supabase/seed.sql` again, which creates the `Default` project for that owner and sets `app_settings.default_project_id`.
+4. Creates the [background jobs](/docs/self-host/database#background-jobs).
 
 It is safe to run again with the same address: it finds the user, changes nothing and re-runs the seed. A second run with a different address is refused. The install has one first admin; add everyone else from the users screen after you sign in.
 
@@ -94,14 +95,14 @@ An agent calls MCP with a personal access token. Nothing in MCP issues one; you 
 
 1. Open **API Keys** (`/settings/keys`; in the rail it is under **Organization → Administration → API Keys**).
 2. Under **Issue new token**, give the token a name.
-3. Tick the scopes `tasks:read`, `tasks:write`, `approvals:read`, `approvals:write`. These four are enough for the first-task check on this page.
+3. Tick the scopes `tasks:read`, `tasks:write`, `approvals:read`, `approvals:write`. These four are enough for the first-task check on this page. The form starts with five read scopes already ticked: `accounts:read`, `activities:read`, `contacts:read`, `mentions:read` and `rag:read`. The token gets them on top of the four. The check does not need them, so untick them if you want a token with only the four.
 4. Click **Create token** and copy the value. It starts with `cbpat_` and is shown once.
 
 TTL choices, permission sets and revoking are covered in [API keys](/docs/features/api-keys); how scopes map to tools is in [Permissions and API keys](/docs/reference/permissions).
 
 ## Connect an MCP client
 
-The MCP endpoint is the app origin plus `/api/mcp`. On a local run that is `http://127.0.0.1:3000/api/mcp`. On a host, use your chytr origin, for example `https://chytr.example.com/api/mcp`. Send the token as `Authorization: Bearer <token>`. Any MCP client that supports streamable HTTP with a custom header works. A plain JSON-RPC POST is enough to check the connection.
+The MCP endpoint is the app origin plus `/api/mcp`. On a local run that is `http://127.0.0.1:3000/api/mcp`. On a host, use your chytr origin, for example `https://chytr.example.com/api/mcp`. If you started the app on another port, use that port here and in the examples below. Send the token as `Authorization: Bearer <token>`. Any MCP client that supports streamable HTTP with a custom header works. A plain JSON-RPC POST is enough to check the connection.
 
 ```bash
 curl -X POST http://127.0.0.1:3000/api/mcp \
@@ -134,9 +135,22 @@ After the setup command, the check is:
 
 The MCP half needs the `mcp` Edge Function running, a token from [Create an API token](#create-an-api-token) and a client connected as in [Connect an MCP client](#connect-an-mcp-client). Over MCP, `task_create` needs `title`, `assignee_type` (`user` or `agent_runtime`) and `assignee_id`. For a first check, assign it to yourself: `assignee_type: "user"` and your user id, which the setup command printed (`setup: user id: ...`). Without them the call fails with `task_create: invalid assignee_type`.
 
-To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id (`"task_ids": ["<task id>"]`). A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). On a card that starts a task the approve button is labelled **Start task**; on other cards it is **Approve**. Clicking it moves the task from `backlog` to `todo`. The deck holds the decision for up to 5 seconds before it saves, so leave the page open until the card is gone.
+To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id:
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/mcp \
+  -H "Authorization: Bearer <token>" \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task_request_promote","arguments":{"task_ids":["<task id>"]}}}'
+```
+
+A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). On a card that starts a task the approve button is labelled **Start task**; on other cards it is **Approve**. Clicking it moves the task from `backlog` to `todo`. The deck holds the decision for up to 5 seconds before it saves, so leave the page open until the card is gone.
 
 The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, the actor a meeting check-in writes its follow-up cards as, and that default project.
+
+## Next: bring in your meetings
+
+Meeting sync from Notion starts off. Now that the install has a first admin, you can turn it on: save your Notion key, choose the database, check how many notes would be saved, then confirm. The steps are in [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
 ## Integration pages
 

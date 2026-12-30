@@ -34,7 +34,7 @@ The chytr repository is not open to everyone yet. [Ask for early access](/#early
 
 ```bash
 cd chytr
-git checkout v0.1.7
+git checkout v0.1.8
 ```
 
 The tree holds three directories you use:

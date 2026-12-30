@@ -41,6 +41,7 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [App and environment](https://chytr.ai/docs/self-host/app)
 - [First user](https://chytr.ai/docs/self-host/first-user)
 - [Upgrading](https://chytr.ai/docs/self-host/upgrading)
+- [Changelog](https://chytr.ai/docs/self-host/changelog)
 
 ## Features
 

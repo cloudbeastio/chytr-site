@@ -119,3 +119,7 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
+
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)

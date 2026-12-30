@@ -72,4 +72,5 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)

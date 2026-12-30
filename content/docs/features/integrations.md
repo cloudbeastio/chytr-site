@@ -63,4 +63,5 @@ Expected result: active connections, without stored secrets. Each item names a `
 ## Integration pages
 
 - [All integrations](/integrations)
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)

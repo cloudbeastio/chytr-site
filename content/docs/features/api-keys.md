@@ -69,6 +69,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 ## Guides that use this
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
+- [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 
 ## Integration pages
 

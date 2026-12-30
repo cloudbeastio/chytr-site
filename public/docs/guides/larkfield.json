@@ -15,14 +15,28 @@
     { "name": "Marketing", "slug": "marketing", "use": "Blog posts, social posts, the newsletter." },
     { "name": "Sales", "slug": "sales", "use": "Leads, deals, statements of work." },
     { "name": "Client delivery", "slug": "client-delivery", "use": "Work for signed clients." },
-    { "name": "Operations", "slug": "operations", "use": "Meetings, records, housekeeping." }
+    { "name": "Operations", "slug": "operations", "use": "Meetings, records, housekeeping." },
+    {
+      "name": "Quillfeather Dental",
+      "slug": "quillfeather-dental",
+      "use": "The client's own desk, in the client delivery guide.",
+      "memory": "Imogen Vasko, the practice manager, approves all copy. Say \"patients\", never \"customers\". Formal tone. Always give the emergency line: \"For a dental emergency, call the practice and follow the recorded message.\""
+    },
+    {
+      "name": "Brambleby Bakery",
+      "slug": "brambleby-bakery",
+      "use": "The client's own desk, in the client delivery guide.",
+      "memory": "Oswin Tarrant, the owner, approves all copy. Pia Sandoval runs the shop day to day. Warm and short, two sentences at most. The bakery is closed on Mondays. Never promise a delivery time."
+    }
   ],
   "agents": [
     { "name": "larkfield-helper", "desk": "default", "use": "The first agent. One small task, start to finish." },
     { "name": "larkfield-marketing", "desk": "marketing", "use": "Drafts content for approval." },
     { "name": "larkfield-sales", "desk": "sales", "use": "Works leads and deal follow-ups." },
     { "name": "larkfield-delivery", "desk": "client-delivery", "use": "Works client tasks." },
-    { "name": "larkfield-ops", "desk": "operations", "use": "Briefs, follow-ups, record clean-up." }
+    { "name": "larkfield-ops", "desk": "operations", "use": "Briefs, follow-ups, record clean-up." },
+    { "name": "larkfield-quillfeather", "desk": "quillfeather-dental", "use": "Works only on Quillfeather Dental's desk." },
+    { "name": "larkfield-brambleby", "desk": "brambleby-bakery", "use": "Works only on Brambleby Bakery's desk." }
   ],
   "accounts": [
     {

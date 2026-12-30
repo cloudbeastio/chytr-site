@@ -84,3 +84,4 @@ Expected result: a pending approval. The account row does not exist until a pers
 ## Guides that use this
 
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
+- [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)

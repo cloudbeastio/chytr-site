@@ -183,6 +183,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
+- [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 
 ## Integration pages
 

@@ -20,6 +20,10 @@
 
 - [Run a deal from first call to signed SOW](https://chytr.ai/docs/guides/deal-to-signed-sow)
 
+### Client delivery
+
+- [Run several clients with a desk and an agent for each](https://chytr.ai/docs/guides/clients-desks-agents)
+
 ## Self-host
 
 - [Requirements](https://chytr.ai/docs/self-host/requirements)

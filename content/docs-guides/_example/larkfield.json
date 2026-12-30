@@ -65,6 +65,51 @@
       "contacts": [
         { "name": "Rafe Ellery", "title": "Founder", "email": "rafe@tumbledowncycles.example" }
       ]
+    },
+    {
+      "name": "Marrowby Toys",
+      "domain": "marrowbytoys.example",
+      "status": "lead",
+      "industry": "Toy shop",
+      "employee_band": "1-10",
+      "fit": { "tier": "A", "score": 86 },
+      "contacts": [
+        { "name": "Hester Pym", "title": "Owner", "email": "hester@marrowbytoys.example" }
+      ]
+    },
+    {
+      "name": "Saltwhistle Kayak Hire",
+      "domain": "saltwhistlekayaks.example",
+      "status": "lead",
+      "industry": "Kayak hire",
+      "employee_band": "1-10",
+      "fit": { "tier": "B", "score": 68 },
+      "contacts": [
+        { "name": "Corin Blythe", "title": "Owner", "email": "corin@saltwhistlekayaks.example" }
+      ]
+    },
+    {
+      "name": "Dunmere Credit Union",
+      "domain": "dunmerecu.example",
+      "status": "ruled out",
+      "industry": "Credit union",
+      "employee_band": "11-50",
+      "fit": { "tier": "DQ", "score": 0 },
+      "contacts": []
+    }
+  ],
+  "ideal_customer": {
+    "name": "Independent shops",
+    "slug": "independent-shops",
+    "use": "The sales guide on leads: who Larkfield sells to."
+  },
+  "campaigns": [
+    {
+      "name": "Shops that need a new website",
+      "type": "outbound_marketing",
+      "ideal_customer": "independent-shops",
+      "goal": "Book a first call with independent shops whose website is out of date.",
+      "use": "The sales guide on leads: first message, follow-up, reply, deal."
     }
   ],
   "products": [
@@ -84,6 +129,13 @@
       "value": 7840,
       "task": "Draft the statement of work for Tumbledown Cycles",
       "use": "The sales guide: first call to signed statement of work."
+    },
+    {
+      "name": "Marrowby Toys: new website",
+      "account": "Marrowby Toys",
+      "contact": "Hester Pym",
+      "agent": "larkfield-sales",
+      "use": "The sales guide on leads: the deal a reply turns into."
     }
   ],
   "projects": [

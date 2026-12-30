@@ -124,3 +124,4 @@ Expected result: those fields update on the deal the token may see. `deals_list`
 ## Guides that use this
 
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
+- [Turn a lead list into conversations](/docs/guides/leads-to-conversations)

@@ -82,3 +82,7 @@ Expected result: a pending card. No contact row until a person approves it. `lif
   "title": "Create contact: Jane Example"
 }
 ```
+
+## Guides that use this
+
+- [Turn a lead list into conversations](/docs/guides/leads-to-conversations)

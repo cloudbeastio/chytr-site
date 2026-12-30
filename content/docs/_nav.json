@@ -60,9 +60,17 @@
           "group": "Sales"
         },
         {
+          "slug": "leads-to-conversations",
+          "title": "Turn a lead list into conversations",
+          "order": 4,
+          "status": "published",
+          "unlisted": false,
+          "group": "Sales"
+        },
+        {
           "slug": "clients-desks-agents",
           "title": "Run several clients with a desk and an agent for each",
-          "order": 4,
+          "order": 5,
           "status": "published",
           "unlisted": false,
           "group": "Client delivery"
@@ -70,7 +78,7 @@
         {
           "slug": "one-agent-checks-another",
           "title": "Have one agent check another's work",
-          "order": 5,
+          "order": 6,
           "status": "published",
           "unlisted": false,
           "group": "Client delivery"
@@ -78,7 +86,7 @@
         {
           "slug": "chaining-tasks",
           "title": "Chaining tasks",
-          "order": 6,
+          "order": 7,
           "status": "published",
           "unlisted": false,
           "group": "Operations"

@@ -98,6 +98,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Operations"
+        },
+        {
+          "slug": "meeting-to-tasks",
+          "title": "Turn a meeting transcript into follow-up tasks",
+          "order": 9,
+          "status": "published",
+          "unlisted": false,
+          "group": "Operations"
         }
       ],
       "site": true

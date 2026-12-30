@@ -35,7 +35,7 @@ This is what that looks like. We searched for each misheard name on a test insta
 
 A score of 1 is the same name. These scores come from a search that a new install does not have switched on. Step 3 switches it on.
 
-In this guide an agent works through one transcript that misspells a company and repeats a job that is already a task. It finds the match and proposes a merge, and you decide. Then chytr compares its new tasks with the ones you have.
+In this guide an agent works through one transcript that misspells a company and repeats a job that is already a task. It finds the match and proposes a merge, and you decide. Then chytr compares its new tasks with the ones you have. To file a whole call and turn it into follow-up tasks, see [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks).
 
 Every guide uses the same made-up company, **Larkfield Studio**. Its people, agents and clients are in one file, [larkfield.json](/docs/guides/larkfield.json). Use your own names if you prefer. The steps do not change.
 

@@ -87,10 +87,14 @@ Rules for a guide:
   images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
   allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.
 
-### Docs landing page video
+### Promo video
 
-The video on `/docs` is written here, not in the release docs. `content/docs-landing/video.json`
-holds its title, the line above it, the file paths, the size and the on-screen text. The files are in
+The video shows on `/docs` and on the home page `/`, where it sits under the clone line and above
+"The chyt". Both use the `DocsVideo` component and the same files, so there is one copy. The home
+page leaves out the line above the player.
+
+The video is written here, not in the release docs. `content/docs-landing/video.json` holds its
+title, the line above it, the file paths, the size and the on-screen text. The files are in
 `public/docs/media/`. A sync does not touch either. `/docs` in markdown and `llms.txt` get one line
 with the title and link.
 

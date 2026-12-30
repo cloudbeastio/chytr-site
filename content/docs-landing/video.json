@@ -1,0 +1,20 @@
+{
+  "title": "Every AI action has a receipt",
+  "intro": "One minute, music only: how chytr records what agents did, which checks passed and what waits for a person.",
+  "src": "/docs/media/every-ai-action-has-a-receipt.mp4",
+  "poster": "/docs/media/every-ai-action-has-a-receipt.webp",
+  "width": 1280,
+  "height": 720,
+  "transcript": [
+    "You type. The work happens. In a chat, someone asks an agent: \"Build the opening-hours notice for Brambleby Bakery\". The agent answers: \"Done. The notice is ready.\"",
+    "Dana, operations manager, asks: What got done? Which checks passed?",
+    "A wall of messages. No thread. No proof. That's the gap.",
+    "chytr gives you one log. And one history per task. With the files attached. The task page lists each step: the check passed, QA done, review done, moved to done.",
+    "What got done? Build the opening-hours notice for Brambleby Bakery: Done. Which checks passed? QA done: Pass. Review done: Approved.",
+    "Async work across every team. Marketing, Sales, Delivery and Support each have a task that moves from Todo to Done.",
+    "Managers don't have to ask. Escalations reach a person. Approvals wait for you. A task card moves across the board, stops in Stuck with \"Needs you\", then waits in Review for \"Close task\".",
+    "One task closes. The next ones start. When \"Write the site plan\" is done, \"Write the page copy\" and \"Choose the photos\" start.",
+    "Your business gets an auditable source of truth.",
+    "chytr.ai. Every AI action has a receipt. See how it works at chytr.ai"
+  ]
+}

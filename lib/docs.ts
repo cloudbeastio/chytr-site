@@ -1,6 +1,7 @@
 import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
+import docsVideo from "@/content/docs-landing/video.json"
 import { SITE_URL } from "@/lib/site"
 
 const DOCS_ROOT = path.join(process.cwd(), "content", "docs")
@@ -15,6 +16,23 @@ export const DOCS_LEDE = [
 
 export const DOCS_INDEX_DESCRIPTION =
   "chytr docs. There is no managed service in this version. You run it yourself: a Next.js app on top of your own Supabase project (Postgres, Auth, and Edge Functions)."
+
+export type DocsVideoData = {
+  title: string
+  /** One line above the player that says what the video shows. */
+  intro: string
+  src: string
+  poster: string
+  width: number
+  height: number
+  /** The on-screen text, in order. */
+  transcript: string[]
+}
+
+/** The video on /docs. Written on this site, so the docs sync never changes it. */
+export function getDocsVideo(): DocsVideoData {
+  return docsVideo
+}
 
 type DocStatus = "draft" | "published"
 
@@ -337,6 +355,8 @@ export function renderIndexMarkdown(): string {
   for (const paragraph of DOCS_LEDE) {
     lines.push(paragraph, "")
   }
+  const video = getDocsVideo()
+  lines.push(`Video: [${video.title}](${SITE_URL}${video.src})`, "")
   for (const section of getListedNav()) {
     lines.push(`## ${section.title}`, "")
     for (const group of section.groups) {

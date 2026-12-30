@@ -29,7 +29,7 @@ export type DocsVideoData = {
   transcript: string[]
 }
 
-/** The video on /docs. Written on this site, so the docs sync never changes it. */
+/** The video on /docs and the home page. Written on this site, so the docs sync never changes it. */
 export function getDocsVideo(): DocsVideoData {
   return docsVideo
 }

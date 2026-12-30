@@ -1,5 +1,7 @@
 import { SiteHeader } from "@/components/SiteHeader"
 import type { Metadata } from "next"
+import { DocsVideo } from "@/components/docs/DocsVideo"
+import { getDocsVideo } from "@/lib/docs"
 import { SITE_URL, WAITLIST_URL, REPO_URL } from "@/lib/site"
 
 // Title, description and og:url come from the root layout. The canonical tag is set here so
@@ -81,6 +83,7 @@ export default function Home() {
           <pre className="mt-6 inline-block max-w-full overflow-x-auto rounded-md border border-border px-4 py-3 font-mono text-sm text-muted-foreground">
             <code>{`git clone ${REPO_URL}.git`}</code>
           </pre>
+          <DocsVideo video={getDocsVideo()} showIntro={false} className="mt-12" />
         </section>
 
         <section className="border-t border-border">

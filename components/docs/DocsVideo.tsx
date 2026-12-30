@@ -1,9 +1,17 @@
 import type { DocsVideoData } from "@/lib/docs"
 
-export function DocsVideo({ video }: { video: DocsVideoData }) {
+export function DocsVideo({
+  video,
+  showIntro = true,
+  className = "mb-10",
+}: {
+  video: DocsVideoData
+  showIntro?: boolean
+  className?: string
+}) {
   return (
-    <div className="mb-10">
-      <p className="mb-3 text-muted-foreground">{video.intro}</p>
+    <div className={className}>
+      {showIntro ? <p className="mb-3 text-muted-foreground">{video.intro}</p> : null}
       <video
         controls
         playsInline

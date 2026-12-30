@@ -12,7 +12,7 @@ unlisted: false
 
 What changed in each release, newest first. Read the **Upgrade** part of every release between yours and the one you are moving to, then follow [Upgrading](/docs/self-host/upgrading). It names every database change, anything destructive, new settings or keys, and new background jobs.
 
-## v0.1.8
+## v0.1.8 (2026-12-30)
 
 ### Added
 

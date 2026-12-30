@@ -153,16 +153,14 @@ In our run one note went from the `rag_jobs` queue to one row in `rag_chunks` wi
 - The app in the browser uses the Publishable key plus the signed-in person's session, so row access rules apply.
 - The app server and the workers use the Secret key, which bypasses row access rules. Keep it on the server; never put it in a `NEXT_PUBLIC_` variable.
 - Agents never get a Supabase key. They get a chytr token (`cbpat_…`) limited to the scopes you tick. See [API keys](/docs/features/api-keys).
-- Keys for other services are meant to be kept in Vault, write-only from the app. In v0.1.7 that save fails; see Limits.
+- Keys for other services, saved on the Integrations screen, are stored in Vault and are write-only from the app. This needs chytr v0.1.8 or newer. The rest of this page was run on v0.1.7.
+
+![The Integrations screen on a new install, with nothing configured](/integrations/supabase/integrations-screen.png)
 
 ## Limits
 
 - Local stack only. The hosted path (`supabase link`, `supabase db push`, `supabase functions deploy`) was not run for this page, and the self-host docs say it has not been rehearsed.
 - No scheduler. A new install has 0 cron jobs. Nothing syncs, sends, indexes or wakes an agent on a clock. Workers run when you call them, as in step 7, or after you add your own `cron.schedule` entries; [Database and Edge Functions](/docs/self-host/database) shows how. Agents get work by asking for it over MCP.
-- Saving a key on the Integrations screen fails in v0.1.7. On our new install **Add API key** answered with a server error and nothing was stored, because the list of key slots that screen writes to is empty in this release. Vault itself works: the SQL in step 7 stored two values.
-
-![The Integrations screen on a new install, with nothing configured](/integrations/supabase/integrations-screen.png)
-
 - A new note is not indexed for search until it has been given a quality label, which is the job of a worker that needs an Anthropic key. In our run we set the label by hand to test indexing.
 - The search box at the top of the app looks up names and short ids. It did not find the note by meaning; `rag_search` over MCP did.
 - Local keys and the local database are for testing. `supabase stop` keeps your data; `supabase stop --no-backup` deletes it.

@@ -165,6 +165,20 @@
     "agent": "larkfield-ops",
     "use": "The operations guide on stopping duplicates. Joe and Joel are two people."
   },
+  "client_call": {
+    "summary": "Brambleby Bakery: website catch-up",
+    "date": "2026-12-29",
+    "account": "Brambleby Bakery",
+    "people": ["Pia Sandoval", "Oswin Tarrant", "Mara Okafor"],
+    "misheard_as": "Bramble Bee Bakery",
+    "agent": "larkfield-ops",
+    "follow_ups": [
+      { "title": "Brambleby Bakery: correct the Monday opening hours", "decision": "started, for a person" },
+      { "title": "Brambleby Bakery: write Pia a note on changing a price", "decision": "started, for the agent" },
+      { "title": "Brambleby Bakery: look into an ordering app", "decision": "cancelled" }
+    ],
+    "use": "The operations guide on turning a transcript into tasks."
+  },
   "checked_task": {
     "title": "Build the opening-hours notice for Brambleby Bakery",
     "account": "Brambleby Bakery",

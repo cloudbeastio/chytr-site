@@ -188,6 +188,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)
 - [Stop duplicate records and tasks](/docs/guides/stop-duplicates)
+- [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
 
 ## Integration pages
 

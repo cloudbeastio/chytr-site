@@ -60,6 +60,10 @@ Expected result: active connections, without stored secrets. Each item names a `
 }
 ```
 
+## Guides that use this
+
+- [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
+
 ## Integration pages
 
 - [All integrations](/integrations)

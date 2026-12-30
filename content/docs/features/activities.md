@@ -86,3 +86,4 @@ Expected result: one activity row. Calling again with the same `source` and `sou
 
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
+- [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)

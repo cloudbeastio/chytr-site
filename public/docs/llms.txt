@@ -24,6 +24,10 @@
 
 - [Run several clients with a desk and an agent for each](https://chytr.ai/docs/guides/clients-desks-agents)
 
+### Operations
+
+- [Chaining tasks](https://chytr.ai/docs/guides/chaining-tasks)
+
 ## Self-host
 
 - [Requirements](https://chytr.ai/docs/self-host/requirements)

@@ -84,6 +84,22 @@
       "use": "The sales guide: first call to signed statement of work."
     }
   ],
+  "projects": [
+    {
+      "name": "Tumbledown Cycles rebuild",
+      "account": "Tumbledown Cycles",
+      "desk": "default",
+      "agent": "larkfield-helper",
+      "tasks": [
+        { "title": "Write the site plan", "waits_for": [] },
+        { "title": "Write the page copy", "waits_for": ["Write the site plan"] },
+        { "title": "Choose the photos", "waits_for": ["Write the site plan"] },
+        { "title": "Lay out the home page", "waits_for": ["Write the page copy", "Choose the photos"] },
+        { "title": "Prepare the launch checklist", "waits_for": ["Lay out the home page"] }
+      ],
+      "use": "The operations guide on chaining tasks."
+    }
+  ],
   "first_task": {
     "title": "Write a welcome note for new clients",
     "description": "Three short paragraphs a new Larkfield client reads on day one: who their contact is, what happens in the first week, and how to ask for help. Plain words. Post the note as a comment on this task.",

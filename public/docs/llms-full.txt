@@ -416,6 +416,7 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/guides/how-we-run-our-marketing
@@ -2452,6 +2453,10 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
+
 # source: https://chytr.ai/docs/features/tasks
 
 # Tasks
@@ -2566,6 +2571,10 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
+
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
 
 # source: https://chytr.ai/docs/features/goals
 
@@ -3867,6 +3876,10 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 
+## Integration pages
+
+- [AI agents](/integrations/ai-agents)
+
 # source: https://chytr.ai/docs/features/desks
 
 # Desks
@@ -5118,6 +5131,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 ## Integration pages
 
 - [All integrations](/integrations)
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/api-keys
@@ -5187,6 +5201,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 
 ## Integration pages
 
+- [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 
 # source: https://chytr.ai/docs/features/domains

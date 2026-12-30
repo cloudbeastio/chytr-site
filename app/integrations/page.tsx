@@ -25,7 +25,7 @@ export default function IntegrationsHubPage() {
     <article>
       <h1 className="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Integrations</h1>
       <p className="mb-4 text-lg text-muted-foreground">chytr is a source-available business OS for AI agents. You run it yourself, and it connects to the services your business already uses. Each page below covers one of them: what it does in chytr, what you need, the setup steps, what it can access, and its limits.</p>
-      <p className="mb-10 text-base text-muted-foreground">Every page is written from a clean install of the current release. A page is listed here only once its steps have been run.</p>
+      <p className="mb-10 text-base text-muted-foreground">Every page is written from a clean install of the current release. A page is listed here only once its steps have been run. Where a part has not been tested yet, the page says so.</p>
       <ul className="space-y-6">
         {items.map((item) => (
           <li key={item.slug}>

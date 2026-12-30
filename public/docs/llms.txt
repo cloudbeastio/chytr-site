@@ -23,6 +23,7 @@
 ### Client delivery
 
 - [Run several clients with a desk and an agent for each](https://chytr.ai/docs/guides/clients-desks-agents)
+- [Have one agent check another's work](https://chytr.ai/docs/guides/one-agent-checks-another)
 
 ### Operations
 

@@ -369,4 +369,5 @@ See [LLMs](/docs/features/llms).
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
+- [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)

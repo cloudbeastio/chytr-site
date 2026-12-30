@@ -81,4 +81,5 @@ Expected result: a claimed lease. A second clock-in with the same kind and ref, 
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+- [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)

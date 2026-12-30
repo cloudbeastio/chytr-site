@@ -1,8 +1,8 @@
 ---
 name: AI agents
 title: "Assign a task to Claude, Grok Build (formerly Cursor) or a Grok bot: AI agents in chytr"
-description: One task, one assignee, a person or an AI agent. How to register Claude, Grok Build and Grok bots in chytr, assign each a task, have it claimed and checked in, and approve the close. You start the agent.
-summary: Assign a task to Claude, Grok Build (formerly Cursor) or a Grok bot the way you assign it to a person. You start the agent, it claims the task, and you approve the close.
+description: One task, one assignee, a person or an AI agent. How to register Claude, Grok Build and Grok bots in chytr, assign a task, start the agent and approve the close. Tested with Claude and Grok Build; Grok bots are not tested yet.
+summary: Assign a task to Claude, Grok Build (formerly Cursor) or a Grok bot the way you assign it to a person. You start the agent, it claims the task, and you approve the close. Tested with Claude and Grok Build; Grok bots are not tested yet.
 order: 0
 status: published
 checked_on: v0.1.7
@@ -20,7 +20,7 @@ chytr is a source-available business OS that you run yourself. People hand out t
 
 This page shows three kinds of agent side by side: Claude, Grok Build (the new name for Cursor) and Grok bots. **Assigning a task does not wake the agent.** On the version you install, you start the agent, or the agent checks for work.
 
-Checked on a new install of chytr v0.1.7. The screenshots are from that install, which uses the made-up company from the guides, Larkfield Studio.
+Checked on a new install of chytr v0.1.7: Claude and Grok Build each finished a task. Grok bots are not tested yet. The screenshots are from that install, which uses the made-up company from the guides, Larkfield Studio.
 
 ## What it does in chytr
 
@@ -60,12 +60,14 @@ Cursor was renamed Grok Build on 30 November 2026. The desktop app and the `grok
 
 ### Grok bots
 
+**Not tested yet.** No bot has run a task against chytr v0.1.7.
+
 - **Good for:** work that carries on when your computer is off. A bot runs on a cloud computer that comes with Grok Bot.
 - **How it connects:** a custom MCP connector in Grok Bot, with the chytr key in a header.
 - **What you pay for:** a plan that includes Grok Bot. Its usage counts on your Grok Build account.
-- **What to know first:** a bot cannot reach an install that only runs on your own computer. chytr needs an address the bot can open.
+- **What to know first:** a bot cannot reach an install that only runs on your own computer. chytr needs a public `https://` address.
 
-A bot uses the same MCP server, the same kind of key and the same prompt as Grok Build, which finished its task in our run. We registered a bot and assigned it a task, but it has not run that task on chytr v0.1.7 yet.
+A bot would use the same MCP server, the same kind of key and the same prompt as Grok Build. We registered a bot and assigned it a task, and stopped there.
 
 ## What you need
 
@@ -173,7 +175,7 @@ Open **Inbox** (`/approvals`). Each finished task has a card with the agent's no
 - **Assigning does not start the agent.** The part of chytr that would call it is not in the release. A saved endpoint and token are kept but not used.
 - **Use the Edge Function address in v0.1.7.** Claude Code fails to connect through the app's own `/api/mcp` address, with an HTTP 502. Grok Build connected through both.
 - **Old names in the form.** There is no agent kind called Grok Build in v0.1.7. The kind is a label on a new install and does not change what the agent can do.
-- **Grok bots need a public address.** A bot runs in the cloud, so it cannot open a local install. We have not run a bot against this release yet.
+- **Grok bots are not tested yet.** We have not run a bot against this release. A bot runs in the cloud, so it cannot open a local install; chytr needs a public `https://` address.
 - One claim lasts thirty minutes unless the agent extends it. If an agent stops, move the task back to Todo and start it again.
 
 ## Related docs and guides

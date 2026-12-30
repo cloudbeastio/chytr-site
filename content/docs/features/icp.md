@@ -73,3 +73,7 @@ Expected result: a draft version and a pending approval. The fit grid does not u
   "slug": "mid-market-ops"
 }
 ```
+
+## Guides that use this
+
+- [Turn a lead list into conversations](/docs/guides/leads-to-conversations)

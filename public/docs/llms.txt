@@ -19,6 +19,7 @@
 ### Sales
 
 - [Run a deal from first call to signed SOW](https://chytr.ai/docs/guides/deal-to-signed-sow)
+- [Turn a lead list into conversations](https://chytr.ai/docs/guides/leads-to-conversations)
 
 ### Client delivery
 

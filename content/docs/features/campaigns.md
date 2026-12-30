@@ -75,3 +75,4 @@ Expected result: one member row. Listing with `campaign_members_list` returns th
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+- [Turn a lead list into conversations](/docs/guides/leads-to-conversations)

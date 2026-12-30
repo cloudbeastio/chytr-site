@@ -42,7 +42,7 @@ From the repo root, `supabase start` applies every file in `supabase/migrations`
 
 If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
 
-Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. The app's own URL, `http://127.0.0.1:3000`, does not change.
+Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. These settings do not change the app's own URL, `http://127.0.0.1:3000`. If port 3000 is taken too, see [If port 3000 is taken](/docs/self-host/app#if-port-3000-is-taken).
 
 ### The owner id
 
@@ -52,13 +52,57 @@ The baseline contains no real user id. About 30 functions and 12 column defaults
 
 `db push` does not run `supabase/seed.sql`. `supabase start` and `supabase db reset` do. The seed inserts the three domains, the `projects_creation_gate` actor and the actors that approval cards are written as. It also sets `feature.cockpit_four_destinations` and `feature.cockpit_task_first` to `true` in `app_settings`, so a new install starts on the New UI. It skips the default project until the first admin exists. The setup command (`node scripts/setup.mjs`) creates that person and then runs the same file again, which fills `public.projects` and `app_settings.default_project_id`. Neither `db push` nor the seed creates a user. See [First user](/docs/self-host/first-user).
 
+## Background jobs
+
+Search indexing, sync and workflow triggers run as scheduled jobs inside your database (`pg_cron`). The migrations ship the list of jobs. The setup command creates them. An install made with v0.1.7 or earlier has no jobs until you upgrade.
+
+On a new install, the first-run setup does it:
+
+```bash
+node scripts/setup.mjs
+```
+
+On a local stack, `node scripts/upgrade.mjs` does it as its last step. After you upgrade a hosted project by hand, run:
+
+```bash
+SUPABASE_URL=https://<your-project-ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node scripts/setup.mjs --jobs-only
+```
+
+All three are safe to repeat. A job you switched on or off stays that way.
+
+Setup stores two values in Supabase Vault:
+
+- `project_url`: the address the database calls Edge Functions on. On a local stack this is `http://api.supabase.internal:8000`, the API's name inside the stack's Docker network. Set `JOBS_PROJECT_URL` to use another address.
+- `edge_cron_secret`: a random value that proves to a function that a job called it. The database makes it. It is never printed.
+
+17 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected.
+
+8 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money or send email. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync).
+
+The list, and how to turn one on or let an agent ask you to, is in [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
+
+Notes on accounts, contacts, deals and projects become searchable on their own. An activity becomes searchable only after it has a quality label. The job that writes that label, `routine-cb-activity-classifier`, starts off because it calls Anthropic.
+
+### Turn on meeting sync
+
+The Notion meeting sync starts off. To turn it on:
+
+1. Create the first admin with `node scripts/setup.mjs`. Without one, the sync refuses to run.
+2. In Notion, create an internal integration and connect it to your meetings database.
+3. In chytr, open Integrations, then Notion. Save the integration's token and the link of the database.
+4. Make sure the database has a text column named `Summary`. A `Date` column is optional. Column names are case-sensitive.
+5. Do a dry run. Open Queues, find `notion-sync-poll` and choose Resume. chytr counts the notes it would save and saves none.
+6. Confirm to turn the sync on. It then runs at the start of each hour.
+
+An agent can do steps 5 and 6 and ask you to approve. The full list of columns and what each error message means are in [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync).
+
 ## Edge Functions
 
 Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
 
 > The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
 
-**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows, the Queues screen and the `cron` jobs exist in the schema, but nothing ticks them on a fresh install. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
+**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows exist in the schema, but nothing ticks them. The [background jobs](#background-jobs) are separate and do run. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
 
 ### Authentication
 
@@ -158,42 +202,35 @@ Deploy functions by name rather than all at once. A bare `supabase functions dep
 
 ### How workers are scheduled
 
-The export ships no scheduled jobs. The baseline installs the queues, the worker-side database functions, and the helper `util.invoke_edge_function`, but it neutralizes every `cron.schedule` call. Until you schedule them, the worker functions only run when you call them.
+The setup command creates 25 background jobs (pg_cron). 17 start on, 8 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
 
 Two mechanisms drive the workers:
 
-- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. In the original deployment they ran every 10 to 15 seconds under pg_cron.
-- **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, `google-sync` ran hourly.
+- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The job `process-rag-jobs` runs every minute and `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
+- **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, the job `google-sync-poll` calls `google-sync` every hour.
 
 `util.invoke_edge_function` posts to `<project url>/functions/v1/<name>` with `net.http_post`. It builds the URL from a Vault secret named `project_url`, and it sends the cron secret in `x-cron-secret`. Both values live in Vault:
 
 | Vault secret name | Purpose |
 |---|---|
-| `project_url` | Base URL of your project, `https://<your-project-ref>.supabase.co`, no trailing slash |
+| `project_url` | Base URL of your project, `https://<your-project-ref>.supabase.co`, no trailing slash. On a local stack it is `http://api.supabase.internal:8000` |
 | `edge_cron_secret` | Random value of at least 32 characters. `util.invoke_edge_function` sends it, and `edge_cron_secret_verify` compares it |
 
-The migrations that created `edge_cron_secret` mint a random value if none exists. A new local install of v0.1.7 has neither secret. Check with `select name from vault.secrets`. To create a missing one, use the Vault function the migrations use:
-
-```sql
-select vault.create_secret('<random value, 32+ characters>', 'edge_cron_secret', 'x-cron-secret for Edge Functions');
-select vault.create_secret('https://<your-project-ref>.supabase.co', 'project_url');
-```
+The setup command stores both in Vault. It creates `edge_cron_secret` if it is missing or shorter than 32 characters. You do not create either by hand. Check with `select name from vault.secrets`.
 
 You never set the cron secret as an Edge Function secret. It is a database-side value. Each function asks the database whether the header matches, and keeps a positive answer in memory for five minutes. If the database is unreachable or the secret is missing, the function returns 401. A rotated value takes effect after the cache expires.
 
-To schedule a worker, call `cron.schedule` yourself. For example, an hourly Google poll:
+Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, and newsletter sender ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
+
+`skill-sync` and `backfill-orchestrator` have no job in the list. To schedule something not in the list, call `cron.schedule` yourself. Do not reuse the name of a shipped job. For example, a daily skill sync at 06:00 UTC:
 
 ```sql
 select cron.schedule(
-  'google-sync-poll',
-  '0 * * * *',
-  $$select util.invoke_edge_function('google-sync', '[]'::jsonb, 180000);$$
+  'my-skill-sync',
+  '0 6 * * *',
+  $$select util.invoke_edge_function('skill-sync', '{}'::jsonb, 180000);$$
 );
 ```
-
-There is no supported schedule list yet for the activity classifier, activity processor, decision worker, ICP scoring worker, pgflow step worker, or newsletter publisher. This release ships no cron jobs for them. Until a schedule is published, run them on demand or pick your own cadence and watch the Queues and Logs screens.
-
-Some of these workers also read a `routine_config` row by name and skip with `reason: disabled` if it is missing or disabled. Check that the rows you need exist before you schedule a routine worker.
 
 ### Secrets
 
@@ -255,7 +292,7 @@ Each integration is off until you configure it. Set a value either as a function
 2. Add the redirect URI. It is the `oauth-integrations` function URL, `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`, unless you set `OAUTH_INTEGRATIONS_REDIRECT_URI`, in which case use that value exactly.
 3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, plus `INTEGRATIONS_OAUTH_STATE_SECRET` (any long random string).
 4. Set `COCKPIT_ORIGIN` to your chytr origin, or add it to `OAUTH_UI_RETURN_ORIGINS`. The connect flow only returns to an allowed origin.
-5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. Schedule them as described above.
+5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. The jobs for `google-sync` and `ingestion-worker` start on. The jobs for the processing workers start off, because they call paid models; turn them on from Queues. See [Background jobs](#background-jobs).
 6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail, Calendar, and Drive. Set `GOOGLE_OAUTH_SCOPES` to narrow them.
 
 ### GitHub App and webhook
@@ -273,13 +310,15 @@ Create a GitHub OAuth App. Set its callback URL to the same `oauth-integrations`
 
 ### Notion
 
-1. Create an internal integration in Notion and copy its token into `NOTION_INTEGRATION_TOKEN`.
-2. Share your meeting-notes database with the integration.
-3. Set `NOTION_MEETING_NOTES_DB_ID` to that database's id. The default in the code is a placeholder, not a database of yours.
-4. Deploy `notion-sync`. A local stack already serves it.
-5. Switch the sync on, after the first admin exists. See [Known issue: meeting sync](#known-issue-meeting-sync).
+Setup steps are on this page under [Turn on meeting sync](#turn-on-meeting-sync). Columns and error messages are at [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync).
 
-The sync defaults to a dry run that writes nothing. A request body of `{"dry_run": false}` or the `MEETING_POLL_DRY_RUN=false` variable turns writes on. Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not start agent work. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
+Save the token and the database link on the Integrations screen under Notion. `NOTION_INTEGRATION_TOKEN` and `NOTION_MEETING_NOTES_DB_ID` as function secrets still work. A value saved on Integrations is used first. A local stack already serves `notion-sync`. On a hosted project, deploy it.
+
+Turning on the `notion-sync-poll` job switches the sync on and schedules it hourly. It needs a passed check first. You do not add a `routine_config` row by hand.
+
+A direct call is a dry run unless the body has `{"dry_run": false}`. A dry run works while the sync is off. A live call while it is off answers `{"skipped":true,"reason":"disabled"}` plus a message naming the job to turn on. For the other answers, see [Meeting sync answers](#meeting-sync-answers).
+
+Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
 
 ### xAI voice
 
@@ -297,18 +336,17 @@ The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` 
 
 The chytr log drain is not included. Its ingest function does not ship.
 
-## Known issue: meeting sync
+## Meeting sync answers
 
-Meeting sync (`notion-sync`) is off on a new install, because the install ships no `routine_config` row for it. Until you switch it on, every call answers `{"skipped":true,"reason":"disabled"}`.
+Create the first admin before you turn meeting sync on. Run `node scripts/setup.mjs` first (see [First user](/docs/self-host/first-user)).
 
-**Create the first admin before you switch it on.** Run `node scripts/setup.mjs` first (see [First user](/docs/self-host/first-user)). A live sync that runs before a first admin exists saves no meetings but still reports success: the answer is `"ok":true` with HTTP 200, and the run is recorded as `success`. The only sign is `"saved":0` and a foreign key error inside `errors`. Once the first admin exists, the next live sync saves the same notes.
+When you call `notion-sync` yourself, it answers one of these:
 
-To switch it on, add the row. On a local stack, `DATABASE_URL` is the database URL that `supabase status` prints:
+| Answer | Meaning |
+|---|---|
+| HTTP 200, `"ok":true` | The run finished. Read `saved` and `errors` inside `report` |
+| HTTP 200, `"skipped":true,"reason":"disabled"` | You asked for a live run while the sync is off. Turn on `notion-sync-poll` under Queues |
+| HTTP 409, `"ok":false` | Something is missing: the first admin, the key, the database or a column. `message` says which |
+| HTTP 500, `"ok":false` | The run did not finish, or at least one note was not saved. `message` holds the first error |
 
-```bash
-psql "$DATABASE_URL" -c "insert into public.routine_config (slug, enabled) values ('notion-sync', true) on conflict (slug) do update set enabled = true;"
-```
-
-Switching it on does not schedule it. The sync runs only when something calls it, and it is a dry run unless you send `{"dry_run": false}`. After a live run, read `saved` and `errors`, not only `ok`.
-
-Checked on a new local install of chytr v0.1.7, against a stand-in Notion server rather than a real workspace.
+The 409 and 500 answers are recorded as failed runs. In v0.1.7 and earlier, a sync with no first admin saved nothing and still reported success.

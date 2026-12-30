@@ -2998,15 +2998,17 @@ The task is closed. A task that starts from a meeting card does not wait for you
 
 ### 8. If your notes are in Notion
 
-chytr can copy meeting notes from a Notion database, so you don't paste them. [Database and Edge Functions](/docs/self-host/database#notion) has the setup: the Notion token, the database id, and the one command that switches the import on. Set the token as that page says, not on the **Integrations** screen: on a new install of v0.1.7, saving a token there fails with `unknown_slot`. We ran this step against a stand-in for Notion with the same transcript, not a real Notion workspace.
+chytr can copy meeting notes from a Notion database, so you don't paste them. From v0.1.8 you set this up in the app: save the Notion token and the link of your meetings database on the **Integrations** screen, run a check, then turn the sync on. It then runs every hour. The steps are in [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
-Until you switch it on, the import answers this and does nothing:
+We ran this step on v0.1.7, by hand, against a stand-in for Notion with the same transcript, not a real Notion workspace.
+
+You can also call the import yourself. A live call made before you turn the sync on saves nothing and answers with this:
 
 ```json
 {"skipped":true,"reason":"disabled"}
 ```
 
-Once it is on, call it yourself. Nothing on a new install runs it on a clock. `SUPABASE_URL` is your Supabase project's address (on a local stack, the API URL that `supabase start` printed) and `SUPABASE_SECRET` is its secret key. Don't give that key to an agent:
+`SUPABASE_URL` is your Supabase project's address (on a local stack, the API URL that `supabase start` printed) and `SUPABASE_SECRET` is its secret key. Don't give that key to an agent:
 
 ```bash
 export SUPABASE_URL="https://<your-project-ref>.supabase.co"
@@ -3127,7 +3129,7 @@ The chytr repository is not open to everyone yet. [Ask for early access](/#early
 
 ```bash
 cd chytr
-git checkout v0.1.7
+git checkout v0.1.8
 ```
 
 The tree holds three directories you use:
@@ -3209,7 +3211,7 @@ From the repo root, `supabase start` applies every file in `supabase/migrations`
 
 If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
 
-Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. The app's own URL, `http://127.0.0.1:3000`, does not change.
+Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. These settings do not change the app's own URL, `http://127.0.0.1:3000`. If port 3000 is taken too, see [If port 3000 is taken](/docs/self-host/app#if-port-3000-is-taken).
 
 ### The owner id
 
@@ -3219,13 +3221,57 @@ The baseline contains no real user id. About 30 functions and 12 column defaults
 
 `db push` does not run `supabase/seed.sql`. `supabase start` and `supabase db reset` do. The seed inserts the three domains, the `projects_creation_gate` actor and the actors that approval cards are written as. It also sets `feature.cockpit_four_destinations` and `feature.cockpit_task_first` to `true` in `app_settings`, so a new install starts on the New UI. It skips the default project until the first admin exists. The setup command (`node scripts/setup.mjs`) creates that person and then runs the same file again, which fills `public.projects` and `app_settings.default_project_id`. Neither `db push` nor the seed creates a user. See [First user](/docs/self-host/first-user).
 
+## Background jobs
+
+Search indexing, sync and workflow triggers run as scheduled jobs inside your database (`pg_cron`). The migrations ship the list of jobs. The setup command creates them. An install made with v0.1.7 or earlier has no jobs until you upgrade.
+
+On a new install, the first-run setup does it:
+
+```bash
+node scripts/setup.mjs
+```
+
+On a local stack, `node scripts/upgrade.mjs` does it as its last step. After you upgrade a hosted project by hand, run:
+
+```bash
+SUPABASE_URL=https://<your-project-ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> node scripts/setup.mjs --jobs-only
+```
+
+All three are safe to repeat. A job you switched on or off stays that way.
+
+Setup stores two values in Supabase Vault:
+
+- `project_url`: the address the database calls Edge Functions on. On a local stack this is `http://api.supabase.internal:8000`, the API's name inside the stack's Docker network. Set `JOBS_PROJECT_URL` to use another address.
+- `edge_cron_secret`: a random value that proves to a function that a job called it. The database makes it. It is never printed.
+
+17 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected.
+
+8 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money or send email. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync).
+
+The list, and how to turn one on or let an agent ask you to, is in [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
+
+Notes on accounts, contacts, deals and projects become searchable on their own. An activity becomes searchable only after it has a quality label. The job that writes that label, `routine-cb-activity-classifier`, starts off because it calls Anthropic.
+
+### Turn on meeting sync
+
+The Notion meeting sync starts off. To turn it on:
+
+1. Create the first admin with `node scripts/setup.mjs`. Without one, the sync refuses to run.
+2. In Notion, create an internal integration and connect it to your meetings database.
+3. In chytr, open Integrations, then Notion. Save the integration's token and the link of the database.
+4. Make sure the database has a text column named `Summary`. A `Date` column is optional. Column names are case-sensitive.
+5. Do a dry run. Open Queues, find `notion-sync-poll` and choose Resume. chytr counts the notes it would save and saves none.
+6. Confirm to turn the sync on. It then runs at the start of each hour.
+
+An agent can do steps 5 and 6 and ask you to approve. The full list of columns and what each error message means are in [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync).
+
 ## Edge Functions
 
 Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
 
 > The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
 
-**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows, the Queues screen and the `cron` jobs exist in the schema, but nothing ticks them on a fresh install. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
+**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows exist in the schema, but nothing ticks them. The [background jobs](#background-jobs) are separate and do run. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
 
 ### Authentication
 
@@ -3325,42 +3371,35 @@ Deploy functions by name rather than all at once. A bare `supabase functions dep
 
 ### How workers are scheduled
 
-The export ships no scheduled jobs. The baseline installs the queues, the worker-side database functions, and the helper `util.invoke_edge_function`, but it neutralizes every `cron.schedule` call. Until you schedule them, the worker functions only run when you call them.
+The setup command creates 25 background jobs (pg_cron). 17 start on, 8 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
 
 Two mechanisms drive the workers:
 
-- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. In the original deployment they ran every 10 to 15 seconds under pg_cron.
-- **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, `google-sync` ran hourly.
+- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The job `process-rag-jobs` runs every minute and `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
+- **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, the job `google-sync-poll` calls `google-sync` every hour.
 
 `util.invoke_edge_function` posts to `<project url>/functions/v1/<name>` with `net.http_post`. It builds the URL from a Vault secret named `project_url`, and it sends the cron secret in `x-cron-secret`. Both values live in Vault:
 
 | Vault secret name | Purpose |
 |---|---|
-| `project_url` | Base URL of your project, `https://<your-project-ref>.supabase.co`, no trailing slash |
+| `project_url` | Base URL of your project, `https://<your-project-ref>.supabase.co`, no trailing slash. On a local stack it is `http://api.supabase.internal:8000` |
 | `edge_cron_secret` | Random value of at least 32 characters. `util.invoke_edge_function` sends it, and `edge_cron_secret_verify` compares it |
 
-The migrations that created `edge_cron_secret` mint a random value if none exists. A new local install of v0.1.7 has neither secret. Check with `select name from vault.secrets`. To create a missing one, use the Vault function the migrations use:
-
-```sql
-select vault.create_secret('<random value, 32+ characters>', 'edge_cron_secret', 'x-cron-secret for Edge Functions');
-select vault.create_secret('https://<your-project-ref>.supabase.co', 'project_url');
-```
+The setup command stores both in Vault. It creates `edge_cron_secret` if it is missing or shorter than 32 characters. You do not create either by hand. Check with `select name from vault.secrets`.
 
 You never set the cron secret as an Edge Function secret. It is a database-side value. Each function asks the database whether the header matches, and keeps a positive answer in memory for five minutes. If the database is unreachable or the secret is missing, the function returns 401. A rotated value takes effect after the cache expires.
 
-To schedule a worker, call `cron.schedule` yourself. For example, an hourly Google poll:
+Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, and newsletter sender ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
+
+`skill-sync` and `backfill-orchestrator` have no job in the list. To schedule something not in the list, call `cron.schedule` yourself. Do not reuse the name of a shipped job. For example, a daily skill sync at 06:00 UTC:
 
 ```sql
 select cron.schedule(
-  'google-sync-poll',
-  '0 * * * *',
-  $$select util.invoke_edge_function('google-sync', '[]'::jsonb, 180000);$$
+  'my-skill-sync',
+  '0 6 * * *',
+  $$select util.invoke_edge_function('skill-sync', '{}'::jsonb, 180000);$$
 );
 ```
-
-There is no supported schedule list yet for the activity classifier, activity processor, decision worker, ICP scoring worker, pgflow step worker, or newsletter publisher. This release ships no cron jobs for them. Until a schedule is published, run them on demand or pick your own cadence and watch the Queues and Logs screens.
-
-Some of these workers also read a `routine_config` row by name and skip with `reason: disabled` if it is missing or disabled. Check that the rows you need exist before you schedule a routine worker.
 
 ### Secrets
 
@@ -3422,7 +3461,7 @@ Each integration is off until you configure it. Set a value either as a function
 2. Add the redirect URI. It is the `oauth-integrations` function URL, `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`, unless you set `OAUTH_INTEGRATIONS_REDIRECT_URI`, in which case use that value exactly.
 3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, plus `INTEGRATIONS_OAUTH_STATE_SECRET` (any long random string).
 4. Set `COCKPIT_ORIGIN` to your chytr origin, or add it to `OAUTH_UI_RETURN_ORIGINS`. The connect flow only returns to an allowed origin.
-5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. Schedule them as described above.
+5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. The jobs for `google-sync` and `ingestion-worker` start on. The jobs for the processing workers start off, because they call paid models; turn them on from Queues. See [Background jobs](#background-jobs).
 6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail, Calendar, and Drive. Set `GOOGLE_OAUTH_SCOPES` to narrow them.
 
 ### GitHub App and webhook
@@ -3440,13 +3479,15 @@ Create a GitHub OAuth App. Set its callback URL to the same `oauth-integrations`
 
 ### Notion
 
-1. Create an internal integration in Notion and copy its token into `NOTION_INTEGRATION_TOKEN`.
-2. Share your meeting-notes database with the integration.
-3. Set `NOTION_MEETING_NOTES_DB_ID` to that database's id. The default in the code is a placeholder, not a database of yours.
-4. Deploy `notion-sync`. A local stack already serves it.
-5. Switch the sync on, after the first admin exists. See [Known issue: meeting sync](#known-issue-meeting-sync).
+Setup steps are on this page under [Turn on meeting sync](#turn-on-meeting-sync). Columns and error messages are at [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync).
 
-The sync defaults to a dry run that writes nothing. A request body of `{"dry_run": false}` or the `MEETING_POLL_DRY_RUN=false` variable turns writes on. Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not start agent work. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
+Save the token and the database link on the Integrations screen under Notion. `NOTION_INTEGRATION_TOKEN` and `NOTION_MEETING_NOTES_DB_ID` as function secrets still work. A value saved on Integrations is used first. A local stack already serves `notion-sync`. On a hosted project, deploy it.
+
+Turning on the `notion-sync-poll` job switches the sync on and schedules it hourly. It needs a passed check first. You do not add a `routine_config` row by hand.
+
+A direct call is a dry run unless the body has `{"dry_run": false}`. A dry run works while the sync is off. A live call while it is off answers `{"skipped":true,"reason":"disabled"}` plus a message naming the job to turn on. For the other answers, see [Meeting sync answers](#meeting-sync-answers).
+
+Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
 
 ### xAI voice
 
@@ -3464,21 +3505,20 @@ The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` 
 
 The chytr log drain is not included. Its ingest function does not ship.
 
-## Known issue: meeting sync
+## Meeting sync answers
 
-Meeting sync (`notion-sync`) is off on a new install, because the install ships no `routine_config` row for it. Until you switch it on, every call answers `{"skipped":true,"reason":"disabled"}`.
+Create the first admin before you turn meeting sync on. Run `node scripts/setup.mjs` first (see [First user](/docs/self-host/first-user)).
 
-**Create the first admin before you switch it on.** Run `node scripts/setup.mjs` first (see [First user](/docs/self-host/first-user)). A live sync that runs before a first admin exists saves no meetings but still reports success: the answer is `"ok":true` with HTTP 200, and the run is recorded as `success`. The only sign is `"saved":0` and a foreign key error inside `errors`. Once the first admin exists, the next live sync saves the same notes.
+When you call `notion-sync` yourself, it answers one of these:
 
-To switch it on, add the row. On a local stack, `DATABASE_URL` is the database URL that `supabase status` prints:
+| Answer | Meaning |
+|---|---|
+| HTTP 200, `"ok":true` | The run finished. Read `saved` and `errors` inside `report` |
+| HTTP 200, `"skipped":true,"reason":"disabled"` | You asked for a live run while the sync is off. Turn on `notion-sync-poll` under Queues |
+| HTTP 409, `"ok":false` | Something is missing: the first admin, the key, the database or a column. `message` says which |
+| HTTP 500, `"ok":false` | The run did not finish, or at least one note was not saved. `message` holds the first error |
 
-```bash
-psql "$DATABASE_URL" -c "insert into public.routine_config (slug, enabled) values ('notion-sync', true) on conflict (slug) do update set enabled = true;"
-```
-
-Switching it on does not schedule it. The sync runs only when something calls it, and it is a dry run unless you send `{"dry_run": false}`. After a live run, read `saved` and `errors`, not only `ok`.
-
-Checked on a new local install of chytr v0.1.7, against a stand-in Notion server rather than a real workspace.
+The 409 and 500 answers are recorded as failed runs. In v0.1.7 and earlier, a sync with no first admin saved nothing and still reported success.
 
 ## Integration pages
 
@@ -3548,6 +3588,21 @@ npm run start
 On Vercel, set the root directory to `apps/cockpit` and set the variables above in the project environment.
 
 `npm run build` reads `.env.local`, and the client inlines the `NEXT_PUBLIC_*` values at build time, so set them before you build. `npm run start` serves on port 3000. The build copies docs from `docs/cockpit` in the export, or from `docs/public/cockpit` in the source repo. A clean export build completes.
+
+### If port 3000 is taken
+
+`npm run start` stops with `EADDRINUSE`. Pick a free port, for example 3100:
+
+1. In `apps/cockpit/.env.local`, set `COCKPIT_APP_URL=http://127.0.0.1:3100`. It is read when the app starts, so you do not need to build again.
+2. From `apps/cockpit`, start the app on that port:
+
+   ```bash
+   npm run start -- -p 3100
+   ```
+
+3. In your local copy of `supabase/config.toml`, add `"http://127.0.0.1:3100/**"` to `additional_redirect_urls`, then run `supabase stop` and `supabase start`. Invite links need this. Signing in with the code works without it.
+
+Use the new port wherever these pages say 3000, including the MCP address: `http://127.0.0.1:3100/api/mcp`. If you connect a provider such as Google, also set the function secret `OAUTH_UI_RETURN_ORIGINS` to the exact origin you open in the browser. Without it, the provider does not send you back to chytr.
 
 ## Auth URLs
 
@@ -3621,15 +3676,16 @@ The login form will not create your user. `shouldCreateUser` is false. The setup
    The code is in the `Text` field of the answer, for example `Your chytr sign-in code: 123456`. If `Text` holds only a link, the email template has no code yet; see step 2.
 4. Create an API token and connect an MCP client, so an agent can call the install. Both steps are below.
 
-Do this before you switch on meeting sync: a sync that runs before a first admin exists saves nothing and still reports success. See [Known issue: meeting sync](/docs/self-host/database#known-issue-meeting-sync).
+Do this before you turn on meeting sync: without a first admin, the sync refuses to run. See [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
 ## What the setup command does
 
-It does three things, in order, and stops at the first one that fails:
+It does four things, in order, and stops at the first one that fails:
 
 1. Creates the auth user for that address, with a confirmed email, through the Auth admin API.
 2. Calls `public.bootstrap_owner`, which makes that user the first admin and the owner of the install.
 3. Runs `supabase/seed.sql` again, which creates the `Default` project for that owner and sets `app_settings.default_project_id`.
+4. Creates the [background jobs](/docs/self-host/database#background-jobs).
 
 It is safe to run again with the same address: it finds the user, changes nothing and re-runs the seed. A second run with a different address is refused. The install has one first admin; add everyone else from the users screen after you sign in.
 
@@ -3673,14 +3729,14 @@ An agent calls MCP with a personal access token. Nothing in MCP issues one; you 
 
 1. Open **API Keys** (`/settings/keys`; in the rail it is under **Organization → Administration → API Keys**).
 2. Under **Issue new token**, give the token a name.
-3. Tick the scopes `tasks:read`, `tasks:write`, `approvals:read`, `approvals:write`. These four are enough for the first-task check on this page.
+3. Tick the scopes `tasks:read`, `tasks:write`, `approvals:read`, `approvals:write`. These four are enough for the first-task check on this page. The form starts with five read scopes already ticked: `accounts:read`, `activities:read`, `contacts:read`, `mentions:read` and `rag:read`. The token gets them on top of the four. The check does not need them, so untick them if you want a token with only the four.
 4. Click **Create token** and copy the value. It starts with `cbpat_` and is shown once.
 
 TTL choices, permission sets and revoking are covered in [API keys](/docs/features/api-keys); how scopes map to tools is in [Permissions and API keys](/docs/reference/permissions).
 
 ## Connect an MCP client
 
-The MCP endpoint is the app origin plus `/api/mcp`. On a local run that is `http://127.0.0.1:3000/api/mcp`. On a host, use your chytr origin, for example `https://chytr.example.com/api/mcp`. Send the token as `Authorization: Bearer <token>`. Any MCP client that supports streamable HTTP with a custom header works. A plain JSON-RPC POST is enough to check the connection.
+The MCP endpoint is the app origin plus `/api/mcp`. On a local run that is `http://127.0.0.1:3000/api/mcp`. On a host, use your chytr origin, for example `https://chytr.example.com/api/mcp`. If you started the app on another port, use that port here and in the examples below. Send the token as `Authorization: Bearer <token>`. Any MCP client that supports streamable HTTP with a custom header works. A plain JSON-RPC POST is enough to check the connection.
 
 ```bash
 curl -X POST http://127.0.0.1:3000/api/mcp \
@@ -3713,9 +3769,22 @@ After the setup command, the check is:
 
 The MCP half needs the `mcp` Edge Function running, a token from [Create an API token](#create-an-api-token) and a client connected as in [Connect an MCP client](#connect-an-mcp-client). Over MCP, `task_create` needs `title`, `assignee_type` (`user` or `agent_runtime`) and `assignee_id`. For a first check, assign it to yourself: `assignee_type: "user"` and your user id, which the setup command printed (`setup: user id: ...`). Without them the call fails with `task_create: invalid assignee_type`.
 
-To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id (`"task_ids": ["<task id>"]`). A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). On a card that starts a task the approve button is labelled **Start task**; on other cards it is **Approve**. Clicking it moves the task from `backlog` to `todo`. The deck holds the decision for up to 5 seconds before it saves, so leave the page open until the card is gone.
+To have an agent ask for approval, call `task_request_promote` with `task_ids`, a list that holds the new task's id:
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/mcp \
+  -H "Authorization: Bearer <token>" \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"task_request_promote","arguments":{"task_ids":["<task id>"]}}}'
+```
+
+A single `task_id` is refused with `task_ids required`. The card appears in **Inbox** (`/approvals`). On a card that starts a task the approve button is labelled **Start task**; on other cards it is **Approve**. Clicking it moves the task from `backlog` to `todo`. The deck holds the decision for up to 5 seconds before it saves, so leave the page open until the card is gone.
 
 The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, the actor a meeting check-in writes its follow-up cards as, and that default project.
+
+## Next: bring in your meetings
+
+Meeting sync from Notion starts off. Now that the install has a first admin, you can turn it on: save your Notion key, choose the database, check how many notes would be saved, then confirm. The steps are in [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
 
 ## Integration pages
 
@@ -3731,11 +3800,11 @@ The app and the database version together. Migrate the database before you deplo
 
 ## Upgrade a local or throwaway stack with one command
 
-Run `node scripts/upgrade.mjs` from the repository root after you check out the release you want. Step 3 of the manual order below is the same checkout.
+Read the **Upgrade** part of the [Changelog](/docs/self-host/changelog) for every release after yours first. Then run `node scripts/upgrade.mjs` from the repository root after you check out the release you want. Step 3 of the manual order below is the same checkout.
 
 ```bash
 git fetch --tags
-git checkout v0.1.7
+git checkout v0.1.8
 node scripts/upgrade.mjs --dry-run
 node scripts/upgrade.mjs
 ```
@@ -3751,6 +3820,7 @@ What it does:
 3. Applies the new files with `supabase db push --local`.
 4. Restarts the local stack with `supabase stop` and `supabase start`. A local stack serves the Edge Functions from the checked-out folder. The restart loads the new `config.toml`. Data volumes are kept.
 5. Checks that every migration file is recorded and that the Edge Functions answer.
+6. Creates the [background jobs](/docs/self-host/database#background-jobs) this release adds. A job you switched on or off stays that way.
 
 `--dry-run` runs steps 1 and 2 and prints the commands it would run. It changes nothing.
 
@@ -3781,13 +3851,13 @@ Each run writes `upgrade-logs/upgrade-<UTC time>.log` in the repository root. It
 
 ### What was run
 
-On 2026-12-27, a v0.1.4 install on a local stack (Supabase CLI 2.75.0) was upgraded to v0.1.6 with this command. It applied the one file whose name ends in `_release_v0_1_6.sql` and restarted the stack. Afterwards, `node scripts/setup.mjs` created the first admin (that v0.1.4 install had none). The sync routine was then switched on with a `routine_config` row for `notion-sync`; an install ships with no such row, and until you add one the function answers `{"skipped":true,"reason":"disabled"}`. A meeting sync (`notion-sync`, live mode) against a stand-in Notion server saved one meeting, matched a second row to it by its notes block and reported no errors. The `initialize` and `tools/call` examples from [First user](/docs/self-host/first-user) returned a created task. A second run of the command found nothing to apply, restarted the stack and exited 0. Not run: a hosted project, `supabase functions deploy`, and a real Notion workspace.
+On 2026-12-27, a v0.1.4 install on a local stack (Supabase CLI 2.75.0) was upgraded to v0.1.6 with this command. It applied the one file whose name ends in `_release_v0_1_6.sql` and restarted the stack. Afterwards, `node scripts/setup.mjs` created the first admin (that v0.1.4 install had none). The sync routine was then switched on with a `routine_config` row for `notion-sync`; a v0.1.6 install shipped with no such row and the function answered `{"skipped":true,"reason":"disabled"}` until one was added. From v0.1.8 the row ships, switched off, and turning on the `notion-sync-poll` job switches it on. A meeting sync (`notion-sync`, live mode) against a stand-in Notion server saved one meeting, matched a second row to it by its notes block and reported no errors. The `initialize` and `tools/call` examples from [First user](/docs/self-host/first-user) returned a created task. A second run of the command found nothing to apply, restarted the stack and exited 0. Not run: a hosted project, `supabase functions deploy`, and a real Notion workspace.
 
 ## Manual order for a production install
 
 A person runs these steps on a production install. They are also what the command above does for you on a local stack.
 
-1. Read the release notes. Stop if a migration is marked destructive.
+1. Read the [Changelog](/docs/self-host/changelog): the **Upgrade** part of every release after yours, up to the one you are moving to. Stop if a database change is marked destructive.
 2. Take a backup, or a point-in-time snapshot from your host. `supabase db dump` writes the schema only, so dump data and roles too:
 
    ```bash
@@ -3801,13 +3871,14 @@ A person runs these steps on a production install. They are also what the comman
 4. `supabase db push` (`supabase db push --local` on a local stack). Only new filenames apply. Order is the filename. The tracker is `supabase_migrations.schema_migrations`.
 5. `supabase functions deploy`. This needs a linked hosted project. A local stack serves the functions from the checked-out folder, so there the checkout in step 3 is the deploy. `supabase functions deploy` against a hosted project has not been tested yet.
 6. Deploy `apps/cockpit`.
-7. Sign in and open `/tasks`.
+7. Run `node scripts/setup.mjs --jobs-only` with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set. It creates the background jobs. It is safe to repeat.
+8. Sign in and open `/tasks`.
 
 Step 3 means a release tag:
 
 ```bash
 git fetch --tags
-git checkout v0.1.7
+git checkout v0.1.8
 ```
 
 ## How schema changes reach your database
@@ -3835,19 +3906,190 @@ v0.1.6 changes how the first admin is created (see [First user](/docs/self-host/
 
 There is no tested step that moves an existing owner to the fixed id. Install v0.1.6 on a fresh project and run `node scripts/setup.mjs` there. If you must keep the data, restore your data dump into the new project and expect to fix owner columns by hand; that path is not rehearsed.
 
+## From v0.1.7 to v0.1.8
+
+`supabase db push` applies one file, the one whose name ends in `_release_v0_1_8.sql`. It adds the rows of the key-slot list (`integration_slots`) that every earlier release shipped empty. Without those rows, saving a key on Integrations returned a server error and stored nothing. After the upgrade, open Integrations (`/settings/integrations`) and save your keys. The file does not touch keys that are already stored, and any slot rows you added by hand stay; only their labels are updated. Apply the file before you deploy the app.
+
+It also ships the background jobs. Before v0.1.8 an install had none: nothing indexed notes for search, synced an account or fired a workflow trigger. The migration adds the list; `node scripts/upgrade.mjs` or `node scripts/setup.mjs --jobs-only` creates the jobs. 17 start on. 8 start off because they cost money, send email or need a choice from you. See [Background jobs](/docs/self-host/database#background-jobs). If you already added a job with one of the same names, its on/off state and schedule stay and its command is replaced. Work queued before the upgrade is processed once the jobs start.
+
+An agent task that nobody claims is now marked stuck after 7 days instead of 4 hours, because nothing wakes agents on a new install yet. Change `checkin.pending_escalate_hours` in `app_settings` to use another time.
+
 ## Rules that match the repo
 
 - Migrations are forward-only. There is no down migration. Rolling back means restoring the backup and deploying the previous app build.
 - Do not edit a migration that has already been applied.
 - If `db push` reports drift between `schema_migrations` and the files on disk, stop. Compare the applied versions to `supabase/migrations` before you repair anything. Do not paper over drift with dashboard DDL.
-- Function secrets are not overwritten by deploy. A release that needs a new secret has to say so. This preview does not yet have that release-note channel.
+- Function secrets are not overwritten by deploy. A release that needs a new secret says so in the **Upgrade** part of its [Changelog](/docs/self-host/changelog) entry.
 - New personal-access-token scopes are not added to tokens you already issued. Re-issue tokens after an upgrade that adds scopes.
 
 The three dump commands were run on a local stack. Restoring from those dumps and redeploying the previous app build is not rehearsed. Practice a restore on a scratch project before you rely on it.
 
 ## What an upgrade does not fix
 
-Upgrading does not rewrite rows. A record that an earlier release wrote with the wrong owner keeps it; no release file changes existing data. It also does not move the first admin of an install made before v0.1.6 to the fixed owner id (see above).
+Upgrading does not rewrite rows. A record that an earlier release wrote with the wrong owner keeps it; no release file changes existing data, with two exceptions: v0.1.6 adds links between existing tasks and the meeting, account or deal they came from, and v0.1.8 updates the labels in the key-slot list. It also does not move the first admin of an install made before v0.1.6 to the fixed owner id (see above).
+
+# source: https://chytr.ai/docs/self-host/changelog
+
+# Changelog
+
+What changed in each release, newest first. Read the **Upgrade** part of every release between yours and the one you are moving to, then follow [Upgrading](/docs/self-host/upgrading). It names every database change, anything destructive, new settings or keys, and new background jobs.
+
+## v0.1.8
+
+### Added
+
+- Background jobs. Search indexing, ingestion, Google sync, workflow triggers, flows and clean-up now run on their own. Earlier releases shipped the workers but nothing that started them, so a new note was never indexed and a workflow trigger never fired.
+- Two MCP tools for those jobs. `background_jobs_list` shows each job and its last run. `background_job_propose` asks for a job to be turned on; only an admin can approve the request.
+- Notion meeting sync can be set up from the app. Save your Notion key and the link of your meetings database under Integrations, check how many notes would be saved, then turn the sync on. The steps are on the Meeting pipeline page.
+- An MCP tool, `meeting_sync_check`, that counts the notes a sync would save and saves none.
+- `node scripts/setup.mjs --jobs-only`, which creates the jobs without running the rest of setup.
+
+### Changed
+
+- An agent task that nobody claims is marked stuck after 7 days instead of 4 hours, because the background jobs do not wake agents. An agent picks up a task only when it checks for work.
+- When the list of keys an install can store is empty, Integrations says so and tells you to apply the latest migrations.
+
+### Fixed
+
+- A meeting sync that cannot save a note reports a failed run. It used to report success, for example on an install with no first admin.
+- Meeting sync names what is missing: the key, the database, a column or the first admin.
+- Follow-up tasks from meetings start at the day the install got its first admin. The date used to be fixed at 2026-01-01, so older notes would have been queued.
+- Saving a key on Integrations works on a new install. Every earlier release shipped an empty list of keys, so saving failed with a server error and stored nothing.
+- The switches on Queues and Routines work. They returned an error on every install.
+- The repair button on Queues creates the missing jobs or returns an error. It used to report success and do nothing.
+- Claude Code connects through the app's `/api/mcp` address. It used to fail with a 502 error. The Edge Function address still works, so a client that already uses it needs no change.
+- The `/api/mcp` address passes the `Mcp-Session-Id` header in both directions, so an agent that names itself once is recognised for the rest of its session.
+- The sign-in page no longer mentions an internal page name, and the warning an agent gets when it does not name itself no longer ends in an internal reference.
+- The self-host pages say what to do when port 3000 is taken, which scopes the token form ticks for you, and how to call `task_request_promote`.
+
+### Known issues
+
+- Nothing wakes an agent when a task moves to Todo, and scheduled agent routines do not fire. An agent has to check for work over MCP.
+- Notion meeting sync starts off. It saves meetings; turning them into follow-up tasks needs an agent.
+- Emails, calendar events and meetings become searchable only after they have a quality label. The job that writes the label starts off because it calls a paid model. Notes are indexed without it.
+- The `anon` and `authenticated` database roles hold table permissions on `integration_secrets` that they do not need. Row-level security hides the rows, and the key values are in Supabase Vault.
+- A contact and an account created in the same meeting check-in are not linked to each other after you approve both.
+- The hosted Supabase path (`supabase link`, `supabase db push`, `supabase functions deploy`) has not been tested. Only a local stack has.
+
+### Upgrade
+
+- **Database:** one new file, ending in `_release_v0_1_8.sql`. Nothing destructive. It adds the list of keys and the list of background jobs, and updates the labels of any key rows you already have. Stored keys are not touched.
+- **Order:** apply the file before you deploy the app. Then save your keys on Integrations.
+- **New settings:** setup stores `project_url` and `edge_cron_secret` in Supabase Vault. The database makes the secret; you do not supply either one. `checkin.pending_escalate_hours` in `app_settings` sets how long an unclaimed agent task waits.
+- **Background jobs:** 25 are new. 17 start on, and none of those calls a paid model or sends anything. 8 start off: Notion meeting sync, enrichment, the activity classifier, the activity processor, the decision worker, ICP scoring, the Goose runner and the newsletter sender.
+- **Meeting sync on v0.1.7 and earlier:** Notion meeting sync could not work, and there was no supported way to turn it on. The Notion key could not be saved, no scheduled job ran, the sync's own settings row was missing so it answered "disabled", and the database id was a placeholder. The upgrade fixes all four and leaves the sync off. To use it, follow the steps on the Meeting pipeline page.
+- **Meeting sync settings:** if you set `NOTION_MEETING_NOTES_DB_ID` as a function secret, it still works. A database saved under Integrations is used first. If you changed `meeting_extract.cutoff` yourself, your value is kept.
+- **Creating the jobs:** on a local stack `node scripts/upgrade.mjs` does it. On a hosted project run `node scripts/setup.mjs --jobs-only` after `supabase db push` and `supabase functions deploy`. If you had already added a job yourself with the same name as one of the 25, it keeps its schedule and its on or off state; its command is replaced.
+
+## v0.1.7 (2026-12-29)
+
+### Added
+
+- Add people to a campaign by hand. From a campaign you can search contacts by name, email or company and add several at once. From a contact you can pick a campaign. Adding someone sends nothing.
+- When a person is skipped because they are a warm contact, a partner, a customer or a personal contact, the app says why and lets you add that one person anyway. The override is recorded.
+- Newsletter issues can be written in HTML as well as Markdown, with an optional plain-text version. A full HTML document without an unsubscribe link is refused and not sent.
+
+### Fixed
+
+- Security: a signed-in member could call 11 internal alert functions directly in the database. Only the service role can now.
+
+### Known issues
+
+- Saving a key on Integrations fails with a server error on a new install. Fixed in v0.1.8.
+- No background jobs run, so search indexing, sync and workflow triggers do nothing by themselves. Fixed in v0.1.8.
+- Nothing wakes an agent when a task moves to Todo, and scheduled routines do not fire.
+- Claude Code cannot connect through the app's `/api/mcp` address. Use the Edge Function address, `<your Supabase URL>/functions/v1/mcp`, with the same token. Fixed in v0.1.8.
+- A contact and an account created in the same meeting check-in are not linked to each other after you approve both.
+
+### Upgrade
+
+- **Database:** one new file, ending in `_release_v0_1_7.sql`. Nothing destructive. It only changes who may run the 11 functions; no table or row changes.
+- **New settings or keys:** none.
+- **Background jobs:** none.
+
+## v0.1.6 (2026-12-28)
+
+### Added
+
+- A setup command, `node scripts/setup.mjs`. It asks for an email address and makes that person the first admin and owner.
+- An upgrade command for local and throwaway stacks, `node scripts/upgrade.mjs`. It checks the target first and refuses anything that could be a production install.
+- Upgrades carry database changes. From this release each version ships its own migration file on top of a frozen baseline.
+- A task shows the meeting it came from and opens it, and a meeting lists the tasks that came from it.
+
+### Changed
+
+- On a new install, do not create the first user by hand. `bootstrap_owner` refuses a user that the setup command did not create. An install that already has a first admin keeps that person.
+- The docs say plainly that an install does not wake an agent. The agent checks for work and claims it over MCP.
+
+### Fixed
+
+- Records that agents create belong to the first admin on a new install. Before, those writes failed because the owner did not exist.
+- Follow-up cards from a meeting check-in are created. They were skipped because the check-in was not registered to open cards.
+- An activity saved over MCP belongs to the person whose token was used, and naming an account or contact on it links the two.
+
+### Known issues
+
+- On an install whose first admin was created by hand (v0.1.4 or v0.1.5), agent writes that need the owner still fail after the upgrade. There is no tested way to move that person to the new owner id. If agents write to your install, install v0.1.6 or later on a fresh project instead.
+- A signed-in member can call 11 internal alert functions directly in the database. Fixed in v0.1.7.
+- Saving a key on Integrations fails with a server error on a new install, and no background jobs run. Both are fixed in v0.1.8.
+
+### Upgrade
+
+- **Database:** one new file, ending in `_release_v0_1_6.sql`. Nothing destructive. It replaces functions, adds one index, and adds links between existing tasks and the meeting, account or deal they came from. It deletes and rewrites nothing.
+- **Order:** apply the file before you deploy the Edge Functions and the app. Both expect it.
+- **Seed:** if your install already has a first admin, run `supabase/seed.sql` again. Without it, follow-up cards from a meeting check-in are still skipped. It leaves rows you already have alone.
+- **New settings or keys:** none.
+- **Background jobs:** none.
+
+## v0.1.5 (2026-12-27)
+
+### Added
+
+- Home shows how many tasks changed status since your last visit, by status.
+- Home lists each escalation with its task number, title, state and time.
+- The self-host pages explain how to create an API token, connect an MCP client and fill in the app settings for a local stack.
+
+### Changed
+
+- Lists on Home show five rows and link to the full list where there is one. All pinned items are on the History page.
+- Approvals: History is an icon that opens the last 10 decisions, and search finds older ones. On a phone the filters are behind a Filter button that shows how many are active. There is a Clear filters button.
+
+### Fixed
+
+- Pinned and recent items show the record's name instead of part of its id. Items saved with an id are repaired.
+- Notion meeting sync no longer saves a second copy of a meeting that is already stored under another Notion id. It also skips pages titled VOID.
+
+### Known issues
+
+- Upgrading from v0.1.4 does not carry the database changes. Go straight to v0.1.6 or later, which does.
+- The first admin is created by hand and gets a random id, so records that agents create fail to save. Fixed for new installs in v0.1.6.
+- Saving a key on Integrations fails with a server error on a new install, and no background jobs run. Both are fixed in v0.1.8.
+
+### Upgrade
+
+- **Database:** the changes are inside the baseline file, so `supabase db push` applies nothing to a v0.1.4 database. Skip this release and upgrade to v0.1.6 or later. Nothing destructive.
+- **New settings or keys:** none.
+- **Background jobs:** none.
+
+## v0.1.4 (2026-12-26)
+
+The first numbered release.
+
+### Added
+
+- The app: Home, Inbox for approvals, Work for tasks, and Organization for accounts, contacts, deals, campaigns, meetings and settings.
+- The MCP server, so an agent can read records, create and claim tasks, and ask a person to approve its work.
+- One database baseline for an empty Supabase project, the Edge Functions, and self-host docs.
+
+### Known issues
+
+- The first admin is created by hand and gets a random id, so records that agents create fail to save. Fixed for new installs in v0.1.6.
+- The self-host pages do not explain how to create an API token or connect an MCP client. Fixed in v0.1.5.
+- Saving a key on Integrations fails with a server error on a new install, and no background jobs run. Both are fixed in v0.1.8.
+
+### Upgrade
+
+- This is the first release, so there is nothing to upgrade from.
 
 # source: https://chytr.ai/docs/features/new-ui
 
@@ -4329,6 +4571,36 @@ A linked pull request is a link too. See [GitHub](/docs/features/github).
 
 What you can see on the board follows [What a member can see](/docs/features/users#what-a-member-can-see).
 
+## Dependencies
+
+A dependency makes one task wait for another. The task that waits is the successor. The task it waits for is the predecessor. A task can wait for several others, and it starts only when the last of them is finished.
+
+Each link has two conditions. Both are on unless you turn them off:
+
+| Condition | What it asks for |
+|---|---|
+| `require_predecessor_done` | The earlier task is `done`. A cancelled task is not done, so the tasks behind it keep waiting. |
+| `require_predecessor_merged` | The pull requests linked to the earlier task are merged. A task with no pull request passes. |
+
+`require_predecessor_merged` is checked only when `require_predecessor_done` is on. If `require_predecessor_done` is off, the link does not hold the task back.
+
+When the earlier task closes, chytr checks the tasks that wait for it. A task with nothing left to wait for moves from `backlog` to `todo` if a person already approved its start. If nobody has, it stays in `backlog` and a start card arrives in the Inbox. A subtask is the exception: it starts without that approval.
+
+chytr makes this check once, when the earlier task becomes `done`. If a merge is recorded after that, the next task stays in `backlog` until a person moves it.
+
+A link that would close a loop is refused with `cycle rejected`, and nothing changes.
+
+On the board, an approved task that is still waiting is marked **Approved — waiting on** followed by the ids of the earlier tasks it waits for. The **Blocked** view lists the tasks that are waiting. Start and close cards have a **Kicks off** list that says what your decision starts and what still waits. No screen adds or changes a link. Ask an agent. `task_dependency_set` adds or changes a link, `task_dependency_remove` deletes one, and `task_dependency_list` shows what a task waits for and what waits for it. Removing a link does not start the task that was waiting.
+
+## Duplicate check
+
+Before `task_create` adds a task, chytr compares its title with the titles and descriptions of your other tasks on the same desk. It compares wording, not meaning, and uses no AI model or key, so the same work described in different words is not caught. It looks at tasks in `backlog`, `todo`, `doing`, `review`, and `stuck`, and at tasks finished in the last 30 days. It leaves out tasks in `qa` and cancelled tasks. `task_request_promote` runs the same check, and the approval card lists what it found under **Likely duplicates**.
+
+| Match | Score | What happens |
+|---|---|---|
+| Near | 0.50 or higher, but below 0.85 | The call goes through. The reply has a warning and the list of matching tasks. |
+| Strong | 0.85 or higher | The call is refused with `duplicate_task` and nothing is created. To go ahead, set `allow_duplicate` to true and give a `duplicate_reason` of at least 8 characters. |
+
 ## MCP tools
 
 | Tool | Scope | Role |
@@ -4353,6 +4625,9 @@ What you can see on the board follows [What a member can see](/docs/features/use
 | `task_cancel` | `tasks:write` | Cancel from an active status. Reason required |
 | `task_reassign` | `tasks:reassign` | Reassign. Handoff comment required |
 | `task_set_due` | `tasks:write` | Set or clear a task's due date |
+| `task_dependency_set` | `tasks:write` | Make one task wait for another, or change the conditions on a link |
+| `task_dependency_remove` | `tasks:write` | Delete a link. Does not start the waiting task |
+| `task_dependency_list` | `tasks:read` | List what a task waits for and what waits for it |
 | `task_update` | `tasks:write` | Change title, description, priority, due date, hidden date, desk, metadata, parent, and linked records. Not status, close gate, or assignee |
 
 ## HTTP endpoints
@@ -6456,7 +6731,7 @@ Expected result: the skill's title, summary, and markdown body when that slug ex
 
 Routines bind recurring work to a schedule and a runtime without turning it into a workflow template.
 
-> **Self-hosted installs:** routines do not fire on a schedule and do not wake an agent. The scheduler and dispatch functions are not in the release. The routine rows and this screen exist, but nothing ticks them until you supply your own scheduler. See [Queues](/docs/features/queues).
+> **Self-hosted installs:** routines do not fire on a schedule and do not wake an agent. The scheduler and dispatch functions are not in the release. The routine rows and this screen exist, but nothing ticks them until you supply your own scheduler. Background jobs such as search indexing and sync are separate and do run. See [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
 
 Open **Routines** (`/settings/routines`). A routine is a cron or instant job bound to a desk and a runtime. Enable it before it can mint work. A disabled routine does not. `/settings/jobs` redirects here.
 
@@ -7024,7 +7299,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 
 API keys let an agent call MCP as you, with only the scopes you put on the key, so a leaked token can be revoked without changing your password.
 
-Open **API Keys** (`/settings/keys`). A key is a personal access token. The value starts with `cbpat_` and is shown once. Store it outside the repo and outside the chat. Effective scopes are the union of the permission sets you attach plus any extra scopes. That union is what MCP checks. You can replace the sets or the extras later. Revoke is immediate for new calls.
+Open **API Keys** (`/settings/keys`). A key is a personal access token. The value starts with `cbpat_` and is shown once. Store it outside the repo and outside the chat. The form starts with five read scopes ticked under extra scopes: `accounts:read`, `activities:read`, `contacts:read`, `mentions:read` and `rag:read`. Untick any the key does not need. Effective scopes are the union of the permission sets you attach plus any extra scopes. That union is what MCP checks. You can replace the sets or the extras later. Revoke is immediate for new calls.
 
 TTL choices are 1 hour, 24 hours, 7 days (the form default), 30 days, or forever. OAuth sessions do not use this string. They use the signed-in user's scopes. Some writes, including `files:write`, `schedules:write`, and `workflows:write`, are token-only.
 
@@ -7288,9 +7563,61 @@ Meeting pipeline shows whether meetings are making it into chytr, so a gap in th
 
 Open **Meeting Pipeline** (`/meeting-pipeline`). The panel is lane health: what synced, what is still drifting, and where extraction stands. Sync drift means meetings the calendar knows about that are not in the database yet. This page is not the review queue. Proposals wait on [Approvals](/docs/features/approvals). The extraction contract is [Meetings and extraction](/docs/features/meetings). Graph-wide counts are [KG Health](/docs/features/kg-health).
 
+To bring meetings in from Notion, see [Notion meeting sync](#notion-meeting-sync).
+
 The screen only reads one session route. It does not ingest a meeting and it does not approve a card.
 
+## Notion meeting sync
+
+The sync saves the notes from one Notion database as meetings in chytr. A note is saved once its Summary is filled in and nobody has edited it for 8 minutes. It never changes anything in Notion. It calls no paid model.
+
+### What the database needs
+
+| Column | Type | Needed |
+|---|---|---|
+| `Summary` | Text | Yes. A note with an empty Summary is skipped. |
+| The title column | Title | Yes. Every Notion database has one, and any name works. |
+| `Date` | Date | No. Without it, or when it has no time, the meeting gets the time the page was created. |
+| `Event ID` or `Calendar Match` | Text | No. Links the meeting to its calendar event. |
+
+Column names are case-sensitive. Pages titled VOID are skipped.
+
+### Set it up
+
+Steps 1 to 3 need a person, because they handle a key. An agent can do the rest and ask you to approve.
+
+1. In Notion, create an internal integration and copy its token.
+2. In Notion, open your meetings database, open its menu, choose Connections, and add the integration.
+3. In chytr, open Integrations, then Notion. Save the token and the link of the database. Use the link of the database itself, opened as a full page, not a link to one note.
+4. Check it. An agent calls `meeting_sync_check`. It counts the notes a sync would save and saves none of them.
+5. Turn it on. The agent calls `background_job_propose` with the job `notion-sync-poll`. The card in Approvals shows the count. The sync starts when an admin approves it.
+
+To do steps 4 and 5 yourself, open Queues, find `notion-sync-poll` and choose Resume. chytr runs the check, shows the count and asks you to confirm.
+
+The sync runs at the start of each hour and saves up to 25 notes per run, newest first, so a large database takes several hours. The job cannot be turned on until a check has passed. A check counts for 7 days, and stops counting when you change the key or the database.
+
+### When something is missing
+
+| Message starts with | Do this |
+|---|---|
+| `This install has no first admin yet` | Run `node scripts/setup.mjs`. |
+| `No Notion key is saved` | Do step 1 and save the token. |
+| `Notion refused the key` | Copy the token again. It may have been replaced in Notion. |
+| `No meetings database is chosen` | Save the database link. |
+| `Notion cannot find the meetings database` | Do step 2, and check the link. |
+| `The Notion database has no "Summary" column` | Add a text column named `Summary`. |
+| `meeting note(s) were not saved` | Read the first error in the message. The next run tries those notes again. |
+
+The same messages are stored with each run in the `routine_runs` table. A failed scheduled run also shows in `cron_status`.
+
+Saving a meeting does not create follow-up tasks. That needs an agent.
+
 ## MCP tools
+
+| Tool | Scope | Role |
+|---|---|---|
+| `meeting_sync_check` | `work:read` | Counts the Notion notes a sync would save, or names the setting that is missing |
+| `background_job_propose` | `approvals:write` | Asks an admin to turn the sync on |
 
 No MCP tool returns this panel. Agents submit a meeting with `meeting_graph_checkin` (`graph:write`) and read extraction volume with `extraction_metrics` (`approvals:read`). Those calls do not replace the drift counts on this screen.
 
@@ -7406,30 +7733,59 @@ Expected result: unread items for the token owner. Resolving an id with `cockpit
 
 Queues show whether work is waiting, running, or stuck, so you can repair the clock without reading a database.
 
-> **Self-hosted installs:** the scheduler behind this screen is not in the release. The `ops-heartbeat` function, which runs a tick, and the dispatch function it calls are left out of the export. The screen loads and shows queue depth and leases. `run_now` calls that missing function and fails. `bootstrap` only re-registers the cron job that would call it. No tick fires on a clock. Routines do not start on a schedule until you supply your own scheduler.
+> **Self-hosted installs:** background jobs (search indexing, sync, workflow triggers) run from v0.1.8. See [below](#background-jobs-on-a-self-hosted-install). The agent scheduler is not in the release: the `ops-heartbeat` function, which wakes agents and ticks routines, is left out. So **Run tick now** fails, the master tick stays off, and routines do not start on a schedule until you supply your own scheduler.
 >
-> In an install without those functions:
+> On a self-hosted install:
 >
-> - **Run now** (`run_now`) calls the `ops-heartbeat` Edge Function. The function is not deployed, so the call fails and the route returns HTTP 500 with a message that starts `ops-heartbeat` followed by the upstream status (expect a 404) and the error text. Nothing is dispatched.
-> - **Repair** (`bootstrap`) runs a database function that registers the heartbeat job and a cron entry, then reports success. It does not check that the function exists. The cron entry fires on schedule and calls the missing function, so no tick runs. A success message from this action does not mean ticks are working.
-> - The queue snapshot, job list, and enable or disable toggles are database reads and writes, so they still load. Expect empty depth and no recent ticks.
->
-> Treat this screen as informational unless you deploy your own function under the same name.
+> - **Run tick now** (`run_now`) calls the `ops-heartbeat` Edge Function. The function is not deployed, so the call fails and the route returns HTTP 500 with a message that starts `ops-heartbeat`, followed by the upstream status (expect a 404) and the error text. Nothing is dispatched.
+> - **Repair scheduled jobs** (`bootstrap`) creates any missing background job or returns an error. It does not register the heartbeat.
+> - The snapshot, job list, and on/off switches are database reads and writes, so they work. Expect no recent ticks.
 
 Open **Organization → Administration → Queues** (`/queue`). The panel is the tick snapshot: queue depth, in-progress leases, and recent ticks. From here you can repair the heartbeat cron (`bootstrap`) or dispatch a tick now (`run_now`). You can also enable or disable a job on the cron plane. Binding a routine to a runtime is saved through the jobs route.
 
 The screen only calls the session API. Agents do not administer the tick. They clock in when a task arrives. See [Work items](/docs/features/work-items) and [Routines](/docs/features/routines).
 
+## Background jobs on a self-hosted install
+
+The **System queues** table lists every background job with its schedule, its last run and whether it is on. 17 jobs start on. 8 start off, because they cost money, send email or need a choice from you first.
+
+The jobs that start off:
+
+| Job | What it does | What it needs |
+|---|---|---|
+| `notion-sync-poll` | Saves new meeting notes from Notion | A Notion key, a meetings database and a passed check. See [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync) |
+| `process-enrichment-jobs` | Links and enriches contacts and accounts | An xAI key, and an Exa key for web research |
+| `routine-cb-activity-classifier` | Labels new activities by how useful they are | An Anthropic key |
+| `routine-cb-activity-process` | Pulls people, companies and next steps out of labelled activities | An Anthropic key |
+| `routine-decision-worker` | Runs the decision flows you switched on | A key for the model those flows use |
+| `routine-icp-scoring-worker` | Scores accounts against your ideal customer profiles | An xAI key and an active profile |
+| `goose-runner-tick` | Runs queued Goose threads | The Goose runner address and secret, and a model key |
+| `resend-publisher-tick` | Sends newsletter issues that were approved and are due | A Resend key and a verified sender |
+
+All of them except the Notion sync can cost money or send email.
+
+- **Turn a job on or off:** open the row menu and choose **Resume** or **Pause**. If the change cannot be made, you see an error and the job stays as it was.
+- **Repair scheduled jobs** creates any job that is missing. It does not change which jobs are on. If setup has not run, it stops and names the command to run.
+- **Let an agent ask:** `background_job_propose` puts a card in Approvals. The job starts when an admin approves the card. An agent cannot approve it.
+
+**Last run** is the database step. A job that calls an Edge Function shows `succeeded` once the call is queued. For the function's own answer, use `cron_status`, which lists failed calls.
+
 ## MCP tools
 
-No MCP tool reads or repairs this queue. The agent-facing lease tools are `work_status` (`work:read`) and `work_heartbeat` (`work:write`). They describe one lease, not the operator snapshot on this screen.
+| Tool | Scope | Role |
+|---|---|---|
+| `background_jobs_list` | `work:read` | The background jobs: on or off, last run, what each needs, whether it costs money |
+| `background_job_propose` | `approvals:write` | Ask an admin to turn one job on |
+| `cron_status` | `work:read` | Recent runs and failures, including failed calls to functions |
+
+No MCP tool reads the ticks or leases on this screen. The agent-facing lease tools are `work_status` (`work:read`) and `work_heartbeat` (`work:write`). They describe one lease, not the operator snapshot on this screen.
 
 ## HTTP endpoints
 
 | Method | Path | Role |
 |---|---|---|
 | `GET` | `/cockpit/api/queue` | Snapshot the screen renders |
-| `POST` | `/cockpit/api/queue/heartbeat` | Body `action` is `bootstrap` or `run_now` |
+| `POST` | `/cockpit/api/queue/heartbeat` | Body `action` is `bootstrap` (repair scheduled jobs) or `run_now` |
 | `GET` | `/cockpit/api/ops/jobs` | Jobs shown beside the queue |
 | `POST` | `/cockpit/api/ops/jobs` | Enable or disable a job, or set a binding |
 
@@ -7443,7 +7799,32 @@ Row access is RLS by creator. Admins see all rows. Members see their own.
 
 ## Agent example
 
-There is no queue tool. Call `work_status` for the lease you hold.
+Ask for a background job to be turned on:
+
+```json
+{
+  "tool": "background_job_propose",
+  "arguments": {
+    "jobname": "routine-cb-activity-classifier",
+    "reason": "The Anthropic key is saved and new activities have no label."
+  }
+}
+```
+
+Expected result: one pending approval. Nothing runs yet. A second call returns the same card. `already_on` means the job is running.
+
+```json
+{
+  "ok": true,
+  "pending_approval": true,
+  "approval_id": "approval-1",
+  "jobname": "routine-cb-activity-classifier",
+  "created": true
+}
+```
+
+
+To read a lease, call `work_status` for the lease you hold.
 
 ```json
 {
@@ -7731,6 +8112,9 @@ Runtime principals use PAT scope `goose:ask` to enqueue read-only internal reque
 | `work_clock_out` | `work:write` | Release a work item that has no task. | `work_item_id`, `status` (`done`, `failed`, `skipped`), `result`, `error` |
 | `work_status` | `work:read` | Read by exactly one selector. | `work_item_id`, or `kind` plus `ref`, or `run_id` |
 | `dispatch_health` | `work:read` | Recent dispatch results per agent runtime, with an error class (`auth`, `billing`, `network`, `timeout`, and others) and a healthy flag. Read-only. | `runtime_id`, `since_hours`, `limit_per_runtime`, `only_failing` |
+| `background_jobs_list` | `work:read` | The background jobs of the install: what each does, on or off, schedule, last run, what it needs, and whether it costs money or sends anything. Read-only. | none |
+| `meeting_sync_check` | `work:read` | Count the Notion meeting notes a sync would save, and save none of them. When the setup is incomplete it returns `ok: false` and names the missing setting. The job `notion-sync-poll` cannot be turned on until a check has passed. | none |
+| `background_job_propose` | `approvals:write` | Ask an admin to turn on one background job. Creates one pending `background_job_enable` card. Nothing changes until an admin approves it, and an agent cannot approve it. | `jobname`, `reason` |
 | `cron_status` | `work:read` | Scheduled database jobs with their last run and recent failures, plus a summary of outbound HTTP responses. Never returns a job's command. Read-only. | `jobname_like`, `only_failing`, `since_hours` |
 | `runtime_token_health` | `work:read` | Health of each runtime's routine token, read from real dispatch results: `auth_failing` (the last dispatch got 401 or 403), `no_secret`, `failing_other`, `no_recent_dispatch` or `ok`. A 401 or 403 also raises a chytr alert. Sends nothing and never reads a secret. Read-only. | `runtime_id`, `since_hours` |
 

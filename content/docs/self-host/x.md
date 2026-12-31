@@ -121,3 +121,7 @@ Under Integrations, open the arrow next to X. It shows whether posting is on, ho
 | `not_sent` | The approval no longer matched the post. Ask for approval again. |
 | A reply in a thread stays scheduled | It waits for the first post. Fix that one, or cancel the reply. |
 | "OAuth signing is not set up." | Do step 1 of Connect. |
+
+## Integration pages
+
+- [X](/integrations/x)

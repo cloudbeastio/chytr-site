@@ -657,6 +657,10 @@ Later, from v0.1.9, turn on [agent wake-ups](/docs/features/agents#let-chytr-wak
 - [GitHub](/docs/features/github): the merge that happens when a person closes the task.
 - [Campaigns](/docs/features/campaigns): the motion each post belongs to.
 
+## Integration pages
+
+- [X](/integrations/x)
+
 # source: https://chytr.ai/docs/guides/deal-to-signed-sow
 
 # Run a deal from first call to signed SOW
@@ -4959,6 +4963,10 @@ Under Integrations, open the arrow next to X. It shows whether posting is on, ho
 | A reply in a thread stays scheduled | It waits for the first post. Fix that one, or cancel the reply. |
 | "OAuth signing is not set up." | Do step 1 of Connect. |
 
+## Integration pages
+
+- [X](/integrations/x)
+
 # source: https://chytr.ai/docs/self-host/setup-guide
 
 # Setup guide for agents
@@ -5872,6 +5880,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
+- [X](/integrations/x)
 
 # source: https://chytr.ai/docs/features/tasks
 
@@ -6781,6 +6790,10 @@ Expected result: a draft, and the list of settings that still block sending. An 
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+
+## Integration pages
+
+- [X](/integrations/x)
 
 # source: https://chytr.ai/docs/features/icp
 
@@ -9211,6 +9224,10 @@ Expected result: zero or more `todo` tasks assigned to that runtime, now claimed
 
 - [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)
 
+## Integration pages
+
+- [X](/integrations/x)
+
 # source: https://chytr.ai/docs/features/llms
 
 # LLMs
@@ -9813,6 +9830,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Claude](/integrations/claude)
 - [Cursor (Grok Build)](/integrations/cursor)
 - [Grok](/integrations/grok)
+- [X](/integrations/x)
 
 # source: https://chytr.ai/docs/features/api-keys
 

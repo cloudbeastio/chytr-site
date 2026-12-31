@@ -176,3 +176,4 @@ Expected result: `next.action` is `parent_released`, and the blocked task is bac
 ## Guides that use this
 
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)

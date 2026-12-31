@@ -6724,6 +6724,7 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 - [AI agents](/integrations/ai-agents)
 - [Claude](/integrations/claude)
 - [Cursor (Grok Build)](/integrations/cursor)
+- [Grok](/integrations/grok)
 
 # source: https://chytr.ai/docs/features/desks
 
@@ -7630,6 +7631,7 @@ Expected result: one binding. A second `primary` on the same flow is refused. Ed
 ## Integration pages
 
 - [Claude](/integrations/claude)
+- [Grok](/integrations/grok)
 
 # source: https://chytr.ai/docs/features/classifiers
 
@@ -8061,6 +8063,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
 - [Cursor (Grok Build)](/integrations/cursor)
+- [Grok](/integrations/grok)
 
 # source: https://chytr.ai/docs/features/api-keys
 

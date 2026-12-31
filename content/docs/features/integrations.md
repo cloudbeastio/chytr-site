@@ -111,3 +111,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [All integrations](/integrations)
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)

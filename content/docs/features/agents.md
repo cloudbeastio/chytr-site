@@ -220,3 +220,4 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
+- [Claude](/integrations/claude)

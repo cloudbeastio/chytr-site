@@ -60,7 +60,13 @@ The sync does not use a paid AI model.
 2. Under **APIs & Services**, open **Library**. Turn on the **Gmail API** and the **Google Calendar API**.
 3. Open **Google Auth Platform**, then **Branding**, and choose **Get Started**. Enter an app name and a support email.
 4. Choose the audience. The table below helps.
-5. Under **Data Access**, choose **Add or Remove Scopes** and add `https://www.googleapis.com/auth/gmail.readonly` and `https://www.googleapis.com/auth/calendar.readonly`.
+5. Under **Data Access**, choose **Add or Remove Scopes** and add these two:
+
+   ```text
+   https://www.googleapis.com/auth/gmail.readonly
+   https://www.googleapis.com/auth/calendar.readonly
+   ```
+
 6. Under **Clients**, choose **Create client** and the type **Web application**. Under **Authorized redirect URIs**, add the redirect address from step 2 below.
 7. Copy the client ID and the client secret. Google shows the full secret only once.
 
@@ -143,13 +149,13 @@ Open the arrow next to **Google** and choose **Disconnect** next to the account,
 
 ## What it can access
 
-These are the exact permissions our install asked Google for:
+These are the exact permissions our install asked Google for. The full names of the last two are in step 1.
 
 | Permission | What it allows |
 |---|---|
 | `openid`, `email`, `profile` | Your name and email address, to show which account is connected |
-| `https://www.googleapis.com/auth/gmail.readonly` | Read all your email and Gmail settings |
-| `https://www.googleapis.com/auth/calendar.readonly` | Read every calendar you can open in Google Calendar |
+| `gmail.readonly` | Read all your email and Gmail settings |
+| `calendar.readonly` | Read every calendar you can open in Google Calendar |
 
 - **Google lets the app read more than chytr copies.** chytr takes the last 30 days of mail and your main calendar only.
 - **It only reads.** In our run, chytr asked for lists of threads and events and for their content. It changed nothing.

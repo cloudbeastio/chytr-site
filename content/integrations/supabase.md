@@ -32,9 +32,9 @@ Checked on a new install of chytr v0.1.7 with Supabase CLI 2.75.0. The screensho
 | Auth | Sign-in by a 6-digit code sent by email. No passwords. Sign-up is off; people are invited | The code arrived in the local mail catcher and signed the first admin in |
 | Row access rules (row level security) | Each person and each API token sees only the rows it is allowed to | Row level security is on for all 202 tables, with 394 policies. A request with only the publishable key got an empty list of tasks |
 | Edge Functions | The MCP server agents call, and the background workers | 32 functions served by the local stack. The `mcp` function answered with 206 tools |
-| Vault | Keeps secrets inside the database: the two values workers need, and keys saved in the app | Empty on a new install. We added the two worker values by hand (step 7) |
+| Vault | Keeps secrets inside the database: the two values workers need, and keys saved in the app | Empty on a new v0.1.7 install. We added the two worker values by hand (step 7). On v0.1.9 the setup command adds them |
 | pgvector | Search embeddings, 384 numbers per chunk, made inside the `rag-worker` function. No outside embedding service | One note was indexed and found again by meaning (step 7) |
-| Queues and cron (pgmq, pg_cron) | Background jobs wait in queues; cron is where a schedule would go | 15 queues created, 0 cron jobs |
+| Queues and cron (pgmq, pg_cron) | Background jobs wait in queues; cron starts the jobs on a schedule | 15 queues created. On v0.1.9 the setup command also created 31 cron jobs, 18 on and 13 off. v0.1.7 had none |
 
 chytr is single tenant: one install serves one organization.
 
@@ -132,7 +132,9 @@ curl -s -X POST http://127.0.0.1:3000/api/mcp \
 
 ### 7. Optional: turn on search by meaning
 
-Workers are called from the database, which reads two values from Vault. A new install has neither. In `psql` (database URL from step 3):
+**On v0.1.9, skip this step.** The setup command stores both values and creates a job that indexes every minute.
+
+Workers are called from the database, which reads two values from Vault. A new v0.1.7 install has neither. In `psql` (database URL from step 3):
 
 ```sql
 select vault.create_secret(encode(gen_random_bytes(24), 'hex'), 'edge_cron_secret', 'x-cron-secret for Edge Functions');
@@ -145,7 +147,7 @@ On the local stack `project_url` is `http://kong:8000`, the address of the API g
 select util.process_rag_jobs();
 ```
 
-In our run one note went from the `rag_jobs` queue to one row in `rag_chunks` with a 384-number embedding within a few seconds, and the MCP tool `rag_search` (the token needs the `rag:read` scope) found it from the question "who wants online appointment requests". Nothing drains the queue on a clock; see Limits.
+In our run one note went from the `rag_jobs` queue to one row in `rag_chunks` with a 384-number embedding within a few seconds, and the MCP tool `rag_search` (the token needs the `rag:read` scope) found it from the question "who wants online appointment requests". On v0.1.7 nothing drains the queue on a clock; see Limits.
 
 ## What it can access
 
@@ -160,7 +162,7 @@ In our run one note went from the `rag_jobs` queue to one row in `rag_chunks` wi
 ## Limits
 
 - Local stack only. The hosted path (`supabase link`, `supabase db push`, `supabase functions deploy`) was not run for this page, and the self-host docs say it has not been rehearsed.
-- No scheduler. A new install has 0 cron jobs. Nothing syncs, sends, indexes or wakes an agent on a clock. Workers run when you call them, as in step 7, or after you add your own `cron.schedule` entries; [Database and Edge Functions](/docs/self-host/database) shows how. Agents get work by asking for it over MCP.
+- Some background jobs start off. On v0.1.9, 18 of the 31 jobs run from the start, search indexing among them. The other 13 are off until you turn them on, such as waking agents, posting to X and sending newsletters; [Background jobs](/docs/self-host/database#background-jobs) has the details. Until you [turn on agent wake-ups](/docs/features/agents#let-chytr-wake-your-agent), agents get work by asking for it over MCP. v0.1.7 has no scheduled jobs at all.
 - A new note is not indexed for search until it has been given a quality label, which is the job of a worker that needs an Anthropic key. In our run we set the label by hand to test indexing.
 - The search box at the top of the app looks up names and short ids. It did not find the note by meaning; `rag_search` over MCP did.
 - Local keys and the local database are for testing. `supabase stop` keeps your data; `supabase stop --no-backup` deletes it.

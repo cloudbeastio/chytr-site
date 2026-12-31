@@ -49,7 +49,7 @@ Three things a new install does not do, which shape the steps below:
 - **It does not write documents.** The agent writes the SOW with its own tools. chytr stores the file, keeps the versions and shows it on the deal.
 - **It does not send or sign anything.** You send the SOW from your own email and sign it in your own signing tool. chytr holds the signed copy afterwards.
 
-As in the first guide, a new install also does not wake the agent. The agent asks for its work.
+As in the first guide, waking agents starts off, so the agent asks for its work. From v0.1.9 you can [let chytr wake it](/docs/features/agents#let-chytr-wake-your-agent) instead.
 
 Use your own host in place of `https://chytr.example.com`.
 

@@ -356,3 +356,7 @@ The call and the two notes are also what an agent reads to write a [pre-call bri
 - [Accounts](/docs/features/accounts): Brambleby Bakery and its note.
 - [Pre-call briefs](/docs/features/briefs): what an agent can write from this call before the next one. This guide does not make one.
 - [MCP tools](/docs/reference/mcp-tools): `entity_match_search`, `meeting_graph_checkin`, `entity_notes_list`, `graph_checkin_revert`, `activity_timeline`, `task_list`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.
+
+## Integration pages
+
+- [Notion](/integrations/notion)

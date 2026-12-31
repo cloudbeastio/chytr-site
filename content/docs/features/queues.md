@@ -136,3 +136,4 @@ Expected result: that lease's status and last heartbeat, or an empty result when
 ## Integration pages
 
 - [Notion](/integrations/notion)
+- [Resend](/integrations/resend)

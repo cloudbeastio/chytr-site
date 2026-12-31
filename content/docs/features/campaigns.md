@@ -145,3 +145,7 @@ Expected result: `applied` is true, with the `previous` metadata.
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
+
+## Integration pages
+
+- [Resend](/integrations/resend)

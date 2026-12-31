@@ -92,3 +92,4 @@ Expected result: a draft, and the list of settings that still block sending. An 
 ## Integration pages
 
 - [X](/integrations/x)
+- [Resend](/integrations/resend)

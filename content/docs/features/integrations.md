@@ -113,3 +113,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
 - [Cursor (Grok Build)](/integrations/cursor)
+- [Grok](/integrations/grok)

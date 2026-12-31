@@ -269,3 +269,4 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)

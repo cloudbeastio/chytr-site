@@ -76,3 +76,4 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)

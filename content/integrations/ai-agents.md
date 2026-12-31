@@ -48,6 +48,7 @@ This is a starting point, not a rule. All three use the same chytr tools, and yo
 - **How it connects:** Claude Code adds chytr as an MCP server, with a chytr key.
 - **What you pay for:** Claude, billed by Anthropic.
 - **In our run:** Claude claimed "Write the launch-week checklist for Brambleby Bakery", posted eight lines with a name on each, and checked in. That run called chytr's MCP server through a command-line MCP client. Separately, `claude mcp list` showed the server as Connected.
+- **Step by step:** [Claude and chytr](/integrations/claude), run with Claude Code on v0.1.9.
 
 ### Grok Build (formerly Cursor)
 

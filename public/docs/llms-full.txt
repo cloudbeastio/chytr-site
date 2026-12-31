@@ -418,6 +418,7 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)
 
 # source: https://chytr.ai/docs/guides/how-we-run-our-marketing
 
@@ -6720,6 +6721,7 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
+- [Claude](/integrations/claude)
 
 # source: https://chytr.ai/docs/features/desks
 
@@ -7623,6 +7625,10 @@ Expected result: the provider row, `has_vault` true, and no token field.
 
 Expected result: one binding. A second `primary` on the same flow is refused. Edit the first row to change the pinned model id. `llm_binding_disable` with `{ "id": "binding-id" }` turns that row off and leaves it in the list.
 
+## Integration pages
+
+- [Claude](/integrations/claude)
+
 # source: https://chytr.ai/docs/features/classifiers
 
 # Classifiers
@@ -8051,6 +8057,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [All integrations](/integrations)
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)
 
 # source: https://chytr.ai/docs/features/api-keys
 
@@ -8122,6 +8129,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)
 
 # source: https://chytr.ai/docs/features/domains
 

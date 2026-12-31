@@ -120,3 +120,7 @@ Expected result: the provider row, `has_vault` true, and no token field.
 ```
 
 Expected result: one binding. A second `primary` on the same flow is refused. Edit the first row to change the pinned model id. `llm_binding_disable` with `{ "id": "binding-id" }` turns that row off and leaves it in the list.
+
+## Integration pages
+
+- [Claude](/integrations/claude)

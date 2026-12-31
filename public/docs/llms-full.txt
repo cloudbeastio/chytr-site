@@ -4771,6 +4771,10 @@ Send an email to that account. Wait for the next full hour plus a minute or two.
 | "This chytr address is not on the allowed list." | Set `OAUTH_UI_RETURN_ORIGINS`, see [The redirect address](#the-redirect-address). |
 | "Google sync is switched off." | Open Queues and resume `google-sync-poll`. |
 
+## Integration pages
+
+- [Google](/integrations/google)
+
 # source: https://chytr.ai/docs/self-host/newsletter
 
 # Newsletter setup
@@ -7048,6 +7052,10 @@ Call `meeting_brief_checkin` with the calendar activity and the brief body.
 
 Expected result: the brief is stored on that calendar activity. Accounts, contacts, and deals are unchanged. A second call with the same brief `id` replaces the text. The full call is on [Pre-call briefs](/docs/features/briefs#agent-example).
 
+## Integration pages
+
+- [Google](/integrations/google)
+
 # source: https://chytr.ai/docs/features/work-items
 
 # Work items
@@ -8796,6 +8804,10 @@ Expected result: one activity row. Calling again with the same `source` and `sou
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
 
+## Integration pages
+
+- [Google](/integrations/google)
+
 # source: https://chytr.ai/docs/features/meetings
 
 # Meetings and extraction
@@ -8988,6 +9000,7 @@ Expected result: an array of pending rows, or `[]`. `extraction_review` with `de
 ## Integration pages
 
 - [Notion](/integrations/notion)
+- [Google](/integrations/google)
 
 # source: https://chytr.ai/docs/features/territories
 
@@ -9840,6 +9853,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Grok](/integrations/grok)
 - [X](/integrations/x)
 - [Notion](/integrations/notion)
+- [Google](/integrations/google)
 
 # source: https://chytr.ai/docs/features/api-keys
 

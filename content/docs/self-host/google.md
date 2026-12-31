@@ -100,3 +100,7 @@ Send an email to that account. Wait for the next full hour plus a minute or two.
 | "OAuth signing is not set up." | Do step 1 of Connect. |
 | "This chytr address is not on the allowed list." | Set `OAUTH_UI_RETURN_ORIGINS`, see [The redirect address](#the-redirect-address). |
 | "Google sync is switched off." | Open Queues and resume `google-sync-poll`. |
+
+## Integration pages
+
+- [Google](/integrations/google)

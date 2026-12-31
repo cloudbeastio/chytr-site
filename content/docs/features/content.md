@@ -78,3 +78,7 @@ Expected result: a draft, and the list of settings that still block sending. An 
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+
+## Integration pages
+
+- [X](/integrations/x)

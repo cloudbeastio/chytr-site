@@ -84,3 +84,7 @@ Expected result: zero or more `todo` tasks assigned to that runtime, now claimed
   "claimed": 1
 }
 ```
+
+## Integration pages
+
+- [X](/integrations/x)

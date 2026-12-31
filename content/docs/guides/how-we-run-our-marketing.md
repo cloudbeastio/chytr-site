@@ -186,3 +186,7 @@ Later, from v0.1.9, turn on [agent wake-ups](/docs/features/agents#let-chytr-wak
 - [Pull requests](/docs/features/pull-requests): the blog change, linked to its task.
 - [GitHub](/docs/features/github): the merge that happens when a person closes the task.
 - [Campaigns](/docs/features/campaigns): the motion each post belongs to.
+
+## Integration pages
+
+- [X](/integrations/x)

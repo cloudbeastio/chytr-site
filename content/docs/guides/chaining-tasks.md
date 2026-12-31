@@ -323,7 +323,7 @@ All five tasks are in **Done**. The sixth in our count is the welcome note from 
 
 A chain is for one project. You make the tasks, link them, and it is over when the last one closes. If you run the same set of tasks for every client, save them as a [workflow template](/docs/features/workflows). Applying a template creates a new set of tasks each time.
 
-To have a second and third agent check each task before it closes and the next one starts, see [Have one agent check another's work](/docs/guides/one-agent-checks-another).
+To have a second and third agent check each task before it closes and the next one starts, see [Have one agent check another's work](/docs/guides/one-agent-checks-another). To have an agent notice when a task in the chain stalls, see [Run a chief of staff agent](/docs/guides/chief-of-staff-agent).
 
 ## Features used
 

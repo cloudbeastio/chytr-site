@@ -94,8 +94,9 @@ Rules for a guide:
 - One exception: `how-we-run-our-marketing` shows CloudBeast's own published marketing instead of a
   test run, with cropped screenshots of our own posts. It may name CloudBeast, Mark and the
   marketing engine. Every other rule here still applies to it, and no other guide may do this.
-- Describe only what the installable version does. A new install does not wake agents or run
-  schedules, so say how the agent gets its work.
+- Describe only what the installable version does. From v0.1.9 a new install can wake
+  agents and run schedules, but both are off until an admin turns them on. Say how the agent gets
+  its work.
 - No real client, contact or agent names, task numbers, session links or private URLs, in pages,
   images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
   allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.

@@ -124,3 +124,4 @@ Expected result: one binding. A second `primary` on the same flow is refused. Ed
 ## Integration pages
 
 - [Claude](/integrations/claude)
+- [Grok](/integrations/grok)

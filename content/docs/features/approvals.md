@@ -316,6 +316,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [Chaining tasks](/docs/guides/chaining-tasks)
 - [Stop duplicate records and tasks](/docs/guides/stop-duplicates)
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)
 
 ## Integration pages
 

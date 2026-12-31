@@ -33,6 +33,7 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Chaining tasks](https://chytr.ai/docs/guides/chaining-tasks)
 - [Stop duplicate records and tasks](https://chytr.ai/docs/guides/stop-duplicates)
 - [Turn a meeting transcript into follow-up tasks](https://chytr.ai/docs/guides/meeting-to-tasks)
+- [Run a chief of staff agent](https://chytr.ai/docs/guides/chief-of-staff-agent)
 
 ## Self-host
 

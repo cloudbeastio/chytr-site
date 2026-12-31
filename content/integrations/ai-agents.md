@@ -62,14 +62,14 @@ Cursor was renamed Grok Build on 30 November 2026. The desktop app and the `grok
 
 ### Grok bots
 
-**Not tested yet.** No bot has run a task against chytr v0.1.7.
+**Not tested yet.** No bot has run a task against chytr.
 
 - **Good for:** work that carries on when your computer is off. A bot runs on a cloud computer that comes with Grok Bot.
 - **How it connects:** a custom MCP connector in Grok Bot, with the chytr key in a header.
 - **What you pay for:** a plan that includes Grok Bot. Its usage counts on your Grok Build account.
 - **What to know first:** a bot cannot reach an install that only runs on your own computer. chytr needs a public `https://` address.
-
-A bot would use the same MCP server, the same kind of key and the same prompt as Grok Build. We registered a bot and assigned it a task, and stopped there.
+- **In our run:** on v0.1.9 we registered a bot, gave it a key and assigned it a task. With wake-ups on, chytr called the address saved for it. A small program of our own answered that call, not a Grok bot.
+- **Step by step:** [Grok and chytr](/integrations/grok), run on v0.1.9 up to the point where a real bot is needed.
 
 ## What you need
 
@@ -177,7 +177,7 @@ Open **Inbox** (`/approvals`). Each finished task has a card with the agent's no
 - **Assigning does not start the agent on a new install.** From v0.1.9 chytr can call the saved endpoint when a task moves to Todo, but that is off until you [turn it on](/docs/features/agents#let-chytr-wake-your-agent). In our test the call reached an agent on the same computer, through a small program we wrote. We did not test it with a Claude Code routine, Grok Build in the cloud or a Grok bot.
 - **Use the Edge Function address in v0.1.7.** Claude Code fails to connect through the app's own `/api/mcp` address, with an HTTP 502. Grok Build connected through both. On v0.1.9 Claude Code connected through both as well.
 - **Old names in the form.** There is no agent kind called Grok Build in v0.1.7 or v0.1.9. The kind does not change what the agent can do. It does decide how chytr calls the agent once wake-ups are on; see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
-- **Grok bots are not tested yet.** We have not run a bot against this release. A bot runs in the cloud, so it cannot open a local install; chytr needs a public `https://` address.
+- **Grok bots are not tested yet.** We have not run a bot against chytr. On v0.1.9 we tested only chytr's side: the key, the task and the wake-up call, with our own program in place of the bot. A bot runs in the cloud, so it cannot open a local install; chytr needs a public `https://` address.
 - One claim lasts thirty minutes unless the agent extends it. If an agent stops, move the task back to Todo and start it again.
 
 ## Related docs and guides

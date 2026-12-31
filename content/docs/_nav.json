@@ -106,6 +106,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Operations"
+        },
+        {
+          "slug": "chief-of-staff-agent",
+          "title": "Run a chief of staff agent",
+          "order": 10,
+          "status": "published",
+          "unlisted": false,
+          "group": "Operations"
         }
       ],
       "site": true

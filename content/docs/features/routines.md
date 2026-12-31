@@ -112,3 +112,7 @@ Expected result: zero or more `todo` tasks assigned to that runtime, now claimed
   "claimed": 1
 }
 ```
+
+## Guides that use this
+
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)

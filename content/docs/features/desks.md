@@ -149,3 +149,4 @@ Expected result: a backlog task on that project. A runtime cannot claim it until
 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)

@@ -93,12 +93,10 @@ Open **Organization → Administration → API Keys** (`/settings/keys`). Name t
 
 In the Grok Bot desktop app, open **Connect apps** and choose **Add a custom connector**. Then fill in:
 
-| Field | What goes in it |
-|---|---|
-| **Name** | `chytr` |
-| **Type** | **Remote HTTPS** |
-| **Server URL** | Your chytr address followed by `/api/mcp`, for example `https://chytr.larkfield.example/api/mcp` |
-| **HTTP headers** | `Authorization` with the value `Bearer ` and the key from step 2 |
+- **Name:** `chytr`
+- **Type:** **Remote HTTPS**
+- **Server URL:** your chytr address followed by `/api/mcp`
+- **HTTP headers:** the name `Authorization`, and as its value the word `Bearer`, a space and the key from step 2
 
 Choose **Add plugin**.
 

@@ -44,12 +44,19 @@ A Grok bot runs on a cloud computer that comes with Grok Bot, so it can work whi
 
 **A working xAI key is not tested yet.** We used a made-up key, which xAI rejects. That shows which features send a request to xAI and where each one reads its key. It does not show what Grok answers.
 
-| Feature | What it uses Grok for | Where it reads the key | What we saw |
-|---|---|---|---|
-| The MCP tool `search` | Works out what a question is about before it searches | **Integrations** | xAI received the request and rejected our key. Search still answered, without that step |
-| Voice in the app | Speech to text, reading aloud and live calls | `XAI_API_KEY` in the app's environment, **not** Integrations | A call reached xAI only with the variable set. Speech to text and reading aloud: from the code |
-| The MCP tool `account_fit_score` and the job `routine-icp-scoring-worker` | Score companies against your ideal customer profile | **Integrations** | Not run; from the release's code. The job starts off |
-| The job `process-enrichment-jobs` | Fills in contacts and companies | **Integrations** | Not run; from the release's code. The job starts off and also needs an Exa key for web research |
+| Feature | What it uses Grok for | Key saved in |
+|---|---|---|
+| Search over MCP | Works out what a question is about before it searches | Integrations |
+| Voice in the app | Speech to text, reading aloud and live calls | The app's environment |
+| Fit scoring | Scores companies against your ideal customer profile | Integrations |
+| Enrichment | Fills in contacts and companies | Integrations |
+
+What we saw:
+
+- **Search** (the MCP tool `search`): xAI received the request and rejected our key. Search still answered, without that step.
+- **Voice:** starting a live call reached xAI only when `XAI_API_KEY` was set in the app's environment. The key saved under Integrations was not used. We did not run speech to text or reading aloud; the release's code reads the key from the same place.
+- **Fit scoring** (the MCP tool `account_fit_score` and the job `routine-icp-scoring-worker`): not run. This comes from the release's code. The job starts off.
+- **Enrichment** (the job `process-enrichment-jobs`): not run. This comes from the release's code. The job starts off and also needs an Exa key for web research.
 
 Goose, the chat bar at the bottom of every page, uses Claude for typed questions. See [Claude and chytr](/integrations/claude).
 
@@ -147,7 +154,7 @@ Open **Organization → Administration → Integrations** (`/settings/integratio
 
 **For voice, set the key a second time.** Add `XAI_API_KEY` to the app's environment and restart the app. With the key saved only under Integrations, voice still answered `voice not configured (XAI_API_KEY missing)`. See [App and environment](/docs/self-host/app).
 
-The two background jobs in the table stay off after you save a key. [Background jobs](/docs/self-host/database#background-jobs) shows how to turn them on.
+The two background jobs named in part 2 stay off after you save a key. [Background jobs](/docs/self-host/database#background-jobs) shows how to turn them on.
 
 ## What it can access
 

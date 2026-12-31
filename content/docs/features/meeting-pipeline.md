@@ -35,6 +35,8 @@ The sync saves the notes from one Notion database as meetings in chytr. A note i
 
 Column names are case-sensitive. Pages titled VOID are skipped.
 
+You do not need Notion's own AI meeting notes for this. Those record the call and write the transcript and the summary, and Notion includes them only in some paid plans: at the time of writing, Business and Enterprise. See [Notion's help page](https://www.notion.com/help/ai-meeting-notes). The sync saves any page in the database that has its `Summary` filled in, so notes you type yourself or paste from another notetaker work too. The rest of the page is saved with it.
+
 ### Set it up
 
 Steps 1 to 3 need a person, because they handle a key. An agent can do the rest and ask you to approve.

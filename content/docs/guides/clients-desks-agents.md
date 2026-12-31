@@ -9,6 +9,7 @@ status: published
 unlisted: false
 features:
   - features/desks
+  - features/projects
   - features/agents
   - features/api-keys
   - features/permission-sets
@@ -77,7 +78,7 @@ Choose **Save runtime** after each. As in the first guide, nothing calls the end
 
 ### 3. Create a desk for each client
 
-A desk is a project, and the screen uses both words. Open **Desks** (`/desks`), choose **List**, then **+ New project**.
+A desk is a project, and the screen uses both words. [Projects](/docs/features/projects) explains the fields, and how to close a client's project when the work ends. Open **Desks** (`/desks`), choose **List**, then **+ New project**.
 
 | Field | Quillfeather desk | Brambleby desk |
 |---|---|---|
@@ -320,6 +321,7 @@ To have other agents check a client's work before you see it, see [Have one agen
 ## Features used
 
 - [Desks](/docs/features/desks): a desk per client, the Team view, and the desk memory each agent reads.
+- [Projects](/docs/features/projects): the type, parent and client account on each desk.
 - [Connecting agents](/docs/features/agents): the two agents and how work reaches them.
 - [API keys](/docs/features/api-keys): one key per agent.
 - [Permission sets](/docs/features/permission-sets): the **Client agent** set both keys use.

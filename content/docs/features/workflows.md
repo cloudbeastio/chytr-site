@@ -1,7 +1,7 @@
 ---
 title: Workflows
 description: Workflow templates, what a trigger does today, and how to run one.
-keywords: workflows, templates, triggers, workflow_apply, workflow_trigger, tasks
+keywords: workflows, templates, starters, triggers, workflow_apply, workflow_trigger, tasks
 section: features
 order: 34
 status: published
@@ -20,6 +20,24 @@ Open **Organization → Automations → Workflows** (`/settings/workflows`). You
 
 This screen is not **Decision flows**. Decision flows are a different object, on `/settings/decision-flows`.
 
+## Starters
+
+Choose **+ New workflow**, enter a name, pick a desk and pick a starter. A starter fills in the form, and you can change all of it. **Create draft** saves the template without firing it. **Create + live** switches it on.
+
+| Starter | What it fills in | When it is live |
+|---|---|---|
+| **Task chain** | One task, no trigger | Nothing starts by itself. Start it with `workflow_apply` |
+| **Calendar brief** | One task, and a filter for calendar events | Creates the task when a new event is saved that has a start time, is within 14 days and has at least one attendee. One per event |
+| **Notion extract** | One task, and a filter for Notion meeting notes | Does not create that task by itself. Matching notes are only recorded. For follow-ups from meeting notes, see [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync) |
+
+Before you go live with a starter:
+
+1. **Untick update.** Calendar brief and Notion extract cannot be saved as they come: the form says "Trigger has errors". In the Trigger section, next to On, untick **update** and save again.
+2. **Choose an assignee** for the task. It starts as you.
+3. **Rewrite the description.** It names a command (`/briefs` or `/meeting-ingest-note`) that is not part of an install. Say in your own words what the agent should do. Keep the parts in double braces, such as `{{summary}}`; they are replaced with the details of the event.
+
+The Trigger section of a live Calendar brief still says `shadow_match`. That is the declarative trigger described below, which only records. The tasks come from the filter under **Advanced**.
+
 ## Applying a template
 
 `workflow_apply` (scope `workflows:write`) instantiates a template into tasks. In the product this is how a person or an agent starts the recipe against a project. Pass the template id and the context project (the desk the tasks should land on).
@@ -35,11 +53,11 @@ A template can carry a declarative trigger: a predicate, a JSON `input_schema`, 
 | `shadow_match` | Default. The predicate is evaluated and a `would_start` event is recorded. No tasks are created. `workflow_trigger_enable` applies this mode immediately |
 | `live` | The trigger may start the template, but only after a go-live approval. `workflow_trigger_enable` with `mode` `live` mints a pending card of type `workflow_trigger_go_live` and leaves `trigger_mode` unchanged until that card is approved. A second live request while the card is pending returns the same card. `activities` triggers and `engine=pgflow` refuse live and mint nothing |
 
-So a saved trigger does not start work until that template is live and the go-live card is approved. Inspect events with `GET /cockpit/api/workflows/<id>/trigger/events`. Dry-run with `POST …/trigger/dry-run`. Enqueue a manual run with `POST …/trigger`, or with MCP `workflow_trigger`.
+So a saved declarative trigger does not start work until that template is live and the go-live card is approved. Inspect events with `GET /cockpit/api/workflows/<id>/trigger/events`. Dry-run with `POST …/trigger/dry-run`. Enqueue a manual run with `POST …/trigger`, or with MCP `workflow_trigger`.
 
 `workflow_trigger_describe` returns the input contract for a template. Workspace for the trigger tools comes from the personal access token binding. Do not pass `workspace_id`. The caller needs a token bound to the template's workspace.
 
-Older activity-matching filters (`metadata.filter`) still exist on the classic enqueue path. New triggers should use the declarative trigger and input schema. Both can be present during this phase.
+Older activity-matching filters (`metadata.filter`) still work for calendar events: a live template with one creates its tasks when a matching event is first saved. The Calendar brief starter uses this. New triggers should use the declarative trigger and input schema. Both can be present during this phase.
 
 `flow_start` and `flow_run_status` are the lower-level pgflow run controls (scope `workflows:write`). Use the template tools unless you are operating a registered flow slug directly.
 

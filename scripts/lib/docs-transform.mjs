@@ -91,12 +91,27 @@ export function findPrivateData(text) {
  */
 export const SITE_PUBLISHED_SECTIONS = new Set(["self-host"])
 
+/**
+ * Puts pages of one sidebar group next to each other, so a page added at the end of a section does
+ * not repeat a heading. Groups keep the order they first appear in; `order` is renumbered from 1.
+ */
+export function keepGroupsTogether(pages) {
+  const groups = new Map()
+  for (const page of [...pages].sort((a, b) => a.order - b.order)) {
+    const key = page.group || ""
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(page)
+  }
+  return [...groups.values()].flat().map((page, i) => ({ ...page, order: i + 1 }))
+}
+
 /** Nav JSON: retarget basePath and publish the site-published sections. */
 export function transformNav(raw) {
   const nav = JSON.parse(raw)
   nav.product = "chytr"
   nav.basePath = "/docs"
   for (const section of nav.sections) {
+    if (section.pages.some((page) => page.group)) section.pages = keepGroupsTogether(section.pages)
     if (!SITE_PUBLISHED_SECTIONS.has(section.id)) continue
     for (const page of section.pages) {
       page.status = "published"

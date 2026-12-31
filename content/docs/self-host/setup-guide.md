@@ -98,7 +98,7 @@ Do these in order:
 
 1. **Agent**: Calls `agent_setup_propose` with a name, a kind and a reason. The kind is `claude_ccr` (a Claude Code routine), `cursor_cloud`, `cursor_automation` or `grok_bot`.
 2. **Person**: Approves the card.
-3. **Person**: Creates a second API key for the woken agent, with `tasks:read`, `tasks:write`, `work:read`, `work:write`, `comments:read` and `comments:write`. Leaves `approvals:write` off, so it cannot approve its own work.
+3. **Person**: Creates a second API key for the woken agent, with `tasks:read`, `tasks:write`, `work:read`, `work:write`, `comments:read`, `comments:write`, `agent_bus:read` and `agent_bus:write`. Leaves `approvals:write` off, so it cannot approve its own work.
 4. **Person**: Creates the Claude Code routine, connects chytr to it with that key, adds an API trigger, then pastes the trigger address and token on Agents and sets the time zone there. The exact prompt is on [Connecting agents](/docs/features/agents#set-it-up).
 5. **Agent**: Calls `background_job_propose` with jobname `ops-heartbeat-tick`.
 6. **Person**: Approves the card.
@@ -113,7 +113,7 @@ Optional, after part 7. It answers blocked tasks and asks the person the rest. U
 - **Agent**: Creates its schedule with `task_scheduled_create` (for example `0 9 * * 1-5`, weekdays at 9:00 in the time zone set on Agents), then `task_schedule_propose`.
 - **Person**: Chooses it on Escalations. Approves the schedule card.
 - **Test**: One small task for the working agent whose description says: check in as blocked and ask "Blue or green?". The chief of staff agent is woken, answers, and the task goes back to Todo with the answer.
-- **Switch on**: the schedule card. The wake-up for blocked tasks turns itself on. Details: [Escalations](/docs/features/agents#escalations).
+- **Switch on**: the schedule card. The wake-up for blocked tasks turns itself on. Details: [Escalations](/docs/features/escalations).
 
 ## 9 Newsletter
 

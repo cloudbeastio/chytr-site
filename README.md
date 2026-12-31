@@ -148,8 +148,12 @@ search "<name> + AI agents / business OS"), `description`, `summary` (one line f
 `order`, `status` (`published` or `draft`), `checked_on` (the release tag the steps were run on),
 and `docs` (the docs pages the page links, such as `self-host/database`).
 
-A published page appears on the hub, in the sitemap and in the header link with no other edit. The
-hub lists only published pages. A draft is not built.
+The hub lists every provider on the app's Integrations settings screen, in the same groups, from
+`content/integrations/_hub.json`. An entry has a `summary` while its page is not written, and shows
+"Page coming soon" with no link. Do not add an empty page for it. When you publish a page, replace
+that entry's `summary` with `"slug": "<name>"`; the hub then links the page and shows the page's own
+`summary`. The build and `npm test` fail when a published page is missing from the list. The sitemap
+lists published pages with no other edit. A draft is not built.
 
 Each page has these sections, in this order, and the sync stops if one is missing or out of order:
 What it does in chytr, What you need, Set it up (numbered steps), What it can access, Limits,
@@ -214,7 +218,8 @@ npm run check:seo
 ```
 
 The check fails when a page has no title or description of its own, shares one with another page,
-has a canonical tag or `og:url` on another address, or is missing from the sitemap.
+has a canonical tag or `og:url` on another address, or is missing from the sitemap. It also reads the
+JSON-LD: it must parse, and a list may only link pages in the sitemap.
 
 ## License wording
 

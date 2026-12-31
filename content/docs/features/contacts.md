@@ -175,3 +175,7 @@ Expected result: `applied` is true, with the `previous` value.
 - [Turn a lead list into conversations](/docs/guides/leads-to-conversations)
 - [Stop duplicate records and tasks](/docs/guides/stop-duplicates)
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
+
+## Integration pages
+
+- [Resend](/integrations/resend)

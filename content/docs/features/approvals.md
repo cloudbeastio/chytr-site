@@ -322,3 +322,4 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 
 - [AI agents](/integrations/ai-agents)
 - [X](/integrations/x)
+- [Resend](/integrations/resend)

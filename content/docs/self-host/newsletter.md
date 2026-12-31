@@ -85,3 +85,7 @@ Your site's server posts to the `newsletter-subscribe` function with the header 
 ## Limits
 
 Resend allows 10 requests a second per team by default (docs read 2026-12-31). The list job makes at most 4 a second and waits when Resend says so.
+
+## Integration pages
+
+- [Resend](/integrations/resend)

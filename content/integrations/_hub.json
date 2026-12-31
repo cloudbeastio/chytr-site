@@ -37,7 +37,7 @@
       "note": "Signing in to X uses the same OAuth signing setting as Google.",
       "providers": [
         { "name": "X", "slug": "x" },
-        { "name": "Resend", "summary": "Sends newsletters through your own Resend account. An agent drafts an issue, a signed-in admin approves it, and a job sends it at its set time. The job is off until you turn it on." },
+        { "name": "Resend", "slug": "resend" },
         { "name": "Instagram", "summary": "The settings hold the ID and secret of your Meta app. Nothing in release v0.1.9 posts to Instagram or reads it yet." },
         { "name": "TikTok", "summary": "The settings hold the client key and secret of your TikTok app. Nothing in release v0.1.9 posts to TikTok or reads it yet." }
       ]

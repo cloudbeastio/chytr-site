@@ -150,3 +150,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [X](/integrations/x)
 - [Notion](/integrations/notion)
 - [Google](/integrations/google)
+- [Resend](/integrations/resend)

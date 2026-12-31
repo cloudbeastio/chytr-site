@@ -333,7 +333,7 @@ The task is in **Done**, and its **Activity** holds the whole record, newest fir
 
 Anyone can open this task later and see what was wrong with each version, who found it and what changed. The checks are only as good as the description, so if something slips through, start there.
 
-Next, link tasks together. In [Chaining tasks](/docs/guides/chaining-tasks), the next task starts only after this one is closed, so every check has passed and is on the record before it begins. To give each client its own desk and agent, see [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents).
+Next, link tasks together. In [Chaining tasks](/docs/guides/chaining-tasks), the next task starts only after this one is closed, so every check has passed and is on the record before it begins. To give each client its own desk and agent, see [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents). To have an agent answer the other agents' questions and move stalled tasks, see [Run a chief of staff agent](/docs/guides/chief-of-staff-agent).
 
 ## Features used
 

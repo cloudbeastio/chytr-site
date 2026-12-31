@@ -216,6 +216,7 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 - [Chaining tasks](/docs/guides/chaining-tasks)
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)
 
 ## Integration pages
 

@@ -79,3 +79,4 @@ For a hosted project the CLI needs two credentials of your own: a Supabase acces
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

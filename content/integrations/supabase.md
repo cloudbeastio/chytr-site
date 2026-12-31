@@ -176,6 +176,7 @@ In our run one note went from the `rag_jobs` queue to one row in `rag_chunks` wi
 - [Search](/docs/features/search): what is indexed and the search tools.
 - [API keys](/docs/features/api-keys): tokens and scopes for agents.
 - [Connect your first agent](/docs/guides/connect-your-first-agent): the next thing to do.
+- [Vercel](/integrations/vercel): host the app on Vercel, with a hosted Supabase project.
 - [All integrations](/integrations)
 
 *Supabase is a trademark of Supabase Inc. chytr is an independent project and is not affiliated with or endorsed by Supabase.*

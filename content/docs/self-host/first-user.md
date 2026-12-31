@@ -159,3 +159,4 @@ Meeting sync from Notion starts off. Now that the install has a first admin, you
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

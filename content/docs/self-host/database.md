@@ -367,3 +367,4 @@ The 409 and 500 answers are recorded as failed runs. In v0.1.7 and earlier, a sy
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

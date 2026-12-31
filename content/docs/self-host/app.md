@@ -121,3 +121,4 @@ The login page is email plus a one-time code. The email field starts empty.
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

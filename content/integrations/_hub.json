@@ -1,0 +1,46 @@
+{
+  "groups": [
+    {
+      "title": "Agents and database",
+      "providers": [
+        { "name": "AI agents", "slug": "ai-agents" },
+        { "name": "Supabase", "slug": "supabase" }
+      ]
+    },
+    {
+      "title": "Workspace",
+      "note": "Google, GitHub and X sign-ins share one setting, OAuth signing, which protects them. Generate it once, before you connect the first account.",
+      "providers": [
+        { "name": "Google", "summary": "Reads Gmail and Calendar, read-only, through your own Google app. The first sync brings in the last 30 days of email, and events up to a year ahead. After that it runs every hour." },
+        { "name": "Notion", "slug": "notion" },
+        { "name": "Exa", "summary": "Web search for the enrichment job that looks up contacts and accounts. The job is off until you turn it on." }
+      ]
+    },
+    {
+      "title": "Development",
+      "providers": [
+        { "name": "GitHub", "summary": "Reads pull requests and their check results, links them to tasks, and can merge them when a task closes." },
+        { "name": "Cursor Cloud", "slug": "cursor" },
+        { "name": "Vercel", "summary": "The settings hold a signing secret for a log drain. Nothing in release v0.1.9 uses it yet." },
+        { "name": "Chytr (log drain)", "summary": "The settings hold the address and keys for sending agent session logs to a separate viewer. The log drain itself is not included in release v0.1.9." }
+      ]
+    },
+    {
+      "title": "AI models",
+      "providers": [
+        { "name": "Anthropic (Claude)", "slug": "claude" },
+        { "name": "xAI (Grok)", "slug": "grok" }
+      ]
+    },
+    {
+      "title": "Social & marketing",
+      "note": "Signing in to X uses the same OAuth signing setting as Google.",
+      "providers": [
+        { "name": "X", "slug": "x" },
+        { "name": "Resend", "summary": "Sends newsletters through your own Resend account. An agent drafts an issue, a signed-in admin approves it, and a job sends it at its set time. The job is off until you turn it on." },
+        { "name": "Instagram", "summary": "The settings hold the ID and secret of your Meta app. Nothing in release v0.1.9 posts to Instagram or reads it yet." },
+        { "name": "TikTok", "summary": "The settings hold the client key and secret of your TikTok app. Nothing in release v0.1.9 posts to TikTok or reads it yet." }
+      ]
+    }
+  ]
+}

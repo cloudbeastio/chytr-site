@@ -2,20 +2,18 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import docsVideo from "@/content/docs-landing/video.json"
-import { SITE_URL } from "@/lib/site"
+import { SITE_URL, X_HANDLE } from "@/lib/site"
+import { parseLanding, type LandingPage } from "@/scripts/lib/landing.mjs"
 
 const DOCS_ROOT = path.join(process.cwd(), "content", "docs")
 const BASE_PATH = "/docs"
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** Verbatim from content/docs/getting-started/overview.md. */
-export const DOCS_LEDE = [
-  "chytr is the control plane for a workspace where agents do the work and people decide. Agents propose records, drafts, and task changes. A person approves or rejects those proposals. The database keeps the decision.",
-  "Cloudbeast.io LLC publishes chytr for technical operators and builders. There is no managed service in this version. You run it yourself: a Next.js app on top of your own Supabase project (Postgres, Auth, and Edge Functions). Feature behavior is the same on every install. There are no edition splits.",
-] as const
-
-export const DOCS_INDEX_DESCRIPTION =
-  "chytr docs. There is no managed service in this version. You run it yourself: a Next.js app on top of your own Supabase project (Postgres, Auth, and Edge Functions)."
+/** The page at /docs. Written on this site, so the docs sync never changes it. */
+export function getLandingPage(): LandingPage {
+  const file = path.join(process.cwd(), "content", "docs-landing", "thesis.md")
+  return parseLanding(fs.readFileSync(file, "utf8"), X_HANDLE)
+}
 
 export type DocsVideoData = {
   title: string
@@ -351,10 +349,7 @@ export function listedDocPaths(): string[] {
 }
 
 export function renderIndexMarkdown(): string {
-  const lines: string[] = ["# chytr docs", ""]
-  for (const paragraph of DOCS_LEDE) {
-    lines.push(paragraph, "")
-  }
+  const lines: string[] = [getLandingPage().markdown.replaceAll("](/docs", `](${SITE_URL}/docs`), ""]
   const video = getDocsVideo()
   lines.push(`Video: [${video.title}](${SITE_URL}${video.src})`, "")
   for (const section of getListedNav()) {

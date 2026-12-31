@@ -1,9 +1,30 @@
 # chytr-site
 
+Think of this site as a thesis to be tested against. It is my point of view on how an organization adopts AI, written down as work you can copy.
+
+A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work. The code opens to everyone soon, so you can check it yourself.
+
+A company can hand its work to AI agents and still own its business, if it keeps the decisions, keeps the record, and can check the work.
+
+## What is here and where to find it
+
+| If you want | Go to |
+|---|---|
+| What chytr is and how its screens are organized | [Overview](https://www.chytr.ai/docs/getting-started/overview) |
+| The ideas: agents propose, people decide | [Core concepts](https://www.chytr.ai/docs/getting-started/core-concepts) |
+| To see it working in a few minutes | [Quickstart](https://www.chytr.ai/docs/getting-started/quickstart) |
+| A real job done start to finish | [Guides](https://www.chytr.ai/docs/guides), starting with [“Connect your first agent”](https://www.chytr.ai/docs/guides/connect-your-first-agent) |
+| What each screen does | [Feature pages](https://www.chytr.ai/docs/features) |
+| To run it yourself | [Self-host](https://www.chytr.ai/docs/self-host), starting with [Requirements](https://www.chytr.ai/docs/self-host/requirements) |
+| What an agent can call, and with which permissions | [MCP tools](https://www.chytr.ai/docs/reference/mcp-tools), [Permissions](https://www.chytr.ai/docs/reference/permissions) and [API keys](https://www.chytr.ai/docs/features/api-keys) |
+| The whole docs set in one file, for an agent | [llms.txt](https://www.chytr.ai/docs/llms.txt) |
+
+## This repository
+
 Public site for chytr (chytr.ai). Next.js, static.
 
 - `/` is the landing page.
-- `/docs` is the product and self-host documentation, rendered from `content/docs/` (markdown plus `_nav.json`).
+- `/docs` is the thesis page, from `content/docs-landing/thesis.md`. Under it is the product and self-host documentation, rendered from `content/docs/` (markdown plus `_nav.json`).
 - `/integrations` is a hub with one page per service chytr connects to, rendered from `content/integrations/`.
 
 ## Docs sync
@@ -160,6 +181,14 @@ npm run check:docs
 npm test
 npm run build && npm run check:seo
 ```
+
+### Docs landing page
+
+`content/docs-landing/thesis.md` is the page at `/docs`. It is written here, so the docs sync never
+changes it. The video in `video.json` shows after the first two paragraphs. `{{X_LINK}}` becomes the
+link to the X profile in `X_HANDLE` (`lib/site.ts`). The sync puts the claim at the top of
+`llms.txt`. The opening, the claim and the table at the top of this README are copies: change them
+here too, or `npm test` fails. After an edit, run `npm run sync:guides`.
 
 ### Sidebar groups
 

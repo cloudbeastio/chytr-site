@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import type { Metadata } from "next"
 import { DocsFooter } from "@/components/docs/DocsFooter"
 import { DocsNav } from "@/components/docs/DocsNav"
-import { DOCS_INDEX_DESCRIPTION, getSidebarNav } from "@/lib/docs"
+import { getSidebarNav } from "@/lib/docs"
 import { SiteHeader } from "@/components/SiteHeader"
 import "highlight.js/styles/github-dark.css"
 import "./docs.css"
@@ -12,7 +12,6 @@ export const metadata: Metadata = {
     default: "chytr docs",
     template: "%s | chytr docs",
   },
-  description: DOCS_INDEX_DESCRIPTION,
 }
 
 export default function DocsLayout({ children }: { children: ReactNode }) {

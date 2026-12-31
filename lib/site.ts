@@ -9,3 +9,7 @@ export const WAITLIST_URL = process.env.NEXT_PUBLIC_WAITLIST_URL ?? "#early-acce
 // Public source repository. It is private until the public release, so this link 404s for
 // visitors before then; the landing link ships only after the repo is public.
 export const REPO_URL = "https://github.com/cloudbeastio/chytr"
+
+// The X profile the docs landing page asks readers to reply to. Change it here only: the page,
+// llms-full.txt and the link all come from this line (run `npm run sync:guides` after a change).
+export const X_HANDLE = "cloudbeast_llc"

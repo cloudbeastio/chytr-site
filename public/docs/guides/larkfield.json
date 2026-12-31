@@ -16,6 +16,7 @@
     { "name": "Sales", "slug": "sales", "use": "Leads, deals, statements of work." },
     { "name": "Client delivery", "slug": "client-delivery", "use": "Work for signed clients." },
     { "name": "Operations", "slug": "operations", "use": "Meetings, records, housekeeping." },
+    { "name": "Chief of staff", "slug": "chief-of-staff", "use": "The chief of staff agent's own desk. Its heartbeats land here." },
     {
       "name": "Quillfeather Dental",
       "slug": "quillfeather-dental",
@@ -36,6 +37,7 @@
     { "name": "larkfield-delivery", "desk": "client-delivery", "use": "Works client tasks." },
     { "name": "larkfield-qa", "desk": "client-delivery", "use": "Tests that finished work does what the task says." },
     { "name": "larkfield-review", "desk": "client-delivery", "use": "Checks finished work against the client's goal." },
+    { "name": "larkfield-chief", "desk": "chief-of-staff", "use": "Moves stalled tasks and answers blocked agents. Does no tasks itself." },
     { "name": "larkfield-ops", "desk": "operations", "use": "Briefs, follow-ups, record clean-up." },
     { "name": "larkfield-quillfeather", "desk": "quillfeather-dental", "use": "Works only on Quillfeather Dental's desk." },
     { "name": "larkfield-brambleby", "desk": "brambleby-bakery", "use": "Works only on Brambleby Bakery's desk." }
@@ -188,6 +190,22 @@
     "reviewer": "larkfield-review",
     "human_approval_to_close": true,
     "use": "The client delivery guide on having one agent check another's work."
+  },
+  "chief_of_staff": {
+    "agent": "larkfield-chief",
+    "desk": "chief-of-staff",
+    "schedule": "0 8,12,16 * * 1-5",
+    "stalled_task": {
+      "title": "Write the captions for Brambleby Bakery's spring photos",
+      "from": "larkfield-delivery",
+      "to": "larkfield-helper"
+    },
+    "blocked_tasks": [
+      { "title": "Write the photo caption for Quillfeather Dental's contact page", "answer": "unblocked" },
+      { "title": "Draft a price for Tumbledown Cycles' product photos", "answer": "needs_joe" },
+      { "title": "Write the evening hours page for Quillfeather Dental", "answer": "cancel" }
+    ],
+    "use": "The operations guide on running a chief of staff agent."
   },
   "first_task": {
     "title": "Write a welcome note for new clients",

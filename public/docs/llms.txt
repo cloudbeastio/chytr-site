@@ -1,5 +1,10 @@
 # chytr docs
 
+> A company can hand its work to AI agents and still own its business, if it keeps the decisions, keeps the record, and can check the work.
+
+- [chytr is a thesis to be tested](https://chytr.ai/docs)
+- [Full text of every page in one file](https://chytr.ai/docs/llms-full.txt)
+
 Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-action-has-a-receipt.mp4)
 
 ## Getting started

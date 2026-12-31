@@ -116,3 +116,7 @@ Expected result: zero or more `todo` tasks assigned to that runtime, now claimed
 ## Guides that use this
 
 - [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)
+
+## Integration pages
+
+- [X](/integrations/x)

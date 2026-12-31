@@ -53,11 +53,11 @@ In our run Claude Code claimed "Explain the Care plan to Tumbledown Cycles", wro
 For part 1:
 
 - chytr running on the same computer as Claude Code, and a user who can sign in as an owner or admin. See [Requirements](/docs/self-host/requirements) and [First user](/docs/self-host/first-user).
-- Claude Code, signed in. It needs a Claude subscription, a Claude Console account or a supported cloud provider: https://code.claude.com/docs/en/quickstart
+- Claude Code, signed in. It needs a Claude subscription, a Claude Console account or a supported cloud provider. See Anthropic's [Claude Code quickstart](https://code.claude.com/docs/en/quickstart).
 
 For part 2:
 
-- An Anthropic API key from the Claude Console: https://platform.claude.com
+- An Anthropic API key from the [Claude Console](https://platform.claude.com).
 
 ## Set it up
 

@@ -148,3 +148,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Cursor (Grok Build)](/integrations/cursor)
 - [Grok](/integrations/grok)
 - [X](/integrations/x)
+- [Notion](/integrations/notion)

@@ -3114,6 +3114,10 @@ The call and the two notes are also what an agent reads to write a [pre-call bri
 - [Pre-call briefs](/docs/features/briefs): what an agent can write from this call before the next one. This guide does not make one.
 - [MCP tools](/docs/reference/mcp-tools): `entity_match_search`, `meeting_graph_checkin`, `entity_notes_list`, `graph_checkin_revert`, `activity_timeline`, `task_list`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.
 
+## Integration pages
+
+- [Notion](/integrations/notion)
+
 # source: https://chytr.ai/docs/guides/chief-of-staff-agent
 
 # Run a chief of staff agent
@@ -8916,6 +8920,10 @@ Expected result: an array of pending rows, or `[]`. `extraction_review` with `de
 - [Run a deal from first call to signed SOW](/docs/guides/deal-to-signed-sow)
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
 
+## Integration pages
+
+- [Notion](/integrations/notion)
+
 # source: https://chytr.ai/docs/features/territories
 
 # Territories
@@ -9766,6 +9774,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Cursor (Grok Build)](/integrations/cursor)
 - [Grok](/integrations/grok)
 - [X](/integrations/x)
+- [Notion](/integrations/notion)
 
 # source: https://chytr.ai/docs/features/api-keys
 
@@ -10199,6 +10208,10 @@ Expected result: counts by extraction action type for that window. A zero count 
 
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
 
+## Integration pages
+
+- [Notion](/integrations/notion)
+
 # source: https://chytr.ai/docs/features/notifications
 
 # Notifications
@@ -10388,6 +10401,10 @@ Expected result: that lease's status and last heartbeat, or an empty result when
   "status": "claimed"
 }
 ```
+
+## Integration pages
+
+- [Notion](/integrations/notion)
 
 # source: https://chytr.ai/docs/features/logs
 

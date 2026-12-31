@@ -122,3 +122,7 @@ Expected result: counts by extraction action type for that window. A zero count 
 ## Guides that use this
 
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
+
+## Integration pages
+
+- [Notion](/integrations/notion)

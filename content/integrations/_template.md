@@ -22,6 +22,7 @@ The rules are in the README, under "Integration pages". The short version:
   No wording that implies a partnership.
 - Do not print a repository address or a git clone URL. Say "clone the repository" and link
   Requirements and the early-access list (/#early-access).
+- When you publish, give this provider's entry in content/integrations/_hub.json a "slug" in place of its "summary".
 - Keep the six sections below, with these headings, in this order. The check stops the sync if one is missing.
 -->
 

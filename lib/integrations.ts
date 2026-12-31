@@ -1,6 +1,7 @@
 import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
+import { hubProblems, type HubFile, type HubGroup } from "@/scripts/lib/integration-hub.mjs"
 
 const INTEGRATIONS_ROOT = path.join(process.cwd(), "content", "integrations")
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -12,7 +13,7 @@ export type Integration = {
   /** Page <title>, written for search. */
   title: string
   description: string
-  /** One line for the hub. */
+  /** One line for the hub, shown once the page is published. */
   summary: string
   order: number
   status: "draft" | "published"
@@ -102,4 +103,20 @@ export function listIntegrations(): Integration[] {
 
 export function integrationPaths(): string[] {
   return ["/integrations", ...listIntegrations().map((item) => item.href)]
+}
+
+/** The hub list, from content/integrations/_hub.json. Throws, and so fails the build, when it is out of step with the published pages. */
+export function getHub(): HubGroup[] {
+  const hub: HubFile = JSON.parse(fs.readFileSync(path.join(INTEGRATIONS_ROOT, "_hub.json"), "utf8"))
+  const pages = new Map(listIntegrations().map((item) => [item.slug, item]))
+  const problems = hubProblems(hub, [...pages.keys()])
+  if (problems.length > 0) throw new Error(problems.join("\n"))
+
+  return hub.groups.map((group) => ({
+    ...group,
+    providers: group.providers.map(({ name, summary, slug }) => {
+      const page = slug ? pages.get(slug) : undefined
+      return { name, summary: page?.summary ?? summary ?? "", href: page?.href ?? null }
+    }),
+  }))
 }

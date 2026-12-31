@@ -68,3 +68,7 @@ Call `meeting_brief_checkin` with the calendar activity and the brief body.
 ```
 
 Expected result: the brief is stored on that calendar activity. Accounts, contacts, and deals are unchanged. A second call with the same brief `id` replaces the text. The full call is on [Pre-call briefs](/docs/features/briefs#agent-example).
+
+## Integration pages
+
+- [Google](/integrations/google)

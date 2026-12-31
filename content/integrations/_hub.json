@@ -11,7 +11,7 @@
       "title": "Workspace",
       "note": "Google, GitHub and X sign-ins share one setting, OAuth signing, which protects them. Generate it once, before you connect the first account.",
       "providers": [
-        { "name": "Google", "summary": "Reads Gmail and Calendar, read-only, through your own Google app. The first sync brings in the last 30 days of email, and events up to a year ahead. After that it runs every hour." },
+        { "name": "Google", "slug": "google" },
         { "name": "Notion", "slug": "notion" },
         { "name": "Exa", "summary": "Web search for the enrichment job that looks up contacts and accounts. The job is off until you turn it on." }
       ]

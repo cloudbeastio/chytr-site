@@ -198,3 +198,4 @@ Expected result: an array of pending rows, or `[]`. `extraction_review` with `de
 ## Integration pages
 
 - [Notion](/integrations/notion)
+- [Google](/integrations/google)

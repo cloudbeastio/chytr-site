@@ -149,3 +149,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Grok](/integrations/grok)
 - [X](/integrations/x)
 - [Notion](/integrations/notion)
+- [Google](/integrations/google)

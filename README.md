@@ -177,3 +177,12 @@ has a canonical tag or `og:url` on another address, or is missing from the sitem
 chytr is source-available under the Functional Source License (FSL-1.1-ALv2); each release becomes
 Apache 2.0 after two years. Use that exact sentence wherever the site describes the license, and no
 other licensing label.
+
+## Agent log hooks
+
+Claude Code (`.claude/settings.json`) and Cursor (`.cursor/hooks.json`) sessions in this repo send
+their hook events to a Cockpit Logs page through `scripts/agent-hooks/agent-log.sh`. Set
+`COCKPIT_URL` (the Cockpit origin) and `COCKPIT_INGEST_PAT` (a token with only the
+`agent_logs:write` scope) in the agent's environment. With either unset, the hook makes no call
+and prints nothing. It never blocks or fails a session. The script is the same one the Cockpit
+release ships.

@@ -151,3 +151,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Notion](/integrations/notion)
 - [Google](/integrations/google)
 - [Resend](/integrations/resend)
+- [Vercel](/integrations/vercel)

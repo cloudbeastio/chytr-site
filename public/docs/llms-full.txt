@@ -3614,6 +3614,7 @@ For a hosted project the CLI needs two credentials of your own: a Supabase acces
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)
 
 # source: https://chytr.ai/docs/self-host/database
 
@@ -3976,6 +3977,7 @@ The 409 and 500 answers are recorded as failed runs. In v0.1.7 and earlier, a sy
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)
 
 # source: https://chytr.ai/docs/self-host/app
 
@@ -4092,6 +4094,7 @@ The login page is email plus a one-time code. The email field starts empty.
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)
 
 # source: https://chytr.ai/docs/self-host/first-user
 
@@ -4246,6 +4249,7 @@ Meeting sync from Notion starts off. Now that the install has a first admin, you
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)
 
 # source: https://chytr.ai/docs/self-host/upgrading
 
@@ -9869,6 +9873,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Notion](/integrations/notion)
 - [Google](/integrations/google)
 - [Resend](/integrations/resend)
+- [Vercel](/integrations/vercel)
 
 # source: https://chytr.ai/docs/features/api-keys
 

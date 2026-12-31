@@ -42,7 +42,7 @@ Sign-in lands on `/home` when the New UI and the fuller Home are both on for the
 | Administration | Integrations, API Keys, Organization settings, Goose, Domains, Email rules, Approval types, KG Health, Meeting Pipeline, Notifications, Queues, Logs |
 | Workspace | Org Structure, Projects, Timeline, Comments, Chat, Deck |
 
-Escalations (`/escalations`, admins): set the default escalation agent and the escalation timers, and view and resolve open escalation tickets.
+Escalations (`/escalations`, admins): choose the chief of staff agent, which gets the questions of blocked agents, set the escalation timers, and view and resolve open escalation tickets.
 
 Workflow Triggers (`/settings/workflow-triggers`): build triggers that fire on database events. A new trigger starts in shadow mode, which records matches and runs nothing until you take it live.
 
@@ -72,7 +72,7 @@ Read [Core concepts](/docs/getting-started/core-concepts) for the object model, 
 
 An agent does not insert an account, contact, deal, project, campaign, or territory by itself. It submits an **approval card**. You approve the card in chytr, and the database applies the change. You reject it, and the change does not apply.
 
-Some cards are human-only. Agents can file a create, merge, rename, or alias. A person approves those. Field updates and many task moves can be resolved by an agent whose token has `approvals:write`, through `approval_resolve`. Extraction types are in that agent-resolvable set. The extraction review tools, and what an approve applies, are in [Meetings and extraction](/docs/features/meetings).
+Some cards are human-only. Agents can file a create, merge, rename, or alias. A person approves those, and a person approves the start of a task. Field updates and many task moves can be resolved by an agent whose token has `approvals:write`, through `approval_resolve`. Extraction types are in that agent-resolvable set. The extraction review tools, and what an approve applies, are in [Meetings and extraction](/docs/features/meetings).
 
 A decided card is terminal. Approving or rejecting it does not reopen the same row.
 
@@ -82,7 +82,7 @@ An approval is one pending decision. It has a status (`pending`, `approved`, `re
 
 ## Tasks
 
-A task is a unit of work on a board: `backlog`, `todo`, `doing`, `review`, `stuck`, `done`, `cancelled`. Tasks belong to a project (a desk) and can be assigned to a person or an agent runtime. A task in `todo` is ready for its runtime to claim. On a self-hosted install, moving a task to `todo` does not wake the agent, because the dispatch functions are not in the release. The agent checks for work and claims it over MCP with `task_claim`. See [Queues](/docs/features/queues).
+A task is a unit of work on a board: `backlog`, `todo`, `doing`, `review`, `stuck`, `done`, `cancelled`. Tasks belong to a project (a desk) and can be assigned to a person or an agent runtime. A task in `todo` is ready for its runtime to claim. On a self-hosted install, waking agents starts off, so the agent checks for work and claims it over MCP with `task_claim`. To have it woken, see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 `human_approval_to_close` is the close gate. On means a person must accept a close card. Off, the default, means the assignee can close the task. Set the flag when you create the task. Wording in the description does not change the gate.
 
@@ -146,7 +146,7 @@ Open **Work** in the rail (`/tasks`):
 3. Leave **Human approval to close** off if you want the assignee to finish it. Turn it on if a person must accept the close.
 4. Save. The card starts in **Backlog**.
 
-Drag it to **Todo** when an agent should pick it up. An agent can only claim it once it is in `todo` and a runtime is assigned. Moving it there does not wake the agent on a self-hosted install. The agent checks for work and claims it with `task_claim`. See [Queues](/docs/features/queues).
+Drag it to **Todo** when an agent should pick it up. An agent can only claim it once it is in `todo` and a runtime is assigned. On a self-hosted install, waking agents starts off, so the agent checks for work and claims it with `task_claim`. To have it woken instead, see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 ## 3. Open the approval queue
 
@@ -158,7 +158,7 @@ Approving a create card inserts the record. Rejecting it does not. Approving a t
 
 Go to **Organization → Administration → API Keys** (`/settings/keys`). Create a personal access token for the agent, pick the sets and extra scopes for that token, and copy the `cbpat_…` value. It is shown once. That token is the agent credential. A signed-in user's API token is meant to inherit the user's permission set. That inheritance is planned and off by default. See [Permissions and API keys](/docs/reference/permissions).
 
-Point the agent at `https://chytr.example.com/api/mcp` with `Authorization: Bearer <token>`. The tool list is in [MCP tools](/docs/reference/mcp-tools). Register the agent itself under **Organization → Workforce → Agents** so tasks can be assigned to it. chytr does not wake it on a self-hosted install. See [Connecting agents](/docs/features/agents).
+Point the agent at `https://chytr.example.com/api/mcp` with `Authorization: Bearer <token>`. The tool list is in [MCP tools](/docs/reference/mcp-tools). Register the agent itself under **Organization → Workforce → Agents** so tasks can be assigned to it. Waking it starts off on a self-hosted install. See [Connecting agents](/docs/features/agents).
 
 ## 5. Look something up
 
@@ -3129,7 +3129,7 @@ The chytr repository is not open to everyone yet. [Ask for early access](/#early
 
 ```bash
 cd chytr
-git checkout v0.1.8
+git checkout v0.1.9
 ```
 
 The tree holds three directories you use:
@@ -3205,11 +3205,13 @@ The baseline needs the extensions listed in [Requirements](/docs/self-host/requi
 
 ## Local stack
 
+Before the first `supabase start`, add the sign-in code to the email: create the template file and the `config.toml` lines in [Sign-in email must carry the code](/docs/self-host/app#sign-in-email-must-carry-the-code). Without them nobody can sign in, and adding them later needs a restart.
+
 From the repo root, `supabase start` applies every file in `supabase/migrations` (the baseline, then the release files), then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
 
 `supabase start` on a current CLI prints the keys as **Publishable** and **Secret**. Publishable is the value for `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Secret is the value for `SUPABASE_SERVICE_ROLE_KEY` and for the service-role calls in [First user](/docs/self-host/first-user).
 
-If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
+If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own `project_id` (the first setting in the file, any short name) and its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
 
 Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. These settings do not change the app's own URL, `http://127.0.0.1:3000`. If port 3000 is taken too, see [If port 3000 is taken](/docs/self-host/app#if-port-3000-is-taken).
 
@@ -3244,9 +3246,9 @@ Setup stores two values in Supabase Vault:
 - `project_url`: the address the database calls Edge Functions on. On a local stack this is `http://api.supabase.internal:8000`, the API's name inside the stack's Docker network. Set `JOBS_PROJECT_URL` to use another address.
 - `edge_cron_secret`: a random value that proves to a function that a job called it. The database makes it. It is never printed.
 
-17 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected.
+18 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, the missed routine check, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected: [Google setup](/docs/self-host/google).
 
-8 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money or send email. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync).
+13 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money, send email, post to X or hand addresses to Resend. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync). So does the newsletter: [Newsletter setup](/docs/self-host/newsletter). And X posts: [X setup](/docs/self-host/x).
 
 The list, and how to turn one on or let an agent ask you to, is in [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
 
@@ -3267,11 +3269,13 @@ An agent can do steps 5 and 6 and ask you to approve. The full list of columns a
 
 ## Edge Functions
 
-Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
+Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 37 functions ship in this export.
 
-> The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
+> The Instagram and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
 
-**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows exist in the schema, but nothing ticks them. The [background jobs](#background-jobs) are separate and do run. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
+**Waking agents starts off.** `ops-dispatch` calls an agent's address and `ops-heartbeat` runs the schedules. Both functions are in the release from v0.1.9; the job that calls them is switched off. A local stack already serves them. On a hosted project, deploy both. They do nothing until an admin turns on agent wake-ups. The other [background jobs](#background-jobs) do not depend on them. While wake-ups are off, an agent gets its work by asking for it over MCP.
+
+An agent that runs in the cloud can only work on an install it can reach over the internet. An install on `127.0.0.1` needs an agent on the same computer. See [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 ### Authentication
 
@@ -3329,8 +3333,13 @@ A call that fails every mode gets a 401.
 | `backfill-orchestrator` | Manual backfill of ingestion processing and embeddings | Operator | Service key | platform keys |
 | `search-maintenance` | Daily, weekly, and monthly search index maintenance | Worker | Service key only | platform keys |
 | `newsletter-subscribe` | Records a newsletter signup sent by your website's server, then adds the contact to the Resend segment and sends the welcome email | Server-to-server | Shared secret | `NEWSLETTER_SIGNUP_SECRET`, `RESEND_API_KEY` |
+| `newsletter-list-sync` | Copies members of a newsletter campaign to its Resend segment and takes removed ones off. Sends no email | Worker | Cron secret or service key | `RESEND_API_KEY` |
 | `newsletter-webhook` | Receives Resend webhooks and marks subscribers unsubscribed, bounced, or complained | Webhook | Svix signature | `RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY` |
 | `resend-publisher` | Sends approved, scheduled newsletter issues as Resend broadcasts | Worker | Cron secret or service key | `RESEND_API_KEY` |
+| `ops-heartbeat` | Runs scheduled routines that are due and sends wakes that had to wait | Worker | Cron secret or service key. **Run tick now** needs a signed-in admin | platform keys |
+| `ops-dispatch` | Wakes an agent: calls its saved address with the work item | Worker | Cron secret or service key | `MCP_RESOURCE_URL`, for Cursor Cloud agents. The agent's token comes from Vault |
+| `x-publisher` | Publishes approved X posts that are due | Worker | Cron secret or service key | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` |
+| `mcp-x` | A second MCP server with nine tools that read X. It cannot post | User-facing | PAT or OAuth, with the scope `marketing:x:read` | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET`, `MCP_RESOURCE_URL`, `MCP_PUBLIC_ORIGIN`, `MCP_AUTH_SERVER` |
 | `entity-extractor` | Retired. A no-op stub that returns `{"ok":true,"retired":true,"entities_linked":0}` | None | Service key | none |
 
 Platform keys are `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_DB_URL`. Supabase injects them into every function. You do not set them.
@@ -3339,7 +3348,7 @@ Notes on specific functions:
 
 - **`record-update`** reads a wiki entity file from a GitHub repository with the signed-in user's GitHub OAuth token, patches it, commits it, and mirrors the change into Postgres. The repository name is fixed in code and the owner comes from `GITHUB_ORG`. A standalone install has no such repository, so do not deploy this function unless you maintain a repository with that layout. chytr does not need it to load.
 - **`cb-activity-classifier` and `cb-activity-process`** fetch their prompt text as markdown from a GitHub repository at run time. A 404 or a network failure falls back to a bundled copy for known prompts. Set `CB_ROUTINES_SKILL_BASE_URL` to host the files yourself. Check this behavior on your project before trusting it.
-- **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work. See Notion below.
+- **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work by itself; the job `meeting-extract-drain` does that, and it starts off. See Notion below.
 - **`newsletter-subscribe`, `newsletter-webhook`, and `resend-publisher`** take the sender name, postal address and site in the email footer from **Settings → Organization**. A send is refused while the legal name or postal address is missing. The welcome email uses the copy stored on the newsletter campaign, or a neutral default.
 - **`entity-extractor`** does nothing. Deploying it is harmless and unnecessary.
 
@@ -3360,7 +3369,9 @@ Add the group for each feature you turn on:
 | Provider connect in Settings | `oauth-integrations` |
 | GitHub pull request tracking and task close | `github-webhook`, `github-repo-status`, `task-close-gate` |
 | Notion meeting notes | `notion-sync` |
-| Newsletter through Resend | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` |
+| Newsletter through Resend | `newsletter-subscribe`, `newsletter-list-sync`, `newsletter-webhook`, `resend-publisher` |
+| Waking agents and running schedules | `ops-dispatch`, `ops-heartbeat` |
+| X posts, and reading X from an agent | `oauth-integrations`, `x-publisher`, `mcp-x` |
 | Voice | `voice-pages`, `voice-token`, `skill-sync` |
 | Workflows | `pgflow-step-worker` |
 | ICP scoring | `icp-scoring-worker` |
@@ -3371,11 +3382,11 @@ Deploy functions by name rather than all at once. A bare `supabase functions dep
 
 ### How workers are scheduled
 
-The setup command creates 25 background jobs (pg_cron). 17 start on, 8 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
+The setup command creates 31 background jobs (pg_cron). 18 start on, 13 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
 
 Two mechanisms drive the workers:
 
-- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The job `process-rag-jobs` runs every minute and `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
+- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The jobs `process-rag-jobs` and `process-ingestion-jobs` run every minute. An install first set up with v0.1.8 keeps running `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
 - **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, the job `google-sync-poll` calls `google-sync` every hour.
 
 `util.invoke_edge_function` posts to `<project url>/functions/v1/<name>` with `net.http_post`. It builds the URL from a Vault secret named `project_url`, and it sends the cron secret in `x-cron-secret`. Both values live in Vault:
@@ -3389,7 +3400,7 @@ The setup command stores both in Vault. It creates `edge_cron_secret` if it is m
 
 You never set the cron secret as an Edge Function secret. It is a database-side value. Each function asks the database whether the header matches, and keeps a positive answer in memory for five minutes. If the database is unreachable or the secret is missing, the function returns 401. A rotated value takes effect after the cache expires.
 
-Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, and newsletter sender ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
+Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, newsletter sender, newsletter list, X posts, agent wake-ups, escalation wake-ups, and meeting follow-ups ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
 
 `skill-sync` and `backfill-orchestrator` have no job in the list. To schedule something not in the list, call `cron.schedule` yourself. Do not reuse the name of a shipped job. For example, a daily skill sync at 06:00 UTC:
 
@@ -3421,11 +3432,11 @@ Most provider secrets can also be stored in the app. The LLMs and Integrations s
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | `github-repo-status`, `task-close-gate` | Optional. GitHub App |
 | `GITHUB_WEBHOOK_SECRET` | `github-webhook` | Required if you deploy the webhook |
 | `GITHUB_ORG` | GitHub functions | Optional config. Owner for repository lookups |
-| `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | `oauth-integrations` | Optional. See the X note below |
-| `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state |
+| `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | `oauth-integrations`, `x-publisher`, `mcp-x` | Optional. See the X note below |
+| `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state. **Generate** under OAuth signing on the Integrations screen makes one |
 | `NOTION_INTEGRATION_TOKEN` (alias `NOTION_INTERNAL_TOKEN`) | `notion-sync` | Required for Notion |
 | `NOTION_MEETING_NOTES_DB_ID` | `notion-sync` | Required for Notion. The id of your meeting-notes database |
-| `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
+| `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-list-sync`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
 | `RESEND_WEBHOOK_SECRET` | `newsletter-webhook` | Required if you deploy the webhook |
 | `NEWSLETTER_SIGNUP_SECRET` | `newsletter-subscribe` | Required if you deploy the signup endpoint |
 | `OAUTH_INTEGRATIONS_REDIRECT_URI` | `oauth-integrations` | Optional. Overrides the callback URL |
@@ -3457,12 +3468,14 @@ Each integration is off until you configure it. Set a value either as a function
 
 ### Google (Gmail and Calendar)
 
-1. In Google Cloud, create an OAuth client of type Web application. Enable the Gmail API, the Google Calendar API, and the Drive API.
+The full steps, including which type of Google app to create, are in [Google setup](/docs/self-host/google). Sync was tested against a stand-in for Google, not a real Gmail account.
+
+1. In Google Cloud, create an OAuth client of type Web application. Enable the Gmail API and the Google Calendar API.
 2. Add the redirect URI. It is the `oauth-integrations` function URL, `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`, unless you set `OAUTH_INTEGRATIONS_REDIRECT_URI`, in which case use that value exactly.
 3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, plus `INTEGRATIONS_OAUTH_STATE_SECRET` (any long random string).
 4. Set `COCKPIT_ORIGIN` to your chytr origin, or add it to `OAUTH_UI_RETURN_ORIGINS`. The connect flow only returns to an allowed origin.
 5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. The jobs for `google-sync` and `ingestion-worker` start on. The jobs for the processing workers start off, because they call paid models; turn them on from Queues. See [Background jobs](#background-jobs).
-6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail, Calendar, and Drive. Set `GOOGLE_OAUTH_SCOPES` to narrow them.
+6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail and Calendar. Set `GOOGLE_OAUTH_SCOPES` to change them.
 
 ### GitHub App and webhook
 
@@ -3487,7 +3500,7 @@ Turning on the `notion-sync-poll` job switches the sync on and schedules it hour
 
 A direct call is a dry run unless the body has `{"dry_run": false}`. A dry run works while the sync is off. A live call while it is off answers `{"skipped":true,"reason":"disabled"}` plus a message naming the job to turn on. For the other answers, see [Meeting sync answers](#meeting-sync-answers).
 
-Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
+Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Leave its `dispatch` switch off. To have an agent propose follow-up tasks from new notes, choose one under **Agent for meeting notes** on the Agents screen and turn on the job `meeting-extract-drain`; see [Meeting pipeline](/docs/features/meeting-pipeline).
 
 ### xAI voice
 
@@ -3499,7 +3512,7 @@ Store the Anthropic key on the Integrations screen for the activity pipeline. It
 
 ### X
 
-The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` and `X_OAUTH_CLIENT_SECRET`. No X publisher ships in this release, so connecting an account does not post anything.
+`oauth-integrations` connects an account and needs `X_OAUTH_CLIENT_ID` and `X_OAUTH_CLIENT_SECRET`. From v0.1.9 the release has a publisher, `x-publisher`, but its job starts off, so connecting an account does not post anything. Once the job is on, it posts only what a signed-in admin approved. See [X setup](/docs/self-host/x).
 
 ### chytr log drain
 
@@ -3602,7 +3615,7 @@ On Vercel, set the root directory to `apps/cockpit` and set the variables above 
 
 3. In your local copy of `supabase/config.toml`, add `"http://127.0.0.1:3100/**"` to `additional_redirect_urls`, then run `supabase stop` and `supabase start`. Invite links need this. Signing in with the code works without it.
 
-Use the new port wherever these pages say 3000, including the MCP address: `http://127.0.0.1:3100/api/mcp`. If you connect a provider such as Google, also set the function secret `OAUTH_UI_RETURN_ORIGINS` to the exact origin you open in the browser. Without it, the provider does not send you back to chytr.
+Use the new port wherever these pages say 3000, including the MCP address: `http://127.0.0.1:3100/api/mcp`. If you connect a provider such as [Google](/docs/self-host/google), also set the function secret `OAUTH_UI_RETURN_ORIGINS` to the exact origin you open in the browser. Without it, the provider does not send you back to chytr.
 
 ## Auth URLs
 
@@ -3782,6 +3795,10 @@ A single `task_id` is refused with `task_ids required`. The card appears in **In
 
 The seed supplies `ld`, `cb`, and `shared`, the `projects_creation_gate` actor, the `mcp` actors that agent-opened approval cards are written as, the actor a meeting check-in writes its follow-up cards as, and that default project.
 
+## Next: let your agent do the rest with you
+
+Once your agent is connected, tell it: `Call setup_status and follow the setup guide.` It takes you through Gmail, Notion, waking agents and the rest, one part at a time. See [Setup guide for agents](/docs/self-host/setup-guide). The key needs the scopes listed there.
+
 ## Next: bring in your meetings
 
 Meeting sync from Notion starts off. Now that the install has a first admin, you can turn it on: save your Notion key, choose the database, check how many notes would be saved, then confirm. The steps are in [Turn on meeting sync](/docs/self-host/database#turn-on-meeting-sync).
@@ -3804,10 +3821,26 @@ Read the **Upgrade** part of the [Changelog](/docs/self-host/changelog) for ever
 
 ```bash
 git fetch --tags
-git checkout v0.1.8
+git checkout v0.1.9
 node scripts/upgrade.mjs --dry-run
 node scripts/upgrade.mjs
 ```
+
+### If the checkout stops on your own changes
+
+You edited `supabase/config.toml` when you installed: the email template at least, maybe the ports and `project_id`. When a release changes that file too, as v0.1.9 does, `git checkout` stops with `Your local changes to the following files would be overwritten by checkout`. Keep a copy, take the new file, and put your edits back by hand:
+
+```bash
+cp supabase/config.toml ../my-config.toml
+git checkout -- supabase/config.toml
+git checkout v0.1.9
+```
+
+Do this before you run `upgrade.mjs`. Without your `project_id` and ports, it does not find your stack and refuses. Do not copy your old file over the new one: the new Edge Functions are declared in it. `git stash` and `git stash pop` end in a merge conflict here.
+
+If `apps/cockpit/package-lock.json` is named in the message, `npm install` rewrote it. Run `git checkout -- apps/cockpit/package-lock.json`.
+
+### What the command is for
 
 This command is for a local stack (`supabase start`) and for a hosted project you created only to try something and can lose. It is not for a production install. A person upgrades production with the manual steps in the next section.
 
@@ -3878,7 +3911,7 @@ Step 3 means a release tag:
 
 ```bash
 git fetch --tags
-git checkout v0.1.8
+git checkout v0.1.9
 ```
 
 ## How schema changes reach your database
@@ -3912,7 +3945,20 @@ There is no tested step that moves an existing owner to the fixed id. Install v0
 
 It also ships the background jobs. Before v0.1.8 an install had none: nothing indexed notes for search, synced an account or fired a workflow trigger. The migration adds the list; `node scripts/upgrade.mjs` or `node scripts/setup.mjs --jobs-only` creates the jobs. 17 start on. 8 start off because they cost money, send email or need a choice from you. See [Background jobs](/docs/self-host/database#background-jobs). If you already added a job with one of the same names, its on/off state and schedule stay and its command is replaced. Work queued before the upgrade is processed once the jobs start.
 
-An agent task that nobody claims is now marked stuck after 7 days instead of 4 hours, because nothing wakes agents on a new install yet. Change `checkin.pending_escalate_hours` in `app_settings` to use another time.
+An agent task that nobody claims is now marked stuck after 7 days instead of 4 hours, because waking agents starts off. Change `checkin.pending_escalate_hours` in `app_settings` to use another time.
+
+## From v0.1.8 to v0.1.9
+
+`supabase db push` applies one file, the one whose name ends in `_release_v0_1_9.sql`. It changes when a waiting subtask starts: a person must have approved the subtask, its parent, or a task above the parent. A subtask that waits under a parent nobody approved now stays in `backlog` and sends a start card to the Inbox when the earlier task finishes. The file changes no rows, and nothing already in `todo` moves.
+
+The same file makes start cards person-only. An agent that approves a `task_promote` card through `approval_resolve` is refused after the upgrade. Approve those cards in chytr.
+
+It also removes table permissions that `anon` and `authenticated` should not have had since v0.1.4, on `integration_secrets` and 134 other tables, views and sequences. The app does not use them. Code of your own that reads those tables with the anonymous key or a signed-in session can get `permission denied`. To check the result, run this; it returns no rows after the upgrade:
+
+```sql
+select grantee, privilege_type from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'integration_secrets' and grantee in ('anon', 'authenticated');
+```
 
 ## Rules that match the repo
 
@@ -3934,6 +3980,102 @@ Upgrading does not rewrite rows. A record that an earlier release wrote with the
 
 What changed in each release, newest first. Read the **Upgrade** part of every release between yours and the one you are moving to, then follow [Upgrading](/docs/self-host/upgrading). It names every database change, anything destructive, new settings or keys, and new background jobs.
 
+## v0.1.9
+
+### Added
+
+- chytr can wake your agents. With **Agent wake-ups** on, it calls an agent when a task moves to Todo, when a schedule is due and when a blocked task needs an answer. It works with Claude Code routines, Cursor Cloud and Cursor Automations. It ships off; the steps are on the Connecting agents page.
+- Limits for wakes. A master switch, a switch per agent and a daily wake limit, 20 per agent on a new install. Over the limit, work waits and one card tells you.
+- Schedules run on your clock. Set a time zone, and hours if you want them, on the Agents screen. There is no hour limit by default.
+- One card when a scheduled routine misses its run, with the reason. It closes after the next good run.
+- A chief of staff agent for blocked tasks. Choose it on the Escalations screen. It answers what it can and asks you the rest.
+- Meeting follow-ups. An agent you choose reads each new meeting note and proposes follow-up tasks as cards.
+- Guided setup. Your own agent can set up a new install with you. The MCP tool `setup_status` shows, part by part, what is missing, who does the next step and the link to the screen. The setup guide in the self-host docs says what the agent does and what you do. Keys never go through the agent.
+- An agent can ask you to start a schedule with `task_schedule_propose`. You approve the card. `task_scheduled_enable` now refuses an agent.
+- Two more MCP tools for setup. `agent_setup_status` shows what is still missing. `agent_setup_propose` asks you to add an agent; only a signed-in admin can approve it, not an agent connected over OAuth.
+- The message a woken agent receives holds every step it needs, so it needs no instructions from anywhere else.
+- Scheduled X posts. An agent drafts a post or a thread, you approve it, and it goes out at its set time. Nothing is posted without an approval from a signed-in person. The job starts off.
+- A daily limit for X posts, 10 on a new install, under Integrations. Over the limit, posts wait and one card tells you.
+- Nine MCP tools that search X and read your timeline, mentions and bookmarks. They are on a second MCP server, `mcp-x`, and cannot post.
+- An X setup page in the self-host docs, with the steps, what X charges and what each error means.
+- A Google setup page in the self-host docs, with every step for connecting Gmail and Calendar, including which type of Google app to create.
+- Integrations shows, for each Google account, when Gmail and Calendar last synced, how many items are waiting, the last error, and a **Sign in again** button when Google ended the sign-in.
+- Integrations shows the exact redirect address to register with Google, X or GitHub.
+- Newsletters. An agent can draft an issue and ask you to approve it for a set time; a job sends it through your own Resend account. Only a signed-in admin can approve, and an issue nobody approved cannot be sent. The first one goes to your own address only. A half-finished setup is refused and names what is missing. The steps are on the new Newsletter setup page.
+- MCP tools for content: `content_item_draft`, `content_item_update`, `content_item_request_approval`, `content_item_cancel`, `content_items_list` and `newsletter_setup_status`. X posts use the same tools and the same approval.
+- A sending list on the campaign page. New members of a campaign with a Resend segment are copied to that segment, however they were added. The page shows who is on the list, waiting, skipped or failed, with the reason, and can compare itself with Resend.
+- Newsletter opt-outs on the contact. An unsubscribe, a bounce or a spam complaint is recorded on the campaign member and shown on the contact page, for people added by hand too. That person cannot be added to a newsletter list again.
+- An **Upcoming** view on the Work screen, next to All, Mine, Blocked and Needs me. It lists open tasks by due day for today and the next 14 days, with overdue tasks and tasks without a due date in folded groups. Backlog tasks and hidden tasks are included.
+- A **Your open tasks** section on Home, under Decisions: how many of your tasks are in each stage, and the first five by due date.
+
+### Changed
+
+- The newsletter footer says "you're on the newsletter list" instead of "you subscribed", so it is true for people you added by hand.
+- A website sign-up from an address that bounced or complained is no longer added to the list.
+- A Cursor Cloud agent starts in the repository you set for it, or in your default one. Without either, the wake is refused with a clear message.
+- The answer to a blocked task wakes its agent once.
+- A newly connected Google account imports the last 30 days of email, and calendar events from 30 days ago to a year ahead. It used to ask for the whole mailbox, two years of past events and every future repeat of a recurring event.
+- Connecting Google asks for Gmail and Calendar only. It used to ask for Google Drive too, and nothing used it.
+- On a new install, waiting emails and events are saved every minute instead of every 5 minutes.
+
+### Fixed
+
+- Links to a section of a docs page inside the app now jump to that section.
+- The card that turns on a background job and the card that adds an agent say what approving does. They used to say that nothing happens.
+- A website sign-up reaches the Resend segment even when Resend did not answer at that moment. It used to stay off the list, also when the person signed up again.
+- An unsubscribe that Resend reports after a bounce no longer replaces the bounce.
+- Checking in a task as blocked no longer fails when no chief of staff agent is set. The task stays blocked and a card shows you the question. Earlier releases came with an agent id that did not exist, so every blocked check-in returned an error.
+- An escalation is no longer marked as sent when the call to the agent failed. It is tried three times, then a card tells you.
+- Connecting Google works on a local stack without setting a redirect address by hand, and when you open the app at `127.0.0.1` instead of `localhost`.
+- Connecting right after you save or replace a key uses the new key. It used to report a missing key for up to a minute.
+- Calendar sync recovers when Google expires its sync token. It used to retry the expired token forever.
+- A failed Google sync is recorded and shown. It used to be written only to the function log.
+- A waiting subtask no longer starts by itself when nobody approved it. When the earlier task finishes, the subtask moves to Todo only if a person approved the subtask, its parent, or a task above the parent. Otherwise it stays in the backlog and a start card arrives in the Inbox. Workflow steps and escalations still start by themselves.
+- An agent can no longer mark a task as approved by writing to its metadata. `task_update` refuses the keys chytr uses for this with `reserved_metadata_key`.
+- Only a signed-in person can approve a task start card. An agent that tries, with an access token or through an app connected over OAuth, is refused. The card stays pending and the task stays in the backlog. An agent can still reject or defer a card.
+- Only a signed-in admin can approve the card that turns on a background job, agent wake-ups included. In v0.1.8 an agent that an admin had connected over OAuth counted as that admin and could approve its own card. It is now refused and the job stays off. An agent can still reject the card.
+- The same rule covers the on/off switch on the Queues screen and the Agent wake-ups form on the Agents screen. An agent connected over OAuth by an admin can no longer use either one by calling the database directly.
+- The `anon` and `authenticated` database roles hold only the table permissions they need. In v0.1.4 to v0.1.8 they also held Supabase's default permissions on 97 tables, 34 views and 4 sequences where chytr had removed them, `integration_secrets` among them. Row-level security still hid the rows, and key values are in Supabase Vault, but row-level security does not stop `TRUNCATE`.
+- The view `deliverables_health_v` can no longer be read without signing in. It returned file counts, total size and the names of the largest file families, not the files.
+- The MCP tool `contact_intake` works for an agent that uses an API key. It used to answer `not authenticated`. It reuses a contact with the same email address, and it can attach the contact to a campaign member that has none.
+
+### Known issues
+
+- The newsletter, sign-ups and the sending list were tested against a stand-in for Resend on a clean local install, not against live Resend. Nothing was sent for real from a new install.
+- A newsletter item that is interrupted while it is being sent stays `publishing` and is not tried again.
+- When you change a contact's email address, the old address stays on the Resend segment.
+- An agent can add a subtask under a parent you already approved, and that subtask starts without a card.
+- An agent that runs in the cloud can only work on an install it can reach over the internet. An install on `127.0.0.1` needs an agent on the same computer.
+- One unbroken run by a cloud agent against an install it can reach over the internet has not been tested.
+- An agent whose key has `routines:write` can change the time of a schedule you already started, without a new card. The daily wake limit still applies.
+- `setup_status` does not see provider keys you set as function secrets, only the ones saved on Integrations.
+- The API trigger of Claude Code routines is a beta feature. If it changes, wakes fail and the card shows Claude's answer.
+- A task moved to Todo while agent wake-ups are off is not woken when you turn them on. Move it to Backlog and back to Todo.
+- Notion meeting sync starts off. It saves meetings; turning them into follow-up tasks needs an agent.
+- Gmail and Calendar sync has not been run with a real Google account. It was tested on a clean local install against a stand-in for Google's servers.
+- Posting to X was tested against a stand-in for X's servers on a clean local install. It has not been tested against live X on a new install, and no real post was made.
+- Synced emails and calendar events are saved but not in search. They get their quality label just after they are saved, and indexing does not look again.
+- Meetings become searchable only after they have a quality label. The job that writes the label starts off because it calls a paid model. Notes are indexed without it.
+- A contact and an account created in the same meeting check-in are not linked to each other after you approve both.
+- The hosted Supabase path (`supabase link`, `supabase db push`, `supabase functions deploy`) has not been tested. Only a local stack has.
+- The Upcoming view and the due dates under Your open tasks use US Pacific time, not the time zone you set on the Agents screen.
+
+### Upgrade
+
+- **Your `supabase/config.toml`:** this release changes the file, and you edited it when you installed, so `git checkout v0.1.9` stops. Follow "If the checkout stops on your own changes" on the Upgrading page first.
+- **Database:** one new file, ending in `_release_v0_1_9.sql`. Nothing destructive. It adds one table for wakes, two for the newsletter list, columns to the agent, routine, contact and content tables, replaces functions, among them the one that decides whether a waiting task may start and the one that checks who approves a card, adds one that tells a signed-in person from an agent, adds a function that reports the Google sync state, adds the functions behind `setup_status`, adds one card type, for starting a schedule, adds the functions that limit and hand out X posts, updates three rows in the list of background jobs, and removes table permissions from `anon` and `authenticated`.
+- **Your own code:** if you added code that reads or writes these tables with the anonymous key or a signed-in session, it can now get `permission denied`. Use the app, the MCP server or the service role on a server. If you granted `anon` or `authenticated` extra permissions on a chytr table yourself, grant them again after the upgrade.
+- **Subtasks that are waiting:** a subtask under a parent nobody approved needs a start card when the earlier task finishes. Nothing already in Todo moves.
+- **Schedules:** if an agent of yours starts schedules with `task_scheduled_enable`, that stops working after this upgrade. It asks with `task_schedule_propose` and you approve. Schedules that are already on stay on.
+- **Start cards:** if an agent of yours approves start cards today, that stops working after this upgrade. Approve them in chytr.
+- **Newsletter campaigns:** the upgrade copies nobody to Resend. People who are members already show as "Not on the sending list". Add them on the campaign page. An opt-out already recorded on a member is copied to the contact.
+- **Content you scheduled yourself:** a newsletter or X post that was set to `scheduled` in the database without an approval card is not sent after the upgrade. Ask for approval with `content_item_request_approval`.
+- **Edge Functions:** five are new, `ops-dispatch`, `ops-heartbeat`, `newsletter-list-sync`, `x-publisher` and `mcp-x`. Deploy them with the others.
+- **Chief of staff agent:** if you never chose one, the made-up id from earlier releases is removed. A choice you made is kept.
+- **New settings or keys:** no keys. New settings in `app_settings`: `agent_schedule.timezone` (UTC until you change it), `agent_schedule.window` (empty, no hour limit), `agent_wakes.daily_limit` (20) and `meeting_extract.runtime_id` (empty), set on the Agents screen, and `x_posts.daily_limit` (10), set under Integrations, X. Before you turn on agent wake-ups, check the time zone: your existing schedules are read in it.
+- **Google accounts:** an account you already connected stays connected and imports nothing again.
+- **Background jobs:** 6 are new. The missed routine check starts on; it calls no model and sends no email. 5 start off: agent wake-ups, escalation wake-ups, meeting follow-ups, X posts and the newsletter list, which hands members' addresses to Resend. Each wake uses your own Claude or Cursor plan. X charges you for each post. The ingestion job keeps the schedule it has, every 5 minutes on an install made with v0.1.8.
+
 ## v0.1.8 (2026-12-30)
 
 ### Added
@@ -3948,13 +4090,16 @@ What changed in each release, newest first. Read the **Upgrade** part of every r
 
 - An agent task that nobody claims is marked stuck after 7 days instead of 4 hours, because the background jobs do not wake agents. An agent picks up a task only when it checks for work.
 - When the list of keys an install can store is empty, Integrations says so and tells you to apply the latest migrations.
+- The repair button on Queues is now labelled "Repair scheduled jobs". It used to say "Repair heartbeat cron".
 
 ### Fixed
 
 - A meeting sync that cannot save a note reports a failed run. It used to report success, for example on an install with no first admin.
 - Meeting sync names what is missing: the key, the database, a column or the first admin.
+- Meeting sync reads the meeting title from the title column of your Notion database, whatever that column is called. It used to read only a column named "Meeting name".
 - Follow-up tasks from meetings start at the day the install got its first admin. The date used to be fixed at 2026-01-01, so older notes would have been queued.
 - Saving a key on Integrations works on a new install. Every earlier release shipped an empty list of keys, so saving failed with a server error and stored nothing.
+- Saving a malformed PEM private key on Integrations, one without its BEGIN line, tells you to paste the full key, including the BEGIN and END lines. It used to fail with a server error that said only `invalid_pem`.
 - The switches on Queues and Routines work. They returned an error on every install.
 - The repair button on Queues creates the missing jobs or returns an error. It used to report success and do nothing.
 - Claude Code connects through the app's `/api/mcp` address. It used to fail with a 502 error. The Edge Function address still works, so a client that already uses it needs no change.
@@ -4090,6 +4235,480 @@ The first numbered release.
 ### Upgrade
 
 - This is the first release, so there is nothing to upgrade from.
+
+# source: https://chytr.ai/docs/self-host/google
+
+# Google setup
+
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+
+**Not tested with a real Google account.** Sync was tested on a clean local install against a stand-in for Google's servers. If a step differs for you, please report it.
+
+chytr reads Gmail and Google Calendar through a Google app that you create in your own Google Cloud account. Access is read-only. It asks for Gmail and Calendar, not Drive. You need a Google account that can create a Google Cloud project, and an admin sign-in on the install.
+
+## Who does what
+
+| Role | Can do |
+|---|---|
+| Person only | Create the Google Cloud app. Copy the client ID and secret into chytr. Approve Google's consent screen. |
+| Agent | Say which app type fits. Read out each step. Check the redirect address. Check the result. |
+
+Never paste the client secret into a chat, a task, or a comment.
+
+## Choose the app type
+
+Google calls this the audience or user type. Google may rename things, so check what the console shows. The limits below are from Google's help page [Manage app audience](https://support.google.com/cloud/answer/15549945), read on 2026-12-30.
+
+| Type | Who can connect | Limits |
+|---|---|---|
+| Internal | People in your own Google Workspace organization. | No Google review. Needs a Google Cloud organization, which comes with Google Workspace. |
+| Personal | Only the Google account that created the app. | No review and no 7-day limit. It cannot be changed to another type later, and an existing app cannot be switched to it. |
+| External, in production, not verified | Anyone. | Shows a warning screen. At most 100 people can connect over the project's lifetime. |
+| External, in testing | Test users you list. | Do not use it. Google ends each sign-in after 7 days. |
+
+If your company uses Google Workspace, choose Internal. If you are one person with a normal Gmail account, choose Personal.
+
+## Create the Google app
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project.
+2. Under APIs and services, Library, enable the Gmail API and the Google Calendar API.
+3. Set up the consent screen (Google Auth Platform) with the type you chose.
+4. Add the scopes `https://www.googleapis.com/auth/gmail.readonly` and `https://www.googleapis.com/auth/calendar.readonly`.
+5. Create an OAuth client of type Web application.
+6. Under Authorized redirect URIs, add the address that chytr shows (see the next section).
+7. Copy the client ID and the client secret to your password manager.
+
+## The redirect address
+
+In chytr, open Integrations, then the arrow next to Google. **Redirect address** shows the exact address, with a Copy button. Google compares it character by character.
+
+- Local stack on default ports: `http://127.0.0.1:54321/functions/v1/oauth-integrations`
+- Hosted: `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`
+
+`127.0.0.1` and `localhost` are different addresses to Google.
+
+To use a custom domain, set the function secret `OAUTH_INTEGRATIONS_REDIRECT_URI` to the full address.
+
+If the app does not run on port 3000 of this machine, set the function secret `OAUTH_UI_RETURN_ORIGINS` to the origin you open in the browser, for example `https://chytr.example.com`.
+
+On a hosted project, set a function secret with `supabase secrets set NAME=value`. On a local stack, put `NAME=value` in `supabase/functions/.env`, then run `supabase stop` and `supabase start`.
+
+## Connect
+
+1. In chytr, open Integrations. At the bottom, under Shared settings, open OAuth signing and choose Generate. You do not need to copy the value. Do this once per install.
+2. Open Google and save the client ID, then the client secret.
+3. Choose Add account, then Continue with Google.
+4. On Google's screen, tick both boxes: Gmail and Calendar.
+5. You come back to Integrations and the account is listed.
+
+## What is imported
+
+The first sync starts at the beginning of the next hour. After that, it runs every hour.
+
+- **Gmail:** threads from the last 30 days, then new mail.
+- **Calendar:** events of the primary calendar from 30 days ago to 365 days ahead. Later events are added as they come closer.
+
+Up to 24 items are saved a minute, so 1,000 threads take about 45 minutes. An install first set up with v0.1.8 saves 24 every 5 minutes, because an upgrade keeps the schedule of a job that already exists.
+
+Each person or company in an email or event that is not in chytr yet is added as a contact or account. No paid model is called. Nothing is changed in Google. Disconnecting stops the sync. What was imported stays.
+
+## Check it
+
+Under Integrations, Google lists each account with the last sync of Gmail and Calendar, the items waiting to be saved, and the last error.
+
+Send an email to that account. Wait for the next full hour plus a minute or two. Look for it under Activities.
+
+## When something is wrong
+
+| Message | Do this |
+|---|---|
+| "Google ended this sign-in." | Choose Sign in again. If it happens every 7 days, the app is External in testing. Change the type. |
+| "Access was not granted." | Choose Sign in again and tick both boxes. |
+| "The API is switched off in your Google Cloud project." | Do step 2 of Create the Google app. It can take a few minutes. |
+| "Google refused the client ID or secret." | Copy both again from the Google console. |
+| Google shows "redirect_uri_mismatch" | The address in the Google console is not exactly the one chytr shows. |
+| "OAuth signing is not set up." | Do step 1 of Connect. |
+| "This chytr address is not on the allowed list." | Set `OAUTH_UI_RETURN_ORIGINS`, see [The redirect address](#the-redirect-address). |
+| "Google sync is switched off." | Open Queues and resume `google-sync-poll`. |
+
+# source: https://chytr.ai/docs/self-host/newsletter
+
+# Newsletter setup
+
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+
+chytr sends newsletters through your own Resend account. An agent can draft an issue; only a signed-in admin can approve it, and nothing is sent without that. You need a Resend account with a verified sending domain and an admin sign-in.
+
+## Who does what
+
+| Role | Tasks |
+|---|---|
+| Person | Create the Resend account, verify the domain, paste the keys in Integrations, approve cards. |
+| Agent | Check what is missing with `newsletter_setup_status`, draft with `content_item_draft`, ask with `content_item_request_approval`, ask for the jobs with `background_job_propose`. |
+
+Never paste a key into a chat, a task or a comment.
+
+## Set it up
+
+1. **Person:** In Resend, verify a sending domain, create an API key with full access (sending-only keys cannot manage contacts), and create a segment. Copy the segment id.
+2. **Person:** Settings, Organization: fill in legal name and postal address. Every issue carries it in the footer.
+3. **Person:** Create a campaign for the newsletter. On its page, under Sending list, paste the segment id.
+4. **Person:** Integrations, Resend: save the API key, the From address, the test recipient (your own address) and the default newsletter campaign.
+5. **Person, for unsubscribes:** In Resend add a webhook to `https://<your-project-ref>.supabase.co/functions/v1/newsletter-webhook` with the events `contact.updated`, `contact.deleted`, `email.bounced` and `email.complained`. Save its signing secret in Integrations, Resend. A local install cannot receive webhooks unless Resend can reach it.
+6. **Agent:** Call `newsletter_setup_status`. `missing` must be empty.
+7. **Agent:** Ask to turn on `resend-publisher-tick` (sends approved issues, every 15 minutes) and `newsletter-list-sync-tick` (copies members to the segment, every minute) with `background_job_propose`. **Person:** Approve both cards.
+
+## Send a test first
+
+The first newsletter goes to one address only, the test recipient. Until one was sent, an issue for the list is refused with "The first newsletter goes to your own address only."
+
+```json
+[
+  { "tool": "content_item_draft", "arguments": { "content_type": "newsletter", "title": "January news", "body": "Hello from Acme.", "send_to": "me" } },
+  { "tool": "content_item_request_approval", "arguments": { "item_id": "<item_id from the first call>", "scheduled_for": "2027-01-05T17:00:00Z", "reason": "Test of the newsletter setup" } }
+]
+```
+
+The card shows the text, who gets it and the time. After approval it goes out within 15 minutes after that time. Then do the same with `send_to` set to `list`.
+
+## What stops a send
+
+- No approval.
+- The text, audience or time changed after approval.
+- A missing API key, From address, test recipient, postal address, campaign or segment (the message names it).
+- The first newsletter for the list, when no test was sent yet.
+- The time passed before anyone approved (ask for a new time).
+
+An item that could not be sent shows as Failed on the Content screen with the reason.
+
+## The sending list
+
+A new member of a campaign with a segment is copied to the segment, however they were added: the campaign page, an approval card or an MCP tool. Nobody gets an email because of it. People who were members before the upgrade to v0.1.9 are not copied. They show as "Not on the sending list"; pick them on the campaign page and choose Add to sending list.
+
+| State | Meaning |
+|---|---|
+| On the list | Member is in the segment. |
+| Waiting | The job has not run yet, or it is off. |
+| Skipped | Reason: no email, bad email, unsubscribed, bounced, complained, disqualified. |
+| Failed | Resend's error is shown; add them again to retry. |
+| Not on the sending list | Member is not in the segment. |
+
+"Check against Resend" reads the segment and corrects the page. It changes nothing in Resend. Use it after you load people into Resend by hand.
+
+Disqualifying or removing a member takes them off the segment.
+
+## Opt-outs
+
+When someone unsubscribes, bounces or complains, chytr records it on the campaign member and on the contact page as a newsletter opt-out. That person cannot be added to any newsletter list again, also not with Add anyway. If they sign up again on your website, an unsubscribe is cleared. A bounce or complaint is not. The opt-out is about newsletters only; other campaigns do not check it.
+
+Adding someone by hand never re-subscribes them. If they unsubscribed in Resend, they stay unsubscribed and the page shows it.
+
+## Sign-ups from your website
+
+Your site's server posts to the `newsletter-subscribe` function with the header `x-newsletter-signup-secret` (Integrations, Resend, sign-up secret) and a JSON body with `email` and `consent` set to `true`. The person is added to the default newsletter campaign and the segment, and gets the welcome email. If Resend does not answer, the list job tries again.
+
+## Limits
+
+Resend allows 10 requests a second per team by default (docs read 2026-12-31). The list job makes at most 4 a second and waits when Resend says so.
+
+# source: https://chytr.ai/docs/self-host/x
+
+# X setup
+
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+
+An agent drafts a post. You approve it in Approvals. It goes out at the time on the card. Agents can also search X and read your timeline and mentions. You need an X developer account with credits, and an admin sign-in on the install.
+
+## Who does what
+
+| Role | Can do |
+|---|---|
+| Person only | Create the app. Buy credits. Paste the client ID and secret in Integrations. Sign in to X. Approve each post. Set the daily limit. Turn the job on. |
+| Agent | Explain the steps. Draft a post. Ask for approval. Ask for the job to be turned on. Check the result. An agent cannot approve a post, not even one connected with an admin's sign-in. |
+
+Never paste the client secret into a chat, a task, or a comment.
+
+## Create the app
+
+1. Open the [developer.x.com](https://developer.x.com) console. Create a project and an app.
+2. Under **User authentication settings**, choose app type **Web App, Automated App or Bot**. This is a confidential client.
+3. Set the permission to **Read and write**. With Read only, posting fails.
+4. Set **Callback URI** to the redirect address chytr shows under Integrations next to X. X compares it character by character. See the next section.
+5. Set **Website URL** to any address of yours.
+6. Copy the **OAuth 2.0 Client ID** and **Client Secret**. Do not copy the API key.
+
+## The redirect address
+
+In chytr, open Integrations, then the arrow next to X. **Redirect address** shows the exact address, with a Copy button.
+
+- Local stack on default ports: `http://127.0.0.1:54321/functions/v1/oauth-integrations`
+- Hosted: `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`
+
+`127.0.0.1` and `localhost` are different addresses to X.
+
+## Connect
+
+1. In chytr, open Integrations. At the bottom, under **Shared settings**, open **OAuth signing** and choose **Generate**. You do not need to copy the value. Do this once per install.
+2. Open X and save the client ID, then the client secret.
+3. Choose **Add account**, then **Continue with X**. Approve on X's screen. X asks for reading, posting, uploading media, bookmarks and likes.
+4. The account is listed under Integrations.
+
+## Cost
+
+X charges per request from credits you buy up front. Prices on X's [price page](https://docs.x.com/x-api/getting-started/pricing), read 2026-12-30:
+
+| Action | Price |
+|---|---|
+| Creating a post | $0.015 |
+| Creating a post with a link | $0.20 |
+| Reading a post | $0.005 each |
+| Reading a user | $0.01 each |
+
+Prices can change. When credits run out, X refuses the request and the post is marked failed. You can also set a spending limit in X's console.
+
+## Daily limit
+
+A new install allows 10 posts a day, for all X accounts together. Change the number under Integrations, X.
+
+- Each thread reply and repost counts as one.
+- The day follows the time zone on the Agents screen. It is UTC until you change it.
+- Set the limit to 0 to stop posting.
+- Posts over the limit wait until midnight or until you raise the limit. One card tells you.
+- A thread starts only when the day has room for all of it.
+
+## Turn posting on
+
+The job `x-publisher-tick` starts off. Every 5 minutes it looks for approved posts that are due, so a post goes out within about 5 minutes after its set time.
+
+Open [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install), find **X posts** and choose **Resume**. Or let an agent call `background_job_propose` with `x-publisher-tick` and approve its card.
+
+## Schedule a post
+
+The agent does steps 1 to 3 and you do step 4. The agent needs a [token](/docs/features/api-keys) with `campaigns:write` and `approvals:write`.
+
+1. `content_item_draft` with `content_type` set to `x_post`, a `title` and the text in `body`. For a thread, draft each reply with `post_kind` set to `thread_reply` and `parent_item_id` set to the first post.
+2. `content_item_request_approval` with the `item_id` and `scheduled_for`, a time with its time zone. If something is missing, the answer lists it and no card is made.
+3. The card appears in Approvals. One card covers a whole thread.
+4. Read the text and the time, then approve or reject. Nothing is sent without an approval. Changing the text after that withdraws the approval.
+
+The post must fit in 280 characters as X counts them: a link counts as 23, an emoji as 2. A longer post is refused, never cut. A post takes up to 4 images of 5 MB, or one GIF or video of 15 MB. Put the file in place with `marketing_media_publish`.
+
+## Read X from an agent
+
+The X read tools are a second MCP server, next to the main one:
+
+- Local stack on default ports: `http://127.0.0.1:54321/functions/v1/mcp-x`
+- Hosted: `https://<your-project-ref>.supabase.co/functions/v1/mcp-x`
+
+Send a token with the scope `marketing:x:read` as `Authorization: Bearer <token>`. The tools use the X accounts of the person who made the token. They read only and cannot post.
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "x_search_recent", "arguments": { "query": "self-hosted crm" } } }
+```
+
+With one connected account you do not name it. With several, the tool lists them and asks which one; pass its `label` or `connection_id`. The tools are in [MCP tools](/docs/reference/mcp-tools#x). X charges for each post and user it returns.
+
+## Check it
+
+Under Integrations, open the arrow next to X. It shows whether posting is on, how many posts were used today, how many approved posts are waiting, the last post and the last error. A posted item is **published** on the [Content](/docs/features/content) board, with its link.
+
+## When something is wrong
+
+| Message | Do this |
+|---|---|
+| "Posting is switched off." | Turn on `x-publisher-tick` under Queues. |
+| "X posts reached the daily limit" | Wait until midnight, or raise the limit under Integrations, X. |
+| `x_402`, no credits left | Buy credits in the X developer console, then ask for approval again. |
+| `x_403` | X refused the post. X refuses text you already posted. It also answers this when the app has no write permission: set **Read and write**, then connect the account again. |
+| `auth_400` or `auth_401` | X ended the sign-in. Disconnect the account and add it again. |
+| `rate_limited` | Nothing to do. That account's posts wait as long as X asked. |
+| `no_answer` or `interrupted` | X did not confirm the post, so it may be on X. Look at the account first. Ask for approval again only if it is not there. |
+| `not_sent` | The approval no longer matched the post. Ask for approval again. |
+| A reply in a thread stays scheduled | It waits for the first post. Fix that one, or cancel the reply. |
+| "OAuth signing is not set up." | Do step 1 of Connect. |
+
+# source: https://chytr.ai/docs/self-host/setup-guide
+
+# Setup guide for agents
+
+> **Pre-release.** The local install is verified through the first task on a clean stack: `supabase start`, `node scripts/setup.mjs` (asks for the first admin's email), sign in, and `task_create` from the session and over MCP. The hosted Supabase path (`supabase link`, `db push`, `functions deploy`) is not rehearsed; report anything that does not match these steps.
+
+This page is for the agent. A person can follow it too. Read it once, then work from the MCP tool `setup_status`: it shows what is missing on this install, the next step, who does it, and a link to the screen. `next` names the part to work on. Call it again after every step.
+
+## Before the agent is connected
+
+These pages use the default ports. If your app runs on another port than 3000, use that port in every address, the MCP address included.
+
+`setup_status` needs an API key, and the person can only create one after they sign in. So parts 1 to 3 run from this page. From then on, use the tool.
+
+## Rules
+
+- Keys, tokens and passwords never go through the agent. Do not ask for one, do not accept one in chat, a task or a comment. The person pastes it on the screen, or signs in at the provider. If the person sends you a key anyway: do not use or repeat it, tell them to replace it at the provider.
+- You ask, the person approves. Anything that spends money or sends something starts off. Ask for it with a card (`background_job_propose`, `agent_setup_propose`, `task_schedule_propose`). The person approves in Approvals. You cannot approve your own card.
+- Do not restart anything the person shares with others, such as Docker Desktop, without asking.
+- Accounts, contacts, deals and projects are always proposed as approval cards with `approval_create`, item type `graph_entity_create`, `table` and `fields`. Do not use `contact_intake` during setup: it writes without a card.
+- During setup, an answer can carry `actor_warning: actor_runtime_id not declared`. Ignore it: you have no agent id yet, and the write is recorded under the person whose key you use.
+- One part at a time. Say what the person has to do, with the link, then wait. Test before you go to the next part.
+- Do not say a part works until `setup_status` says `on`.
+
+## The five states
+
+| State | Meaning | What you do |
+| :--- | :--- | :--- |
+| `not_set_up` | Something is missing. `who` says who does the next step | Do it, or give the person `next_step` and `url` |
+| `waiting_on_you` | Needs the person | Give them `next_step` and `url` |
+| `ready_to_test` | In place, not seen working yet | Do the test |
+| `on` | Seen working | Move to the next part |
+| `failing` | Stopped working | Read `facts`, say it plainly, fix it first |
+
+`ready` is true when the required parts are on: first admin, background jobs, agent key. Everything else is optional. Ask the person which optional parts they want before you start them.
+
+## 1 Install and sign in
+
+- **Agent**: On the same computer, follow the pages [Requirements](/docs/self-host/requirements), [Database](/docs/self-host/database), [App](/docs/self-host/app) and [First user](/docs/self-host/first-user). Start the database, run `node scripts/setup.mjs --email <their address>`, build and start the app.
+- **Person**: Gives their email address, signs in at `/login` with the 6-digit code.
+- **Test**: They land on Home.
+- **Switch on**: Nothing.
+
+## 2 Background jobs
+
+- **Agent**: `setup.mjs` already created them. If `setup_status` says otherwise, run `node scripts/setup.mjs --jobs-only`.
+- **Person**: Nothing.
+- **Test**: Wait two minutes, call `background_jobs_list`.
+- **Switch on**: The free jobs start on. Jobs that cost money or send start off.
+
+## 3 Connect your agent
+
+- **Agent**: Gives them the scope list and the address.
+- **Person**: Opens API Keys, creates a key named after the agent, ticks these scopes: `work:read`, `work:write`, `tasks:read`, `tasks:write`, `approvals:read`, `approvals:write`, `routines:write`, `rag:read`. Picks how long it lasts (the form starts at 7 days; after that the agent stops working). Copies it once and puts it in the agent's own MCP settings, not in the chat. Example for Claude Code, run by the person in their own terminal: `claude mcp add --transport http chytr http://127.0.0.1:3000/api/mcp --header "Authorization: Bearer <key>"`.
+- **Test**: Agent calls `setup_status`; `your_access.missing_scopes` must be empty.
+- **Switch on**: Nothing. Note: this setup key can ask for approvals. The agents that chytr wakes later get their own key without `approvals:write`.
+
+## 4 Anthropic key
+
+Optional. Used by Goose and by the paid jobs. Costs money on the person's Anthropic account.
+
+- **Agent**: Gives the link.
+- **Person**: Creates a key in the Anthropic console, pastes it on Integrations.
+- **Test**: Person asks Goose a question in the bar at the bottom of any page; then `setup_status` says on.
+- **Switch on**: Paid jobs one by one, only if wanted, with `background_job_propose`. `background_jobs_list` says what each one does, what it needs and whether it costs money.
+
+## 5 Gmail and Calendar
+
+Optional. Read-only. Tested only against a stand-in for Google's servers, not a real Google account.
+
+- **Agent**: Asks whether they have Google Workspace (Internal) or a personal account (Personal), reads out the steps of the [Google setup](/docs/self-host/google) page, gives the exact redirect address.
+- **Person**: Creates the Google app, saves client ID and secret, chooses Generate under OAuth signing, chooses Add account, ticks both boxes at Google.
+- **Test**: The first sync starts at the next full hour; a minute or two later `setup_status` says `on`. Look at Activities together. Then the person sends a test email; it appears there after the next full hour.
+- **Switch on**: Nothing, the sync job is already on and is free.
+
+## 6 Notion meetings
+
+Optional.
+
+- **Agent**: Calls `meeting_sync_check`, tells the person how many notes it would save, then calls `background_job_propose` with jobname `notion-sync-poll`.
+- **Person**: Creates a Notion internal integration, connects it to the meetings database, saves token and database link on Integrations, approves the card.
+- **Test**: After the next full hour `setup_status` says on. 
+- **Switch on**: the card for `notion-sync-poll`. Details: [Notion meeting sync](/docs/features/meeting-pipeline#notion-meeting-sync).
+
+## 7 Wake an agent
+
+Optional. Every wake uses the person's own Claude or Cursor plan. First ask: can the agent reach this install? A Claude Code routine runs in Anthropic's cloud. An install on `127.0.0.1` can wake it, but it cannot call back, so this part stays at `ready_to_test`. Tell the person before they start. On such an install, work without wake-ups: an agent on the same computer asks for its tasks with `task_claim`. One unbroken run by a cloud agent against an install it can reach over the internet has not been tested.
+
+Do these in order:
+
+1. **Agent**: Calls `agent_setup_propose` with a name, a kind and a reason. The kind is `claude_ccr` (a Claude Code routine), `cursor_cloud`, `cursor_automation` or `grok_bot`.
+2. **Person**: Approves the card.
+3. **Person**: Creates a second API key for the woken agent, with `tasks:read`, `tasks:write`, `work:read`, `work:write`, `comments:read` and `comments:write`. Leaves `approvals:write` off, so it cannot approve its own work.
+4. **Person**: Creates the Claude Code routine, connects chytr to it with that key, adds an API trigger, then pastes the trigger address and token on Agents and sets the time zone there. The exact prompt is on [Connecting agents](/docs/features/agents#set-it-up).
+5. **Agent**: Calls `background_job_propose` with jobname `ops-heartbeat-tick`.
+6. **Person**: Approves the card.
+
+- **Test**: Agent creates one small task with `task_create` (`assignee_type` `agent_runtime`, `assignee_id` from `agent_setup_status`), asks to start it with `task_request_promote`; person approves; the agent is woken, does it and checks in. `setup_status` says `on` only after the agent finished the task, not when the wake was sent.
+- **Switch on**: the card for `ops-heartbeat-tick` is the switch. Limit: 20 wakes a day per agent until the person changes it. Details: [Let chytr wake your agent](/docs/features/agents#let-chytr-wake-your-agent).
+
+## 8 Chief of staff agent
+
+Optional, after part 7. It answers blocked tasks and asks the person the rest. Use a different agent from the ones that do the work, added the same way as in part 7.
+
+- **Agent**: Creates its schedule with `task_scheduled_create` (for example `0 9 * * 1-5`, weekdays at 9:00 in the time zone set on Agents), then `task_schedule_propose`.
+- **Person**: Chooses it on Escalations. Approves the schedule card.
+- **Test**: One small task for the working agent whose description says: check in as blocked and ask "Blue or green?". The chief of staff agent is woken, answers, and the task goes back to Todo with the answer.
+- **Switch on**: the schedule card. The wake-up for blocked tasks turns itself on. Details: [Escalations](/docs/features/agents#escalations).
+
+## 9 Newsletter
+
+Optional. It sends real email through the person's own Resend account. Tested only against a stand-in for Resend, not live Resend.
+
+- **Agent**: Calls `newsletter_setup_status`, gives the person what is in `missing`, one line at a time, asks them to add the scope `campaigns:write` to the setup key (drafting needs it), then asks for `resend-publisher-tick` and `newsletter-list-sync-tick` with `background_job_propose`.
+- **Person**: Creates the Resend account, verifies the sending domain, saves the key, the From address, the test recipient and the campaign on Integrations, fills in the postal address, approves both cards. The steps are on [Newsletter setup](/docs/self-host/newsletter).
+- **Test**: Agent drafts a first issue for the person only with `content_item_draft` (`send_to` is `me`), then calls `content_item_request_approval`. Person approves. It arrives within 15 minutes after the time on the card.
+- **Switch on**: the two job cards. Every issue needs its own card as well.
+
+## 10 X posts
+
+Optional. X charges the person for every post. An agent cannot approve a post.
+
+- **Agent**: Reads out the steps of [X setup](/docs/self-host/x) and gives the exact redirect address. Then calls `background_job_propose` with jobname `x-publisher-tick`.
+- **Person**: Creates the X app, buys credits, saves the client ID and secret, chooses Generate under OAuth signing if part 5 did not, adds the account, checks the daily limit, approves the card.
+- **Test**: Agent drafts one post with `content_item_draft`, then calls `content_item_request_approval`. Person approves. This is a real, public post, so agree on the text first. `setup_status` says `on` after it went out.
+- **Switch on**: the card for `x-publisher-tick`. Every post needs its own card as well.
+
+## Records
+
+First look for the record with `entity_match_search` (`query` and `entity_types`, for example `["account"]`), or with `search`. A create card without `match_evidence` is refused: say what you searched for and what you found. How to propose the first account:
+
+```json
+{
+  "item_type": "graph_entity_create",
+  "title": "Create account: Example Co",
+  "table": "accounts",
+  "fields": {
+    "name": "Example Co",
+    "domain": "example.com"
+  },
+  "metadata": {
+    "match_evidence": {
+      "source": "entity_match_search",
+      "query": "Example Co",
+      "candidates": [],
+      "verdict": "no_existing_match"
+    },
+    "irac": {
+      "issue": "Example Co is a customer and is not in chytr yet",
+      "rules": ["No account with this name or domain exists"],
+      "analysis": ["The person named it as their first customer"],
+      "conclusion": "Create the account"
+    }
+  }
+}
+```
+
+Known gap: a contact and an account that are created from two cards are not linked to each other. After both are approved, the person links them on the contact.
+
+## What only a person can do
+
+| Step | Part |
+| :--- | :--- |
+| Give the email address | 1 |
+| Sign in with the code | 1 |
+| Create the API keys | 3 |
+| Paste the Anthropic key | 4 |
+| Create the Google app, save its keys, consent at Google | 5 |
+| Create the Notion integration and save its token | 6 |
+| Create the Claude Code routine and paste its address and token | 7 |
+| Choose the chief of staff agent | 8 |
+| Set up Resend, save its key and addresses, fill in the postal address | 9 |
+| Create the X app, buy credits, save its keys, sign in to X | 10 |
+| Approve every card | 6, 7, 8, 9, 10, records |
+
+## When you finish
+
+Call `setup_status` one last time. Tell the person: what is on, what is waiting and on whom, what they skipped, and when the API key expires (`facts.next_expiry` of the agent key).
+
+## Adding a part
+
+For developers. One database function named `_setup_check_<key>` that returns the fields of a part, in its own migration, plus a section on this page. `setup_status` finds the function by its name.
 
 # source: https://chytr.ai/docs/features/new-ui
 
@@ -4452,13 +5071,13 @@ These types stay with a person. `approval_resolve` from an agent token refuses t
 - `engagement_outcome_achieve`
 - `workflow_cross_desk_grant`
 
-Agents may still **propose** a create. A person approves it in chytr. Agents may resolve types that are not on this list, including `graph_entity_update` and extraction cards, when the token has `approvals:write`.
+Agents may still **propose** a create. A person approves it in chytr. Agents may resolve types that are not on this list, including `graph_entity_update` and extraction cards, when the token has `approvals:write`. The exception is a start card (`task_promote`): see [Task cards](#task-cards).
 
 Fuzzy name matches are not auto-merged. The card should show the candidates. You confirm.
 
 ## Task cards
 
-Promoting a backlog task and closing a task that has `human_approval_to_close` set both show up here (`task_promote`, `task_close_ack`). Rejecting a proposed task cancels the linked task. It does not promote it. Approving a `task_close_ack` card merges the task's linked pull requests with a merge commit, then closes the task. If a pull request is not ready, the approval is refused and the card stays pending. See [GitHub](/docs/features/github).
+Promoting a backlog task and closing a task that has `human_approval_to_close` set both show up here (`task_promote`, `task_close_ack`). Only a signed-in person can approve a start card. They do not have to be an admin. An access token, or an app connected over OAuth, is refused and the card stays pending. Agents can still reject or defer one. Rejecting a proposed task cancels the linked task. It does not promote it. Approving a `task_close_ack` card merges the task's linked pull requests with a merge commit, then closes the task. If a pull request is not ready, the approval is refused and the card stays pending. See [GitHub](/docs/features/github).
 
 ## Where else cards come from
 
@@ -4472,7 +5091,7 @@ A workflow trigger go-live files `workflow_trigger_go_live`. Approving it is wha
 |---|---|---|
 | `approval_create` | `approvals:write` | File a pending card |
 | `approval_list` | `approvals:read` | List cards. Filter `status` |
-| `approval_resolve` | `approvals:write` | Resolve through `resolve_approval`. A session records human. A PAT records agent. Human-only approve needs owner or admin |
+| `approval_resolve` | `approvals:write` | Resolve through `resolve_approval`. A session records human. A PAT records agent. Human-only approve needs owner or admin. A start card needs a signed-in person |
 | `extraction_pending` | `approvals:read` | Extraction cards in this same queue |
 | `extraction_review` | `approvals:write` | Approve or reject one extraction card |
 
@@ -4553,7 +5172,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 
 Tasks are the unit of work on a board, so a person and an agent share one status line and one close rule.
 
-Open **Work** in the rail, or **Tasks** on the old sidebar (`/tasks`). Statuses are `backlog`, `todo`, `doing`, `qa` (shown as QA), `review`, `stuck`, `done`, and `cancelled`. A submitted task with a QA runtime set goes to QA first, then to `review`, then to a person's close card. A task belongs to a desk (a project) and can be assigned to a person or a runtime. A task in `todo` is ready for its runtime to claim. On a self-hosted install, moving a task to `todo` does not wake the agent, because the dispatch functions are not in the release. The agent checks for work and claims it over MCP with `task_claim`. See [Queues](/docs/features/queues). The board only calls the session API: it lists and patches, and the stage changes go through the same transitions the MCP tools use.
+Open **Work** in the rail, or **Tasks** on the old sidebar (`/tasks`). Statuses are `backlog`, `todo`, `doing`, `qa` (shown as QA), `review`, `stuck`, `done`, and `cancelled`. A submitted task with a QA runtime set goes to QA first, then to `review`, then to a person's close card. A task belongs to a desk (a project) and can be assigned to a person or a runtime. A task in `todo` is ready for its runtime to claim. On a self-hosted install, waking agents starts off, so the agent checks for work and claims it over MCP with `task_claim`. To have it woken, see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent). The board only calls the session API: it lists and patches, and the stage changes go through the same transitions the MCP tools use.
 
 `human_approval_to_close` is the close gate. On means a person must accept a close card. Off, the default, means the assignee can finish it. Set the flag when you create the task. Words in the description do not change it.
 
@@ -4584,7 +5203,7 @@ Each link has two conditions. Both are on unless you turn them off:
 
 `require_predecessor_merged` is checked only when `require_predecessor_done` is on. If `require_predecessor_done` is off, the link does not hold the task back.
 
-When the earlier task closes, chytr checks the tasks that wait for it. A task with nothing left to wait for moves from `backlog` to `todo` if a person already approved its start. If nobody has, it stays in `backlog` and a start card arrives in the Inbox. A subtask is the exception: it starts without that approval.
+When the earlier task closes, chytr checks the tasks that wait for it. A task with nothing left to wait for moves from `backlog` to `todo` if a person already approved its start. If nobody has, it stays in `backlog` and a start card arrives in the Inbox. For a subtask, approval of its parent, or of any task above the parent, counts too. An agent can add a subtask under a parent that is already approved, and that subtask starts without a card. Workflow steps and escalations need no approval.
 
 chytr makes this check once, when the earlier task becomes `done`. If a merge is recorded after that, the next task stays in `backlog` until a person moves it.
 
@@ -4780,6 +5399,12 @@ Open **Campaigns** (`/campaigns`). `campaign_type` is `outbound_marketing` or `i
 
 The list only calls the session API. A signed-in person can create a campaign through the entity route. Agents change membership, products, and ICP with the tools below.
 
+## Newsletter campaigns
+
+A campaign with a Resend segment is a newsletter campaign. Its page shows a **Sending list**: where each member stands with that segment, the reason when someone was skipped or failed, and the totals. New members are copied to the segment by a background job. People who were members before v0.1.9 are not; pick them and choose **Add to sending list**. Only a signed-in person can do that.
+
+**Check against Resend** compares the page with the segment and changes nothing in Resend. The setup and the rules for opt-outs are on the Newsletter setup page of the self-host docs.
+
 ## MCP tools
 
 | Tool | Scope | Role |
@@ -4799,6 +5424,8 @@ The list only calls the session API. A signed-in person can create a campaign th
 | Method | Path | Role |
 |---|---|---|
 | `GET` | `/cockpit/api/campaigns` | List on this screen |
+| `GET`, `POST`, `PATCH` | `/cockpit/api/campaigns/:id/sending-list` | Members and their place on the Resend segment, add members, set the segment id (admin) |
+| `POST` | `/cockpit/api/campaigns/:id/sending-list/check` | Compare with the segment. Read-only in Resend |
 | `POST` | `/cockpit/api/entities/campaigns` | Create from a signed-in session |
 | `GET`, `PATCH`, `DELETE` | `/cockpit/api/entities/campaigns/:id` | Drawer read, update, delete |
 | `GET`, `POST` | `/cockpit/api/campaigns/:id/products` | Products on the campaign |
@@ -5109,15 +5736,31 @@ Expected result: no catalog row yet. A pending `product_create` card is filed. T
 
 ## What it does
 
-Content shows every marketing piece and where it sits, so you can see what is drafted, scheduled, or published without editing the engine by hand.
+Content shows every marketing piece and where it sits, so you can see what is drafted, waiting for you, scheduled or published.
 
-Open **Content** (`/marketing-content`). The board is read-only. Filter by status, type, channel, and a date window. Statuses include `planned`, `drafted`, `review`, `scheduled`, `publishing`, `published`, `failed`, and `cancelled`. Opening a row uses the entity drawer. There is no New button and no MCP tool that writes `marketing_content_items`.
+Open **Content** (`/marketing-content`). The board is read-only. Filter by status, type, channel, and a date window. Statuses include `planned`, `drafted`, `review`, `scheduled`, `publishing`, `published`, `failed`, and `cancelled`. Opening a row uses the entity drawer. There is no New button: an agent drafts newsletters and X posts with the tools below. Assets you upload as files are a different object on [Assets](/docs/features/assets).
 
-Generation stays headless. This screen only reads the result. Assets you upload as files are a different object on [Assets](/docs/features/assets).
+## From draft to sent
+
+1. An agent drafts an item. Status `drafted`. Nothing is sent.
+2. The agent asks for approval with a send time. Status `review`. A card in Approvals shows the text, who gets it and the time.
+3. A signed-in admin approves. Status `scheduled`. Rejecting puts the item back to `drafted`. An agent cannot approve, also not one connected over OAuth.
+4. A background job sends it after that time. Status `published`, or `failed` with the reason.
+
+The approval covers exactly what the card shows. If the text, the audience or the time changes, it no longer counts and the item cannot be sent. The database checks this, so it holds for every way of writing the item.
+
+A newsletter needs a few settings first; see the Newsletter setup page of the self-host docs. An X post needs a connected X account; see the X setup page there. For a thread, one card covers every post, and they go out in the order they were drafted.
 
 ## MCP tools
 
-No MCP tool targets this board. Agents that need a file-backed piece use the asset tools on [Assets](/docs/features/assets). Do not invent a content-item tool. The session route below is the read path.
+| Tool | Scope | Role |
+|---|---|---|
+| `content_item_draft` | `campaigns:write` | Draft a newsletter issue or an X post |
+| `content_item_update` | `campaigns:write` | Change one that was not sent |
+| `content_item_request_approval` | `approvals:write` | Ask a person to approve it for a time |
+| `content_item_cancel` | `campaigns:write` | Cancel one that was not sent |
+| `content_items_list` | `campaigns:read` | Status, send time, last error, latest card |
+| `newsletter_setup_status` | `work:read` | What a newsletter still needs |
 
 ## HTTP endpoints
 
@@ -5129,31 +5772,30 @@ Query parameters the screen sends: `status` and `type` as comma-separated lists,
 
 ## Permissions
 
-The screen uses the signed-in session. There is no content-item scope on the permission-set layer because there is no tool. Row access is RLS by creator. Admins see all rows. Members see their own.
+Content is for admins, on the screen and over MCP. A member sees an empty board, and a member's token gets `not_allowed`.
 
 ## Agent example
 
-There is no tool call that lists these rows. A session client reads the same route the board uses.
-
 ```json
 {
-  "method": "GET",
-  "path": "/cockpit/api/marketing-content?status=published&limit=50&offset=0"
+  "tool": "content_item_draft",
+  "arguments": {
+    "content_type": "newsletter",
+    "title": "January news",
+    "body": "Hello from Acme.",
+    "send_to": "me"
+  }
 }
 ```
 
-Expected result: published items visible to that user, newest window first, with `has_more` when another page exists. A member does not receive another member's rows.
+Expected result: a draft, and the list of settings that still block sending. An empty list means the agent can ask for approval.
 
 ```json
 {
   "ok": true,
-  "items": [
-    {
-      "title": "Launch note",
-      "status": "published"
-    }
-  ],
-  "has_more": false
+  "item_id": "item-1",
+  "status": "drafted",
+  "missing": []
 }
 ```
 
@@ -5872,7 +6514,7 @@ Expected result for an owner or admin: the workspace members and their roles (`o
 
 Connecting agents gives each runtime a way to call chytr, and a place to store the endpoint chytr would call to wake it, so work can move in both directions without sharing one secret.
 
-> **Self-hosted installs:** chytr does not wake the agent. The dispatch functions that call a runtime's endpoint are not in the release, so moving a task to `todo` starts nothing by itself. The agent checks for work and claims it over MCP with `task_claim`. The runtime row and its webhook secret are stored but nothing calls the endpoint until you supply your own dispatcher. See [Queues](/docs/features/queues).
+> **Self-hosted installs:** waking agents starts off. Until you turn it on, moving a task to `todo` starts nothing by itself, and an agent finds its work with `task_claim`. See [Let chytr wake your agent](#let-chytr-wake-your-agent).
 
 An agent needs two different credentials if you want both directions:
 
@@ -5910,17 +6552,75 @@ On **Organization → Workforce → Agents**, create a runtime. Kinds:
 
 Give it a name and an endpoint URL. Paste the webhook secret once. A later edit that leaves the secret blank keeps the stored secret. Disable a runtime from the same screen when it should stop receiving work. `GET /cockpit/api/runtimes?all=1` includes disabled rows.
 
-**Instant task** on a runtime inserts a `todo` on that runtime's desk. On a self-hosted install nothing wakes the runtime. The agent finds the task the next time it calls `task_claim`.
+**Instant task** on a runtime inserts a `todo` on that runtime's desk. With agent wake-ups on, that wakes it. With them off, the agent finds the task the next time it calls `task_claim`.
+
+## Let chytr wake your agent
+
+From v0.1.9 a self-hosted install can wake an agent. When it is on, chytr calls the agent's address when a task assigned to it moves to Todo, when a [scheduled routine](/docs/features/routines#schedules-on-a-self-hosted-install) is due, and when a [blocked task](#escalations) needs an answer. It ships off. Every wake uses your own Claude or Cursor plan.
+
+**An agent that runs in the cloud can only work on an install it can reach over the internet.** An install on `127.0.0.1` needs an agent on the same computer. chytr can still wake a cloud agent from there, but that agent cannot call back.
+
+### Set it up
+
+These steps use a Claude Code routine. An agent can help with step 1 and tell you what is missing at any time with `agent_setup_status`. Steps 2 to 4 need a person.
+
+1. **Add the agent.** Either an agent calls `agent_setup_propose` and you approve the card, or you fill in the form on **Organization → Workforce → Agents** and then add an instant routine for it under **Routines**, with the command `/desk-pickup`. The card does both.
+2. **Create the routine in Claude Code.** Use this prompt: `Follow the instructions in the message that starts you. Use the chytr MCP connection.` Connect your chytr MCP server to the routine with an [API key](/docs/features/api-keys). Remove any other connection the agent does not need, above all one to another chytr: the tools have the same names there. Add an API trigger and generate its token. Claude shows the token once.
+3. **Save the address and token.** On **Agents**, choose **Edit** in the agent's row and paste the trigger address and the token. Never put the token in a chat, a task or a comment.
+4. **Turn on Agent wake-ups** on the same screen, and set your time zone there.
+5. **Try it.** Assign a small task to the agent and move it to Todo. **Last wake** shows whether the call worked.
+
+The API key needs `tasks:read`, `tasks:write`, `work:read`, `work:write`, `comments:read` and `comments:write`. Add `graph:write` for an agent that reads meeting notes. Leave `approvals:write` off, so the agent cannot approve its own work.
+
+For **Cursor Cloud**, save a Cursor key under Integrations and set a repository: for one agent on the Agents screen, or a default for all under Integrations. Without a repository the wake is refused and a card says so.
+
+### Switches and limits
+
+- **Agent wake-ups** is the master switch. Off means nothing is woken. It is the same switch as the job `ops-heartbeat-tick` on [Queues](/docs/features/queues). An agent can ask for it with `background_job_propose`; a person approves.
+- **Disable** in an agent's row stops that one agent.
+- **Daily wake limit** is 20 per agent on a new install. Change it for all agents or for one. Empty means no limit. A call that failed counts too. Over the limit, work waits. The agent is woken after midnight in your time zone, or as soon as you raise the limit. One card tells you.
+
+What happened while the master switch was off is not made up later. To wake an agent for a task that was moved to Todo in that time, move the task to Backlog and back to Todo.
+
+### What the agent receives
+
+One message with the work item id, the task id, a claim code that works once, the agent's own id, and numbered steps. The agent needs nothing else from chytr. For an ordinary task the steps are:
+
+1. `work_clock_in` with the work item id. If it is refused, stop. If the agent id or the work item is unknown, the agent is connected to a different chytr and must stop.
+2. `task_pickup` with the work item id and the claim code. It returns the task and its comments.
+3. Do the task. If it takes longer than 20 minutes, call `work_heartbeat` every 15 minutes.
+4. `work_item_checkin` with `submitted` and what was delivered, or with `blocked` and one specific question.
+
+A test, a review, an escalation and a meeting note each come with their own steps.
+
+### When a wake fails
+
+One card per agent says what went wrong and what to do, for example that the token was refused. It closes after the next wake that works. The API trigger of Claude Code routines is a beta feature. If Anthropic changes it, wakes fail and the card shows Claude's answer.
+
+One unbroken run by a cloud agent against an install it can reach over the internet has not been tested.
+
+## Escalations
+
+When an agent checks in with `blocked`, its task moves to Stuck and the question goes to your **chief of staff agent**. That agent answers what it can and asks you the rest.
+
+A new install has no chief of staff agent. Choose one on **Escalations** (`/escalations`). Any registered agent can be it. Use a separate one from the agents that do the work, because an agent cannot escalate to itself.
+
+- **Until you choose one,** a blocked task stays blocked and a card shows you the question. Answer it in a comment on the task and move the task to Todo.
+- **When you choose one,** the blocked tasks that are waiting go to it.
+- **It is woken** within about 6 minutes, or at once for a priority 1 task. One wake can cover several questions.
+- **It can** answer (the task returns to Todo with the answer, and its agent is woken), ask you (you get a card), or cancel the task.
+
+The job **Escalation wake-ups** turns itself on when agent wake-ups are on, one wake has worked and a chief of staff agent is chosen. If you pause it, it stays paused. If waking the agent fails three times, a card tells you and the escalation stays open.
 
 ## How work arrives
 
 1. A task assigned to the runtime moves to `todo`.
-2. The agent checks for work with `task_claim`, on its own schedule. A self-hosted install has no dispatcher, so nothing calls the runtime's endpoint. With your own dispatcher in place, that call is what starts this step.
-3. The agent clocks in with `work_clock_in`. An agent that your own dispatcher handed a work item calls `task_pickup` with it.
+2. With agent wake-ups on, chytr calls the runtime and names the work item. With them off, the agent checks for work with `task_claim`, on its own schedule.
+3. The agent clocks in with `work_clock_in`. An agent that was woken calls `task_pickup` with its work item.
 4. `task_pickup` returns the task, the project comments, and acknowledges unread handoff comments.
 5. The agent heartbeats with `work_heartbeat`, logs with `work_log`, and finishes with `work_item_checkin`, which closes the work item. chytr decides the task's next status.
 
-`/work-items` shows the lease. **Queues** shows the tick, in-progress work, and queue depth. **Logs** shows tick history. **Routines** (`/settings/routines`) is where you enable a scheduled or instant job and bind it to a runtime. A disabled routine does not mint work. On a self-hosted install an enabled routine does not fire on a clock either. See [Queues](/docs/features/queues).
+`/work-items` shows the lease. **Queues** shows the tick, in-progress work, and queue depth. **Logs** shows tick history. **Routines** (`/settings/routines`) is where you enable a scheduled or instant job and bind it to a runtime. A disabled routine does not mint work. On a self-hosted install a scheduled routine fires only while agent wake-ups are on. See [Queues](/docs/features/queues).
 
 ## Close gate
 
@@ -5949,10 +6649,13 @@ Runtimes that share a job can message each other with the `agent_bus_*` tools (s
 
 ## MCP tools
 
-There is no MCP tool that registers a runtime. You create the runtime on this screen. The agent then calls:
+No MCP tool registers a runtime directly. An agent can ask with `agent_setup_propose`; a person approves. The agent calls:
 
 | Tool | Scope | Role |
 |---|---|---|
+| `setup_status` | `work:read` | What the whole install still needs, waking agents included |
+| `agent_setup_status` | `work:read` | What is set up for waking agents, and what is still missing |
+| `agent_setup_propose` | `approvals:write` | Ask a person to add an agent |
 | `work_clock_in` | `work:write` | Take the lease before starting work |
 | `task_claim` | `tasks:write` | Claim `todo` tasks for the runtime |
 | `task_pickup` | `tasks:write`, `comments:read` | Claim plus handoff comments |
@@ -5969,7 +6672,8 @@ The bus tools are `agent_bus_subscribe`, `agent_bus_list_agents`, `agent_bus_bro
 | `GET`, `POST` | `/cockpit/api/runtimes` | List or create. `?all=1` includes disabled |
 | `PATCH` | `/cockpit/api/runtimes/:id` | Update. A blank secret keeps the stored one |
 | `POST` | `/cockpit/api/runtimes/:id/disable` | Disable |
-| `POST` | `/cockpit/api/runtimes/:id/instant-task` | Insert a `todo` for the runtime. Nothing wakes it on a self-hosted install; the agent claims it with `task_claim` |
+| `POST` | `/cockpit/api/runtimes/:id/instant-task` | Insert a `todo` for the runtime. Wakes it when agent wake-ups are on |
+| `GET`, `PATCH` | `/cockpit/api/agent-wakes` | Master switch, time zone, hours, limits, repository per agent. Admin only |
 | `GET` | `/cockpit/api/runtimes/:id/sessions` | Sessions for the runtime |
 | `POST` | `/api/mcp` | MCP JSON-RPC. Bearer token |
 | `GET` | `/api/mcp` | OAuth metadata hint. Not a JSON-RPC call |
@@ -5985,7 +6689,7 @@ Row access is RLS by creator. Admins see all rows. Members see their own.
 
 ## Agent example
 
-Call `task_pickup` with the work item the runtime was given. On a self-hosted install, where nothing dispatches a work item, call `task_claim` for the runtime instead.
+Call `task_pickup` with the work item the runtime was given. An agent that was not woken calls `task_claim` for the runtime instead.
 
 ```json
 {
@@ -6269,6 +6973,8 @@ Contacts keep the people you work with on the company they belong to, so a name 
 Open **Contacts** (`/contacts`). The list and the drawer only call the session API. A signed-in person can create a contact. An agent proposes one with `approval_create` and waits. A single first name with no email and no account is not a confirmed person. Allowed fields are in [Entity fields](/docs/reference/entity-fields). Send `full_name`, not `name`.
 
 `contact_intake` is the direct write for an intake payload that already has an email and a company. It is not a shortcut around a fuzzy name.
+
+When someone unsubscribes from your newsletter, their address bounces or they mark an issue as spam, the contact page shows a **Newsletter opt-out** with the date. It cannot be edited, and the person cannot be added to a newsletter list while it is there. Other campaigns do not check it. See the Newsletter setup page of the self-host docs.
 
 ## MCP tools
 
@@ -6731,17 +7437,30 @@ Expected result: the skill's title, summary, and markdown body when that slug ex
 
 Routines bind recurring work to a schedule and a runtime without turning it into a workflow template.
 
-> **Self-hosted installs:** routines do not fire on a schedule and do not wake an agent. The scheduler and dispatch functions are not in the release. The routine rows and this screen exist, but nothing ticks them until you supply your own scheduler. Background jobs such as search indexing and sync are separate and do run. See [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
+> **Self-hosted installs:** routines run when agent wake-ups are on. They start off. See [Schedules on a self-hosted install](#schedules-on-a-self-hosted-install).
 
 Open **Routines** (`/settings/routines`). A routine is a cron or instant job bound to a desk and a runtime. Enable it before it can mint work. A disabled routine does not. `/settings/jobs` redirects here.
 
 This screen is not [Workflows](/docs/features/workflows). Templates instantiate tasks when they are applied. Routines are the other scheduler. `task_scheduled_create` attaches a cron to a task. It is not this registry.
 
-The screen only calls the session API. There is no MCP tool that creates or enables a routine. An admin session does that here. Agents receive the tasks the routine mints.
+The screen only calls the session API. Over MCP, `routine_upsert` creates or changes an instant routine (admin tokens only); scheduled ones are made with `task_scheduled_create` or on this screen. Agents receive the tasks the routine mints.
+
+## Schedules on a self-hosted install
+
+Turn on **Agent wake-ups** first; the steps are in [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent). Then every enabled schedule is checked once a minute.
+
+- **Time zone.** A schedule is a cron with five fields, read in the time zone you set on the Agents screen. It is UTC until you choose one. `0 9 * * 1-5` means 9:00 on weekdays on your clock.
+- **Clock changes.** When clocks go back, a time that happens twice runs once; an hourly schedule runs in both hours. When clocks go forward, a time that does not exist that day runs later by the hour that was skipped.
+- **Hours.** There is no hour limit until you set **Only these hours** on the Agents screen. A run outside those hours is skipped.
+- **An agent can make one** with `task_scheduled_create`. It starts off. The agent asks you to start it with `task_schedule_propose` and you approve the card. Each run creates a task in Todo for the agent you named. The project needs a default agent first; the first agent added from a card becomes that for its project.
+
+### When a run is missed
+
+If an enabled schedule does not run, you get one card with its name, the time and the reason: the scheduler had stopped, no agent was set, the project was closed, or the run came more than an hour late. A run that is up to an hour late still starts. The card closes by itself after the next good run, or when you switch the schedule or agent wake-ups off.
 
 ## MCP tools
 
-No MCP tool administers this registry. After a routine inserts a `todo`, the agent uses the task and work tools:
+`routine_upsert` writes instant routines. After a routine inserts a `todo`, the agent uses the task and work tools:
 
 | Tool | Scope | Role |
 |---|---|---|
@@ -6767,7 +7486,7 @@ Row access is RLS by creator. Admins see all rows. Members see their own.
 
 ## Agent example
 
-Do not look for a routine tool. Call `task_claim` for the runtime the routine is bound to.
+An agent that was woken follows the message it received. Without wake-ups, call `task_claim` for the runtime the routine is bound to.
 
 ```json
 {
@@ -7239,15 +7958,32 @@ Open **Integrations** (`/settings/integrations`). You can connect or disconnect 
 
 Secrets stay on the server. The screen never returns a refresh token to the browser after connect. The page only calls the session routes below. There is no MCP tool that connects a provider. What chytr does with a connected GitHub, such as merging a task's pull requests when it closes, is on [GitHub](/docs/features/github).
 
+### Google
+
+Google covers Gmail and Calendar, read-only. The first sync starts within the hour. It imports email from the last 30 days, and events of the primary calendar from 30 days ago to a year ahead. After that it runs every hour.
+
+Open the arrow next to Google to see, for each account, when Gmail and Calendar last synced, how many items are waiting to be saved, and the last error. When Google has ended the sign-in, the account shows **Sign in again**. The same panel shows the redirect address to register with Google.
+
+On a self-hosted install you create your own Google app first. The steps are on the Google setup page of the self-host docs.
+
+### X
+
+X lets an install publish approved posts and lets agents read X. Nothing is posted without an approval from a signed-in person, and the job that posts starts off.
+
+Open the arrow next to X to connect an account and see whether posting is on, how many posts were used today, how many approved posts are waiting, and the last error. **Most posts per day** limits all X accounts together. It starts at 10, because X charges for each post. Only a signed-in admin can change it.
+
+On a self-hosted install you create your own X app first. The steps are on the X setup page of the self-host docs.
+
 ## MCP tools
 
-No MCP tool connects or revokes an integration. Agents call chytr with a personal access token from [API keys](/docs/features/api-keys). That token is not a Google, GitHub, or X credential. Provider access stays on this screen.
+No MCP tool connects or revokes an integration. The tools that read X are in [MCP tools](/docs/reference/mcp-tools#x). Agents call chytr with a personal access token from [API keys](/docs/features/api-keys). That token is not a Google, GitHub, or X credential. Provider access stays on this screen.
 
 ## HTTP endpoints
 
 | Method | Path | Role |
 |---|---|---|
-| `GET` | `/cockpit/api/integrations` | Connection status for the workspace |
+| `GET` | `/cockpit/api/integrations` | Your connections, the sync state of your Google accounts, the state of scheduled X posts, and the redirect address |
+| `PATCH` | `/cockpit/api/integrations/x-posts` | Set the daily X post limit: `{ "daily_limit": 10 }` |
 | `POST` | `/cockpit/api/integrations/connect` | Start a provider connect |
 | `POST` | `/cockpit/api/integrations/revoke` | Disconnect a provider |
 | `GET`, `POST` | `/cockpit/api/integrations/cursor` | Read or save Cursor Cloud settings |
@@ -7276,8 +8012,33 @@ Expected result: active connections, without stored secrets. Each item names a `
 {
   "ok": true,
   "connections": [
-    { "provider": "google", "label": "Workspace" }
-  ]
+    { "id": "<connection id>", "provider": "google", "label": "Workspace" }
+  ],
+  "google": {
+    "job_on": true,
+    "accounts": [
+      {
+        "connection_id": "<connection id>",
+        "waiting": 0,
+        "failed": 0,
+        "failed_error": null,
+        "surfaces": {
+          "gmail": { "last_synced_at": "2026-12-30T19:00:00Z", "error": null, "error_code": null }
+        }
+      }
+    ]
+  },
+  "x_posts": {
+    "managed": true,
+    "job_on": true,
+    "daily_limit": 10,
+    "posts_today": 1,
+    "timezone": "UTC",
+    "scheduled": 2,
+    "last_post_at": "2026-12-30T19:00:00Z",
+    "last_error": null
+  },
+  "redirect_uri": "https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations"
 }
 ```
 
@@ -7610,7 +8371,13 @@ The sync runs at the start of each hour and saves up to 25 notes per run, newest
 
 The same messages are stored with each run in the `routine_runs` table. A failed scheduled run also shows in `cron_status`.
 
-Saving a meeting does not create follow-up tasks. That needs an agent.
+Saving a meeting does not create follow-up tasks. An agent does that:
+
+1. Set up an agent and turn on [agent wake-ups](/docs/features/agents#let-chytr-wake-your-agent). Its API key also needs `graph:write`.
+2. On the Agents screen, choose it under **Agent for meeting notes**.
+3. On [Queues](/docs/features/queues), turn on **Meeting follow-ups** (`meeting-extract-drain`).
+
+Every new note then wakes that agent once, at most 10 notes every 10 minutes and within its daily limit. It reads the note and proposes follow-up tasks as cards. Nothing becomes a task until you approve it.
 
 ## MCP tools
 
@@ -7733,13 +8500,13 @@ Expected result: unread items for the token owner. Resolving an id with `cockpit
 
 Queues show whether work is waiting, running, or stuck, so you can repair the clock without reading a database.
 
-> **Self-hosted installs:** background jobs (search indexing, sync, workflow triggers) run from v0.1.8. See [below](#background-jobs-on-a-self-hosted-install). The agent scheduler is not in the release: the `ops-heartbeat` function, which wakes agents and ticks routines, is left out. So **Run tick now** fails, the master tick stays off, and routines do not start on a schedule until you supply your own scheduler.
+> **Self-hosted installs:** background jobs (search indexing, sync, workflow triggers) run from v0.1.8. See [below](#background-jobs-on-a-self-hosted-install). Waking agents and running routines starts off; see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent). Until then **Run tick now** answers that wake-ups are off.
 >
 > On a self-hosted install:
 >
-> - **Run tick now** (`run_now`) calls the `ops-heartbeat` Edge Function. The function is not deployed, so the call fails and the route returns HTTP 500 with a message that starts `ops-heartbeat`, followed by the upstream status (expect a 404) and the error text. Nothing is dispatched.
-> - **Repair scheduled jobs** (`bootstrap`) creates any missing background job or returns an error. It does not register the heartbeat.
-> - The snapshot, job list, and on/off switches are database reads and writes, so they work. Expect no recent ticks.
+> - **Run tick now** (`run_now`) calls the `ops-heartbeat` Edge Function. With agent wake-ups off, the function refuses with a 409 and nothing runs. The app route passes that on as HTTP 500, with a message that starts `ops-heartbeat 409` and names `wakes_off`. With them on, it runs every enabled scheduled routine once, whatever its time, and the schedules do not move.
+> - **Repair scheduled jobs** (`bootstrap`) creates any missing background job or returns an error. A job it creates starts on or off as listed below, so it does not turn on agent wake-ups.
+> - The snapshot, job list, and on/off switches are database reads and writes, so they work with wake-ups off. Expect no recent ticks until wake-ups are on.
 
 Open **Organization → Administration → Queues** (`/queue`). The panel is the tick snapshot: queue depth, in-progress leases, and recent ticks. From here you can repair the heartbeat cron (`bootstrap`) or dispatch a tick now (`run_now`). You can also enable or disable a job on the cron plane. Binding a routine to a runtime is saved through the jobs route.
 
@@ -7747,7 +8514,7 @@ The screen only calls the session API. Agents do not administer the tick. They c
 
 ## Background jobs on a self-hosted install
 
-The **System queues** table lists every background job with its schedule, its last run and whether it is on. 17 jobs start on. 8 start off, because they cost money, send email or need a choice from you first.
+The **System queues** table lists every background job with its schedule, its last run and whether it is on. 18 jobs start on. 13 start off, because they cost money, send email, post to X or need a choice from you first.
 
 The jobs that start off:
 
@@ -7760,9 +8527,14 @@ The jobs that start off:
 | `routine-decision-worker` | Runs the decision flows you switched on | A key for the model those flows use |
 | `routine-icp-scoring-worker` | Scores accounts against your ideal customer profiles | An xAI key and an active profile |
 | `goose-runner-tick` | Runs queued Goose threads | The Goose runner address and secret, and a model key |
-| `resend-publisher-tick` | Sends newsletter issues that were approved and are due | A Resend key and a verified sender |
+| `resend-publisher-tick` | Sends newsletter issues that a person approved and that are due | A Resend key, a From address, a test recipient, a postal address and a campaign with a Resend segment. See [Newsletter setup](/docs/self-host/newsletter) |
+| `newsletter-list-sync-tick` | Copies new members of a newsletter campaign to its Resend segment and takes off the ones you disqualify or remove. Sends no email | A Resend key and a campaign with a Resend segment |
+| `x-publisher-tick` | Publishes X posts that a person approved and that are due. Runs every 5 minutes | A connected X account with credits. See [X setup](/docs/self-host/x) |
+| `ops-heartbeat-tick` | **Agent wake-ups**, the master switch: wakes agents and runs schedules | An agent with its address and token |
+| `escalation-dispatch-debounce` | Wakes the chief of staff agent for blocked tasks. Turns itself on when it can work | Agent wake-ups, one wake that worked, and a chief of staff agent |
+| `meeting-extract-drain` | Gives each new meeting note to an agent, which proposes follow-up tasks | Agent wake-ups and an agent chosen for meeting notes |
 
-All of them except the Notion sync can cost money or send email.
+All of them except the Notion sync can cost money, send email, post to X or hand addresses to Resend.
 
 - **Turn a job on or off:** open the row menu and choose **Resume** or **Pause**. If the change cannot be made, you see an error and the job stays as it was.
 - **Repair scheduled jobs** creates any job that is missing. It does not change which jobs are on. If setup has not run, it stops and names the command to run.
@@ -7921,7 +8693,7 @@ Human-only approval types cannot be approved here. See [Permissions and API keys
 
 Parameter lists are the fields callers actually send. Optional fields are included when they change behavior. Servers ignore unknown keys.
 
-> **Self-hosted installs:** some rows below say a tool wakes a runtime or an agent. That needs the dispatch functions, which are not in the release. On a self-hosted install nothing is woken: the agent checks for work and claims it with `task_claim`. See [Queues](/docs/features/queues).
+> **Self-hosted installs:** some rows below say a tool wakes a runtime or an agent. That happens when agent wake-ups are on; they start off. Until then an agent checks for work with `task_claim`. See [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 ## Search
 
@@ -7976,6 +8748,19 @@ Parameter lists are the fields callers actually send. Optional fields are includ
 | `campaign_products_list` | `campaigns:read` | Products linked to a campaign. | `campaign_id` |
 | `campaign_icp_set` | `campaigns:write` | Attach ICP profiles to a campaign. | `campaign_id`, `icp_ids`, `replace` |
 
+## Content
+
+For an admin's token. See [Content](/docs/features/content) and the Newsletter setup page of the self-host docs.
+
+| Tool | Scope | Purpose | Key parameters |
+|---|---|---|---|
+| `content_item_draft` | `campaigns:write` | Draft one newsletter issue or X post. Sends nothing. Returns `missing`, the settings that still block sending. | `content_type` (`newsletter`, `x_post`), `title`, `body`, `campaign_id`, `send_to` (`me`, `list`), `body_format`, `text_body`, `connection_id`, `parent_item_id`, `post_kind`, `media_refs` |
+| `content_item_update` | `campaigns:write` | Change an item that was not sent. It goes back to drafted and needs a new approval. | `item_id` and the fields to change |
+| `content_item_request_approval` | `approvals:write` | Ask an admin to approve sending an item at a set time. Creates one pending `content_publish` card. An agent cannot approve it. | `item_id`, `scheduled_for`, `reason` |
+| `content_item_cancel` | `campaigns:write` | Cancel an item that was not sent and withdraw its card. | `item_id` |
+| `content_items_list` | `campaigns:read` | Items with status, send time, last error and latest card. With `item_id`, also the text and what blocks sending. Read-only. | `item_id`, `status`, `content_type`, `limit` |
+| `newsletter_setup_status` | `work:read` | What a newsletter still needs, whether a test was sent, and whether the two newsletter jobs are on. Never returns a setting's value. Read-only. | `campaign_id` |
+
 ## Approvals
 
 | Tool | Scope | Purpose | Key parameters |
@@ -7983,7 +8768,7 @@ Parameter lists are the fields callers actually send. Optional fields are includ
 | `approval_create` | `approvals:write` | Create a pending approval. Entity creates must send `on_approve` or `table` and `fields`. | `item_type`, `title`, `summary`, `table`, `fields`, `on_approve`, `metadata` |
 | `approval_list` | `approvals:read` | List approvals. | `limit`, `status` |
 | `approval_rank_set` | `approvals:write` | Set the priority order of pending approvals: a tier (`do_now`, `today`, `backlog`, `hold`), an optional rank and a one-line reason per card, plus the review date. Ordering only; it never decides a card. Decided cards are skipped. Requires `actor_runtime_id`. | `items` [`approval_id`, `tier`, `rank`, `reason`], `ready_as_of`, `note`, `clear` |
-| `approval_resolve` | `approvals:write` | Resolve an approval. A user session records that user as human. A PAT records the token as agent. A session cannot forge the agent identity. Human-only types can be approved only by an owner or admin. | `id`, `status` (`approved`, `rejected`, `deferred`), `decision_notes` |
+| `approval_resolve` | `approvals:write` | Resolve an approval. A user session records that user as human. A PAT records the token as agent. A session cannot forge the agent identity. Human-only types can be approved only by an owner or admin. A start card (`task_promote`) can be approved only by a person signed in to chytr, so this tool can reject or defer one but not approve it. | `id`, `status` (`approved`, `rejected`, `deferred`), `decision_notes` |
 
 ## Extraction
 
@@ -8049,8 +8834,9 @@ List, bulk, and metrics filter `owner_user_id` to the caller. A router card's `o
 | `task_scheduled_get` | `tasks:read` | Get one routine and its bound job. | `task_id` |
 | `task_scheduled_create` | `routines:write` | Create a scheduled task. Token only. Audited. | `project_id`, `title`, `schedule_cron`, `scheduled_workflow_template_id`, `assignee_type`, `assignee_id` |
 | `task_scheduled_update` | `routines:write` | Edit a scheduled task. Only keys you pass change. A cron change reaches the live job. Audited with before and after. | `task_id`, `title`, `description`, `schedule_cron`, `priority`, `project_id`, `scheduled_action`, `scheduled_workflow_template_id`, `scheduled_context_project_id`, `assignee_type`, `assignee_id`, `domain` |
+| `task_schedule_propose` | `approvals:write` | Ask an admin to start a scheduled task. Creates one pending `task_schedule_enable` card. The schedule stays off until an admin approves it, and an agent cannot approve it. If the schedule changes first, ask again. | `task_id`, `reason` |
 | `task_scheduled_disable` | `routines:write` | Stop a scheduled task and its job so nothing more is minted. Audited. | `task_id` |
-| `task_scheduled_enable` | `routines:write` | Enable a scheduled task and its job binding. Token only. Audited. | `task_id` |
+| `task_scheduled_enable` | `routines:write` | Enable a scheduled task and its job binding. On a self-hosted install an agent is refused: use `task_schedule_propose`. Token only. Audited. | `task_id` |
 | `task_scheduled_delete` | `routines:write` | Soft-delete a scheduled task. Disables the job and cancels the task. Audited. | `task_id` |
 | `routine_upsert` | `routines:write` | Create or update an instant routine, the binding that wakes a runtime when a task on its desk moves to `todo`. Only the fields you pass change. A new routine starts disabled unless `enabled` is set. Scheduled routines are refused; use `task_scheduled_create` and `task_scheduled_update`. Admin only. Audited. | `name`, `command`, `primary_runtime_id`, `project_id`, `enabled`, `prompt`, `task_defaults`, `note` |
 | `task_get` | `tasks:read` | Get one task with readiness, dependency edges, and parent. | `task` |
@@ -8112,6 +8898,9 @@ Runtime principals use PAT scope `goose:ask` to enqueue read-only internal reque
 | `work_clock_out` | `work:write` | Release a work item that has no task. | `work_item_id`, `status` (`done`, `failed`, `skipped`), `result`, `error` |
 | `work_status` | `work:read` | Read by exactly one selector. | `work_item_id`, or `kind` plus `ref`, or `run_id` |
 | `dispatch_health` | `work:read` | Recent dispatch results per agent runtime, with an error class (`auth`, `billing`, `network`, `timeout`, and others) and a healthy flag. Read-only. | `runtime_id`, `since_hours`, `limit_per_runtime`, `only_failing` |
+| `setup_status` | `work:read` | What the install still needs, part by part: `state` (`not_set_up`, `waiting_on_you`, `ready_to_test`, `on`, `failing`), `next_step`, `who`, and links to the screen and the setup guide. Also the scopes your key lacks for setup. Never returns a key. Read-only. | none |
+| `agent_setup_status` | `work:read` | How waking agents is set up: the master switch, each agent with its address, whether a token is saved, its pickup routine, daily limit and last wake, the schedule's time zone and hours, the chief of staff agent, and `next_steps`. Read-only. | none |
+| `agent_setup_propose` | `approvals:write` | Ask an admin to add an agent that can be woken. Creates one pending `agent_setup` card. Approving it adds the agent and its pickup routine. An agent cannot approve it, and it takes no token. | `name`, `kind`, `reason`, `endpoint_url`, `repo_url`, `project_id`, `daily_wake_limit` |
 | `background_jobs_list` | `work:read` | The background jobs of the install: what each does, on or off, schedule, last run, what it needs, and whether it costs money or sends anything. Read-only. | none |
 | `meeting_sync_check` | `work:read` | Count the Notion meeting notes a sync would save, and save none of them. When the setup is incomplete it returns `ok: false` and names the missing setting. The job `notion-sync-poll` cannot be turned on until a check has passed. | none |
 | `background_job_propose` | `approvals:write` | Ask an admin to turn on one background job. Creates one pending `background_job_enable` card. Nothing changes until an admin approves it, and an agent cannot approve it. | `jobname`, `reason` |
@@ -8147,6 +8936,22 @@ Runtime principals use PAT scope `goose:ask` to enqueue read-only internal reque
 | `marketing_asset_get` | `files:read` | One asset and its versions. | `asset_id` |
 | `marketing_media_publish` | `marketing:media:write` | Copy a committed file into the marketing-media bucket the social publishers read. Overwrites by default. | `file_id`, `dest_path`, `overwrite` |
 | `marketing_asset_set_current` | `files:write` | Point the asset at a version. | `asset_id`, `version` |
+
+## X
+
+These tools are on a second MCP server, `/functions/v1/mcp-x` on the project URL, not on `/api/mcp`. The same token works when it has the scope. Setup is on the X setup page of the self-host docs. Every tool except the first two takes `connection_id` or `label`; leave both out when only one account is connected.
+
+| Tool | Scope | Purpose | Key parameters |
+|---|---|---|---|
+| `x_connections_list` | `marketing:x:read` | The connected X accounts. Does not call X. | none |
+| `x_engagement_summary` | `marketing:x:read` | Metrics of the 10 newest posts of each account. | none |
+| `x_search_recent` | `marketing:x:read` | Search posts of the last 7 days. | `query`, `max_results`, `start_time`, `end_time`, `next_token` |
+| `x_user_timeline` | `marketing:x:read` | Posts of the connected account. | `max_results`, `pagination_token` |
+| `x_user_mentions` | `marketing:x:read` | Posts that mention the connected account. | `max_results`, `pagination_token` |
+| `x_tweet_lookup` | `marketing:x:read` | Posts by id. | `tweet_ids`, `tweet_id` |
+| `x_user_lookup` | `marketing:x:read` | One user by username. | `username` |
+| `x_bookmarks` | `marketing:x:read` | The account's bookmarks. | `max_results`, `pagination_token` |
+| `x_liked_tweets` | `marketing:x:read` | Posts the account liked. | `max_results`, `pagination_token` |
 
 ## Workflows
 
@@ -8382,7 +9187,8 @@ Tools with an empty `required_scopes` list (`entity_get`, `entity_state_get`) st
 | Actor | Can approve |
 |---|---|
 | Person in chytr whose session owns the card, or `is_admin()` | That card, including human-only types. A workspace role is not `is_admin()` |
-| Agent token with `approvals:write`, via `approval_resolve` or `extraction_review` | Types that are not human-only. The call stamps the actor as `agent` |
+| Agent token with `approvals:write`, via `approval_resolve` or `extraction_review` | Types that are not human-only, except start cards (`task_promote`). The call stamps the actor as `agent` |
+| App connected over OAuth, acting for a user | What that user can approve, except start cards (`task_promote`) |
 
 Human-only types: `graph_entity_merge`, `graph_entity_rename`, `graph_entity_create`, `graph_entity_alias`, `merge_proposal`, `stage2_identity`, `product_create`, `product_rename`, `engagement_outcome_achieve`, `workflow_cross_desk_grant`.
 
@@ -8619,6 +9425,8 @@ Products: `GET` and `POST /products`, `GET` and `PATCH /products/:id`.
 
 Campaign products: `GET` and `POST /campaigns/:id/products`, `DELETE /campaigns/:id/products/:productId`.
 
+Campaign sending list: `GET`, `POST` and `PATCH /campaigns/:id/sending-list`, `POST /campaigns/:id/sending-list/check`.
+
 Project actions under `/projects/:id`: `GET` and `PATCH` the row, `GET …/child-counts`, and `POST` `convert`, `delete`, `merge`, `owner`, and `undo-delete`.
 
 Cases: `GET` and `POST /cases`, `GET` and `PATCH /cases/:id`, outcomes on `/cases/:id/outcomes`.
@@ -8640,6 +9448,7 @@ Cases: `GET` and `POST /cases`, `GET` and `PATCH /cases/:id`, outcomes on `/case
 | `GET` | `/cockpit/api/runtimes/binding-options` | Runtimes you can bind a job to |
 | `GET`, `POST` | `/cockpit/api/ops/jobs` | Routines. `/cockpit/api/ops/routines` is the same handlers |
 | `GET` | `/cockpit/api/queue` | Queue and tick snapshot |
+| `GET`, `PATCH` | `/cockpit/api/agent-wakes` | Agent wake-ups: master switch, schedule clock, limits. Admin only |
 | `POST` | `/cockpit/api/queue/bind` | Set or clear a job's primary runtime |
 | `POST` | `/cockpit/api/queue/heartbeat` | `bootstrap` or `run_now` |
 | `GET`, `POST` | `/cockpit/api/tokens` | List tokens, or issue one. Plaintext is in the create response only |

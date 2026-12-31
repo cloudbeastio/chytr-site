@@ -58,6 +58,7 @@ Cursor was renamed Grok Build on 30 November 2026. The desktop app and the `grok
 - **How it connects:** `grok` adds chytr as an MCP server, with a chytr key.
 - **What you pay for:** your Grok Build plan or an API key, billed through your Grok Build account. It can also use a model you supply.
 - **In our run:** Grok Build 2.0.31 claimed "Fix the Sunday opening hours on the bakery site", changed one line, committed it, posted the diff and checked in. It used an open model on our own computer, not an xAI model.
+- **Step by step:** [Cursor and chytr](/integrations/cursor), for the app and Cursor Cloud. There the connection is tested on v0.1.9; a full task is not tested yet.
 
 ### Grok bots
 

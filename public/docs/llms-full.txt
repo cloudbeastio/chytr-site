@@ -419,6 +419,7 @@ What you have now is the loop every other guide builds on: a person hands over a
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)
 
 # source: https://chytr.ai/docs/guides/how-we-run-our-marketing
 
@@ -6722,6 +6723,7 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 
 - [AI agents](/integrations/ai-agents)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)
 
 # source: https://chytr.ai/docs/features/desks
 
@@ -8058,6 +8060,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)
 
 # source: https://chytr.ai/docs/features/api-keys
 
@@ -8130,6 +8133,7 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)
 
 # source: https://chytr.ai/docs/features/domains
 

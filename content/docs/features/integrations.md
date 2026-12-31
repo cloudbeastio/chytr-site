@@ -112,3 +112,4 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)

@@ -221,3 +221,4 @@ Expected result: the task, the project comments, and an acknowledgement of unrea
 
 - [AI agents](/integrations/ai-agents)
 - [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)

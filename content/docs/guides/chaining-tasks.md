@@ -257,7 +257,7 @@ To see every waiting task, open **Work**, choose **Blocked** and unfold **Backlo
 
 The next task was not on the start card you approved, so chytr does not start it. It stays in Backlog, and a new card arrives in the Inbox with the note "Predecessor finished — approve to start this task." Choose **Start task** on it. The close card warns you first, with **Needs your promote** in its **Kicks off** list.
 
-**Subtasks are different.** A task that has a parent starts when the task before it closes, even if nobody approved it. If you want to approve every task, do not make the tasks in a chain subtasks of another task.
+**Subtasks are different.** For a subtask, approval of its parent counts too. From v0.1.9, when the earlier task closes, a waiting subtask moves to Todo only if a person approved the subtask, its parent, or a task above the parent. Otherwise it stays in Backlog and a start card arrives in the Inbox. An agent can add a subtask under a parent you already approved, and that subtask starts without a card. If you want to approve every task yourself, do not make the tasks in a chain subtasks of another task.
 
 ### You cancel a task in the middle
 

@@ -9,6 +9,7 @@ status: published
 unlisted: false
 features:
   - features/agents
+  - features/escalations
   - features/routines
   - features/tasks
   - features/work-items
@@ -364,7 +365,8 @@ To plan work that depends on other work, see [Chaining tasks](/docs/guides/chain
 
 ## Features used
 
-- [Connecting agents](/docs/features/agents): the agent, wake-ups, limits and escalations.
+- [Connecting agents](/docs/features/agents): the agent, wake-ups and limits.
+- [Escalations](/docs/features/escalations): choosing the chief of staff agent, and how a question gets its answer.
 - [Routines](/docs/features/routines): the pickup routine and the schedule.
 - [Tasks](/docs/features/tasks): the board, Stuck and reassigning.
 - [Work items](/docs/features/work-items): the claim that runs out when an agent stops.

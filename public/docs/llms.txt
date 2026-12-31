@@ -87,6 +87,8 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Work items](https://chytr.ai/docs/features/work-items)
 - [Pull requests](https://chytr.ai/docs/features/pull-requests)
 - [GitHub](https://chytr.ai/docs/features/github)
+- [Escalations](https://chytr.ai/docs/features/escalations)
+- [Pre-call briefs](https://chytr.ai/docs/features/briefs)
 
 ### Organization · Departments · Support
 
@@ -128,6 +130,11 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Notifications](https://chytr.ai/docs/features/notifications)
 - [Queues](https://chytr.ai/docs/features/queues)
 - [Logs](https://chytr.ai/docs/features/logs)
+
+### Organization · Workspace
+
+- [Projects](https://chytr.ai/docs/features/projects)
+- [Comments](https://chytr.ai/docs/features/comments)
 
 ## Reference
 

@@ -50,6 +50,19 @@ site page, check each fact against the release, then record the new hashes:
 npm run sync:docs -- /path/to/chytr-release-checkout --record-site-pages
 ```
 
+### Pages ahead of the release
+
+Some pages can be published before the release that ships their text, when the installed version
+already does what they describe. `content/docs-site/_ahead.json` lists them, with the older release
+and the hash of each page file in it (`null` for a page that release does not have).
+
+A sync from a checkout that still has the older text, or lacks one of the pages, stops before it
+writes anything and names the pages. A later release that has them passes with no extra step. After
+that sync, delete `_ahead.json`.
+
+To publish pages this way, sync from an export of the source made with the release's own export
+script, never from the raw source, and check that nothing else differs from the published release.
+
 ### Guides
 
 Guides are written here, not in the release docs. They live in `content/docs-guides/`:
@@ -152,7 +165,8 @@ npm run build && npm run check:seo
 
 A page in `_nav.json` may carry a `group`, with levels separated by ` · `
 (`Organization · Departments · Sales`). The sidebar, the docs index and `llms.txt` show the pages
-under those headings, in page order. Groups never change a URL.
+under those headings, in page order. The sync keeps pages of one group together. Groups never
+change a URL.
 
 ## Sitemap, robots and page addresses
 

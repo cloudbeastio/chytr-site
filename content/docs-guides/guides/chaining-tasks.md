@@ -11,6 +11,7 @@ features:
   - features/tasks
   - features/approvals
   - features/work-items
+  - features/comments
   - features/workflows
   - features/agents
   - reference/mcp-tools
@@ -329,6 +330,7 @@ To have a second and third agent check each task before it closes and the next o
 - [Tasks](/docs/features/tasks): the board, the waiting line and the **Blocked** view.
 - [Approvals](/docs/features/approvals): the start card for the chain, and the close cards with their **Kicks off** list.
 - [Work items](/docs/features/work-items): what the agent claims when a task reaches Todo.
+- [Comments](/docs/features/comments): where each task's result is, for the next task to read.
 - [Workflows](/docs/features/workflows): templates for a set of tasks you repeat.
 - [Connecting agents](/docs/features/agents): the agent that creates, links and works the tasks.
 - [MCP tools](/docs/reference/mcp-tools): `task_create`, `task_dependency_set`, `task_dependency_list`, `task_dependency_remove`, `task_request_promote`, `comment_list`, `work_item_checkin`.

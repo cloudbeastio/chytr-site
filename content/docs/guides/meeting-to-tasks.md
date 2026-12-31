@@ -16,6 +16,7 @@ features:
   - features/tasks
   - features/contacts
   - features/accounts
+  - features/briefs
   - reference/mcp-tools
 ---
 
@@ -341,6 +342,8 @@ Open **Work** (`/tasks`), unfold **Done** and open the price note. Read its acti
 
 The agent did the reading and the filing. You decided what became work.
 
+The call and the two notes are also what an agent reads to write a [pre-call brief](/docs/features/briefs) before you next speak to the bakery.
+
 ## Features used
 
 - [Meetings and extraction](/docs/features/meetings): the check-in that files a whole call.
@@ -351,4 +354,5 @@ The agent did the reading and the filing. You decided what became work.
 - [Tasks](/docs/features/tasks): the follow-ups and where each one ended.
 - [Contacts](/docs/features/contacts): Pia and Oswin, and the note on Pia.
 - [Accounts](/docs/features/accounts): Brambleby Bakery and its note.
+- [Pre-call briefs](/docs/features/briefs): what an agent can write from this call before the next one. This guide does not make one.
 - [MCP tools](/docs/reference/mcp-tools): `entity_match_search`, `meeting_graph_checkin`, `entity_notes_list`, `graph_checkin_revert`, `activity_timeline`, `task_list`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.

@@ -36,7 +36,7 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 - The agent `larkfield-helper`, its key and the `mcp` shell helper from [Connect your first agent](/docs/guides/connect-your-first-agent). If you have not done that guide, do it first. The same key works here with no extra scope.
 - No outside service.
 
-**A new install does not wake the agent.** When a task is closed, the next one moves to Todo by itself, but nothing calls its agent. The agent has to check for work (step 6).
+**Waking agents starts off.** When a task is closed, the next one moves to Todo by itself, but until you turn wake-ups on, nothing calls its agent. The agent has to check for work (step 6). From v0.1.9 you can [let chytr wake it](/docs/features/agents#let-chytr-wake-your-agent): in our test, closing one task woke the agent of the next.
 
 **You ask an agent to set the links.** The screens show what a task is waiting for. No screen adds, changes or removes a link.
 
@@ -172,7 +172,7 @@ Open **Inbox** (`/approvals`). One **Start task** card covers all five tasks. **
 
 ![One start card for the whole chain](/docs/guides/chaining-tasks/chain-start-card.png)
 
-The card has a warning that `larkfield-helper` cannot run. That is the new install again: nothing wakes the agent. Approve anyway.
+The card has a warning that `larkfield-helper` cannot run. It means chytr has no pickup routine to wake this agent with. The steps here do not need one, so approve anyway.
 
 | Button | What it does |
 |---|---|

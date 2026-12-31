@@ -42,12 +42,12 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 - The `mcp` shell helper from that same step, with `CHYTR` and `CHYTR_KEY` set.
 - Your own email, to send the messages.
 
-Four things a new install does not do, which shape the steps below:
+Four things about a new install shape the steps below:
 
 - **It does not find companies.** The agent looks for them with its own tools, such as web search, or you give it a list. chytr checks for duplicates, holds the scores and keeps the history.
 - **It does not send email.** You send each message. chytr records that it was sent.
-- **It does not run a sequence.** A follow-up is a task with a due date. Nothing happens on that date until the agent asks for its work.
-- **It does not wake the agent.** You start the agent, as in the first guide.
+- **It does not run a sequence.** A follow-up is a task with a due date. Nothing happens on that date until the agent asks for its work, or a schedule you set up starts it.
+- **Waking agents and schedules start off.** You start the agent, as in the first guide. From v0.1.9 you can [let chytr wake it](/docs/features/agents#let-chytr-wake-your-agent).
 
 Use your own host in place of `https://chytr.example.com`.
 
@@ -299,7 +299,7 @@ export OTHER_TASK=paste-the-id-of-corins-follow-up
 mcp task_request_promote "{\"task_ids\":[\"$TASK\",\"$OTHER_TASK\"],\"actor_runtime_id\":\"$RUNTIME\"}"
 ```
 
-Open **Inbox** and choose **Start task**. The card has a warning that `larkfield-sales` cannot run. That is the new install again: nothing wakes the agent. Both tasks move to **Todo** on **Work** (`/tasks`) and wait there. The board does not show due dates. Open a task and choose **Details** to see its date.
+Open **Inbox** and choose **Start task**. The card has a warning that `larkfield-sales` cannot run. It means chytr has no pickup routine to wake this agent with. The steps here do not need one. Both tasks move to **Todo** on **Work** (`/tasks`) and wait there. The board does not show due dates. Open a task and choose **Details** to see its date.
 
 ![Both follow-ups in Todo, with the due date in Details](/docs/guides/leads-to-conversations/follow-up-due.png)
 
@@ -413,11 +413,11 @@ mcp task_cancel "{\"task_id\":\"$OTHER_TASK\",\"reason\":\"He asked us not to wr
 
 ### The due date passed and nothing happened
 
-That is how a new install works. The date does not start anything. Run the step 7 prompt, or have your own scheduler start the agent each morning.
+The date does not start anything, on v0.1.9 either. Run the step 7 prompt. Or, from v0.1.9, [turn on agent wake-ups](/docs/features/agents#let-chytr-wake-your-agent) and add a [schedule](/docs/features/routines#schedules-on-a-self-hosted-install) that gives the agent a task with that prompt each morning.
 
 ### **+ New ICP** on the ICP screen fails
 
-On v0.1.7 the form on the ICP screen ends in an error on a new install: `requested_by "cockpit:icp-profiles" is not a registered actor`. It also leaves a draft behind with no card to approve. That is why step 1 goes through the agent. If you already tried the form, run step 1 anyway: the agent's proposal becomes version 2, and approving it works. In step 3, write `2` for `icp_version_scored`.
+On v0.1.7 and v0.1.9 the form on the ICP screen ends in an error on a new install: `requested_by "cockpit:icp-profiles" is not a registered actor`. It also leaves a draft behind with no card to approve. That is why step 1 goes through the agent. If you already tried the form, run step 1 anyway: the agent's proposal becomes version 2, and approving it works. In step 3, write `2` for `icp_version_scored`.
 
 ### `insufficient_scope`
 

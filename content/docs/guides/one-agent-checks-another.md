@@ -37,7 +37,7 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 - The `mcp` shell helper from [Connect your first agent](/docs/guides/connect-your-first-agent). If you have not done that guide, do it first.
 - Two or three agents that speak MCP. [AI agents](/integrations/ai-agents) shows how to connect Claude and Grok Build. You can also make every call yourself with the helper, one role at a time.
 
-**A new install does not wake agents.** When the work reaches QA, nothing tells QA. You start each agent when its turn comes, or the agent checks for work. Steps 4 to 7 say how each one finds its turn.
+**Waking agents starts off.** Until you turn it on, nothing tells QA when the work reaches it. You start each agent when its turn comes, or the agent checks for work. From v0.1.9 you can [let chytr wake your agents](/docs/features/agents#let-chytr-wake-your-agent): in our test, a task that reached QA woke the QA agent. Steps 4 to 7 say how each one finds its turn.
 
 **Use different models if you can.** In our opinion, work checked by a different LLM comes out better than work done in one large repo where a single vendor's agent runs its own subagents. That is an opinion, not a measurement. In our run:
 
@@ -65,7 +65,7 @@ Open **Organization → Workforce → Agents** (`/settings/agents`). Under **Cre
 | `larkfield-qa` | Tests that it works | `Claude CCR` |
 | `larkfield-review` | Checks it against the business goal | `Cursor Cloud (in-app)` for Grok Build |
 
-`Claude CCR` also asks for an endpoint and a token. Nothing calls them on a new install, so any `https://` address and any text will do.
+`Claude CCR` also asks for an endpoint and a token. Nothing calls them while wake-ups are off, so any `https://` address and any text will do here.
 
 ### 2. Give each one its own key
 
@@ -297,7 +297,7 @@ QA fails and reviewer rejects count together, and the count does not start again
 
 chytr refuses. The message is "QA or review still pending", with the agents it is waiting for. This held in our tests with no pull request on the task, both in QA and in Review.
 
-The same message offers **Override and close**, for an owner who wants to skip the checks. Do not use it on v0.1.7. It failed every time we tried it: the task stayed open, but its checks were marked as waived. To recover, choose **Actions → Override move → Todo → Confirm move** and let the assignee submit again.
+The same message offers **Override and close**, for an owner who wants to skip the checks. Do not use it on v0.1.7 or v0.1.9. It failed every time we tried it: the task stayed open, but its checks were marked as waived. To recover, choose **Actions → Override move → Todo → Confirm move** and let the assignee submit again.
 
 ### QA's check-in is refused with `evidence_required`
 

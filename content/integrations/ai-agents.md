@@ -18,7 +18,7 @@ docs:
 
 chytr is a source-available business OS that you run yourself. People hand out tasks and approve results, agents do the work, and every decision is kept. A task has one assignee, and that can be a person or an AI agent. Either way it is the same task, with the same review and the same record.
 
-This page shows three kinds of agent side by side: Claude, Grok Build (the new name for Cursor) and Grok bots. **Assigning a task does not wake the agent.** On the version you install, you start the agent, or the agent checks for work.
+This page shows three kinds of agent side by side: Claude, Grok Build (the new name for Cursor) and Grok bots. **Waking agents starts off.** Until you turn it on, you start the agent, or the agent checks for work. From v0.1.9 chytr can [wake your agent](/docs/features/agents#let-chytr-wake-your-agent) when its task moves to Todo.
 
 Checked on a new install of chytr v0.1.7: Claude and Grok Build each finished a task. Grok bots are not tested yet. The screenshots are from that install, which uses the made-up company from the guides, Larkfield Studio.
 
@@ -83,7 +83,7 @@ Open **Organization → Workforce → Agents** (`/settings/agents`). Under **Cre
 
 | Name we used | Runtime to choose | Endpoint URL and token |
 |---|---|---|
-| `larkfield-claude` | Claude CCR | Required. Nothing calls them on a new install, so any `https://` address and any text will do |
+| `larkfield-claude` | Claude CCR | Required. Nothing calls them while wake-ups are off, so any `https://` address and any text will do |
 | `larkfield-build` | Cursor Cloud (in-app) | Not asked for |
 | `larkfield-bot` | Grok Bots (webhook) | Required, as for Claude |
 
@@ -113,7 +113,7 @@ If the task is not a code change with a pull request, mark it as non-code work, 
 
 ### 4. Connect the agent
 
-Use the address of the `mcp` Edge Function. On a local install that is `http://127.0.0.1:54321/functions/v1/mcp`; on a hosted project it is your Supabase project URL followed by `/functions/v1/mcp`. Do not use the app's own `/api/mcp` address for Claude Code in v0.1.7; it fails to connect there.
+Use the address of the `mcp` Edge Function. On a local install that is `http://127.0.0.1:54321/functions/v1/mcp`; on a hosted project it is your Supabase project URL followed by `/functions/v1/mcp`. Do not use the app's own `/api/mcp` address for Claude Code in v0.1.7; it fails to connect there. On v0.1.9 it connected at both addresses.
 
 Claude Code:
 
@@ -172,9 +172,9 @@ Open **Inbox** (`/approvals`). Each finished task has a card with the agent's no
 
 ## Limits
 
-- **Assigning does not start the agent.** The part of chytr that would call it is not in the release. A saved endpoint and token are kept but not used.
-- **Use the Edge Function address in v0.1.7.** Claude Code fails to connect through the app's own `/api/mcp` address, with an HTTP 502. Grok Build connected through both.
-- **Old names in the form.** There is no agent kind called Grok Build in v0.1.7. The kind is a label on a new install and does not change what the agent can do.
+- **Assigning does not start the agent on a new install.** From v0.1.9 chytr can call the saved endpoint when a task moves to Todo, but that is off until you [turn it on](/docs/features/agents#let-chytr-wake-your-agent). In our test the call reached an agent on the same computer, through a small program we wrote. We did not test it with a Claude Code routine, Grok Build in the cloud or a Grok bot.
+- **Use the Edge Function address in v0.1.7.** Claude Code fails to connect through the app's own `/api/mcp` address, with an HTTP 502. Grok Build connected through both. On v0.1.9 Claude Code connected through both as well.
+- **Old names in the form.** There is no agent kind called Grok Build in v0.1.7 or v0.1.9. The kind does not change what the agent can do. It does decide how chytr calls the agent once wake-ups are on; see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 - **Grok bots are not tested yet.** We have not run a bot against this release. A bot runs in the cloud, so it cannot open a local install; chytr needs a public `https://` address.
 - One claim lasts thirty minutes unless the agent extends it. If an agent stops, move the task back to Todo and start it again.
 

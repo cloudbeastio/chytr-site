@@ -23,6 +23,8 @@ The New UI replaces the grouped sidebar with a rail of four destinations. Every 
 | Work | `/tasks` | The task board. See [Tasks](/docs/features/tasks). |
 | Organization | `/org` | A searchable directory of every other screen. Type in **Search destinations…** to filter. Sections, in order: Strategy; Departments · Sales; Departments · Marketing; Departments · Operations & Product; Departments · Support; Workforce; Knowledge; Automations; Administration; Workspace. Some rows show a live count and the first five records (desks, projects, routines, workflows, knowledge, agents). An Agents card lists every runtime. Admin-only screens are hidden from members; hiding is not a permission, each screen still enforces its own access. |
 
+![The Organization directory, with the rail of four destinations on the left](/docs/features/new-ui/org.png)
+
 Where sign-in lands: `/home` when both New UI and `feature.cockpit_task_first` are on for the user; otherwise `/approvals`. The deploy variable `COCKPIT_HOME` (`deck`, `dash`, `tasks`) overrides both.
 
 ### Turning it on

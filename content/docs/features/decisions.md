@@ -12,6 +12,8 @@ unlisted: false
 
 ## What it does
 
+![The Decisions · Rank-1 screen with its gate and agreement filters](/docs/features/decisions/decisions.png)
+
 Decisions show how activity quality was classified, so a shadow result can disagree with the live label without silently changing it.
 
 Open **Decisions** (`/decisions`). Each row is one classification: when it ran, the activity, shadow versus live quality, confidence, and the gate (`auto`, `hold`, `escalate`, or `blocked_by_rule`). Filter by gate, or by whether the shadow agrees with the live label. The row links to the decision record and, when one exists, the approval.

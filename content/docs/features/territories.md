@@ -12,6 +12,8 @@ unlisted: false
 
 ## What it does
 
+![The Territories screen before any territory is mapped](/docs/features/territories/territories.png)
+
 Territories show who covers a slice of a partner's map, so a campaign can target a patch instead of a loose list of accounts.
 
 Open **Territories** (`/territories`). A territory is a coverage slice on a partner account: region, industry, and segment, with the people who cover it. The list and the drawer only call the session API. A signed-in person can create a row. An agent proposes one and waits for approval. There is no MCP tool that lists or inserts territories directly.

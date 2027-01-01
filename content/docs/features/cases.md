@@ -12,6 +12,10 @@ unlisted: false
 
 ## What it does
 
+![The Cases screen with its search and status filter](/docs/features/cases/cases.png)
+
+![The new case form: title, account and an optional project](/docs/features/cases/cases-new.png)
+
 Cases keep a customer problem on the account it belongs to, so the outcome is something you can confirm instead of a note that disappears.
 
 Open **Cases** (`/cases`). A case needs an account. A project is optional. You can open one from the board and mark it resolved. Outcomes are the committed results on a deal or a project. An agent can create and update an outcome. Setting it achieved files a human-only card (`engagement_outcome_achieve`). The agent cannot flip that itself.

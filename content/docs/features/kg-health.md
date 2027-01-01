@@ -12,6 +12,8 @@ unlisted: false
 
 ## What it does
 
+![The KG Health screen: extraction gaps, graph counts, the decision ledger and Job Liveness](/docs/features/kg-health/kg-health.png)
+
 KG Health shows whether the graph is intact, so you can see missing links and extraction gaps before they turn into bad proposals.
 
 Open **KG Health** (`/health`). Tiles cover entity counts, hygiene, recent decisions, and extraction gaps. A gap is something the pipeline noticed and did not finish. This page does not resolve it. Resolution is an approval card. See [Approvals](/docs/features/approvals) and [Meetings and extraction](/docs/features/meetings).

@@ -12,6 +12,10 @@ unlisted: false
 
 ## What it does
 
+![The Products screen with status and product line filters](/docs/features/products/products.png)
+
+![The new product form: name, product line, list price and pricing model](/docs/features/products/products-new.png)
+
 Products are the catalog, so a deal line and a campaign link both point at one definition of what you sell.
 
 Open **Products** (`/products`). Filter by status and product line, search by name, and create or archive from the board. A signed-in person creates a product directly on this screen. An agent does not get that shortcut. `product_upsert` files a human-only approval for a create (`product_create`) or a rename (`product_rename`). Other field updates can go through in the same tool.

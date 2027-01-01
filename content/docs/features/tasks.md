@@ -308,3 +308,4 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
+- [GitHub](/integrations/github)

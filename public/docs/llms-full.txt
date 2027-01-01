@@ -4,7 +4,7 @@
 
 Think of this site as a thesis to be tested against. It is my point of view on how an organization adopts AI, written down as work you can copy.
 
-A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work. The code opens to everyone soon, so you can check it yourself.
+A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work, with the code there for you to check.
 
 ## The claim
 
@@ -33,7 +33,7 @@ I might be wrong. A thesis gets tested and scrutinized, hard. I welcome that. It
 | The claim | What we have seen | What we haven’t |
 |---|---|---|
 | Built for any agent | We run agents from three AI companies on our own system every day, through the same connection | Only one of them has been tested on a fresh install so far |
-| Built so anyone can run it | We run a whole company on it. A clean install passed | Nobody outside us has installed it yet, because the code is not public yet. When it is, you could be the first to prove it or break it |
+| Built so anyone can run it | We run a whole company on it. A clean install passed | Nobody outside us has installed it yet. You could be the first to prove it or break it |
 | A different model should check the work | We have worked this way since November | It is an opinion. We have not measured it |
 | Verify each task before the next one starts | One approval once started 17 tasks at the same moment and 8 of them stopped. We now start work one step at a time | Work outside software, sales and marketing |
 | You can see what the agents are doing | A sync once reported success for weeks while it was refusing writes. Now every write is checked and a refusal is loud | A company with no technical person on hand |
@@ -44,7 +44,7 @@ This is a thesis, so try to break it.
 
 Argue with it in public. Reply to us on X at [@cloudbeast_llc](https://x.com/cloudbeast_llc) and say which part you think is wrong.
 
-Read the guides. Each one is a real job, done start to finish. When the code opens, run one and see if you get what we got.
+Run a guide and see if you get what we got. Each guide is a real job, done start to finish.
 
 ## What is here and where to find it
 

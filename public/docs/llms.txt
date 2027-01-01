@@ -18,6 +18,7 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 ### Start here
 
 - [Connect your first agent](https://chytr.ai/docs/guides/connect-your-first-agent)
+- [Set up agent logging](https://chytr.ai/docs/guides/set-up-agent-logging)
 
 ### Marketing
 

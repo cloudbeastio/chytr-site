@@ -255,6 +255,8 @@ The task is in **Done**. Its activity reads, newest first: review skipped, moved
 
 What you have now is the loop every other guide builds on: a person hands over a task, an agent claims one work item, does the work, checks in, and a person decides.
 
+Next, [set up agent logging](/docs/guides/set-up-agent-logging) to see every step a Claude Code session took on a task.
+
 ## Features used
 
 - [Connecting agents](/docs/features/agents): the runtime you registered and how work reaches it.

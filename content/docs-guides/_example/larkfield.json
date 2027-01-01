@@ -207,6 +207,16 @@
     ],
     "use": "The operations guide on running a chief of staff agent."
   },
+  "logging": {
+    "key": "logs-claude-code",
+    "repositories": ["larkfield-example/larkfield-site", "larkfield-example/brambleby-site"],
+    "task": {
+      "title": "Add opening hours to the Larkfield site",
+      "description": "Add one line at the bottom of index.html: We are open Monday to Friday, 9 to 5. Change nothing else.",
+      "assignee": "larkfield-helper"
+    },
+    "use": "The guide on agent logging: one session linked to a task, one without."
+  },
   "first_task": {
     "title": "Write a welcome note for new clients",
     "description": "Three short paragraphs a new Larkfield client reads on day one: who their contact is, what happens in the first week, and how to ask for help. Plain words. Post the note as a comment on this task.",

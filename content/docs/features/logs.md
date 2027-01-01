@@ -67,3 +67,7 @@ Expected result: the line is appended and the lease heartbeat moves forward. The
   "level": "info"
 }
 ```
+
+## Guides that use this
+
+- [Set up agent logging](/docs/guides/set-up-agent-logging)

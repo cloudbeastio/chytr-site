@@ -44,9 +44,17 @@
           "group": "Start here"
         },
         {
+          "slug": "set-up-agent-logging",
+          "title": "Set up agent logging",
+          "order": 2,
+          "status": "published",
+          "unlisted": false,
+          "group": "Start here"
+        },
+        {
           "slug": "how-we-run-our-marketing",
           "title": "How we run our marketing with chytr",
-          "order": 2,
+          "order": 3,
           "status": "published",
           "unlisted": false,
           "group": "Marketing"
@@ -54,7 +62,7 @@
         {
           "slug": "deal-to-signed-sow",
           "title": "Run a deal from first call to signed SOW",
-          "order": 3,
+          "order": 4,
           "status": "published",
           "unlisted": false,
           "group": "Sales"
@@ -62,7 +70,7 @@
         {
           "slug": "leads-to-conversations",
           "title": "Turn a lead list into conversations",
-          "order": 4,
+          "order": 5,
           "status": "published",
           "unlisted": false,
           "group": "Sales"
@@ -70,7 +78,7 @@
         {
           "slug": "clients-desks-agents",
           "title": "Run several clients with a desk and an agent for each",
-          "order": 5,
+          "order": 6,
           "status": "published",
           "unlisted": false,
           "group": "Client delivery"
@@ -78,7 +86,7 @@
         {
           "slug": "one-agent-checks-another",
           "title": "Have one agent check another's work",
-          "order": 6,
+          "order": 7,
           "status": "published",
           "unlisted": false,
           "group": "Client delivery"
@@ -86,7 +94,7 @@
         {
           "slug": "chaining-tasks",
           "title": "Chaining tasks",
-          "order": 7,
+          "order": 8,
           "status": "published",
           "unlisted": false,
           "group": "Operations"
@@ -94,7 +102,7 @@
         {
           "slug": "stop-duplicates",
           "title": "Stop duplicate records and tasks",
-          "order": 8,
+          "order": 9,
           "status": "published",
           "unlisted": false,
           "group": "Operations"
@@ -102,7 +110,7 @@
         {
           "slug": "meeting-to-tasks",
           "title": "Turn a meeting transcript into follow-up tasks",
-          "order": 9,
+          "order": 10,
           "status": "published",
           "unlisted": false,
           "group": "Operations"
@@ -110,7 +118,7 @@
         {
           "slug": "chief-of-staff-agent",
           "title": "Run a chief of staff agent",
-          "order": 10,
+          "order": 11,
           "status": "published",
           "unlisted": false,
           "group": "Operations"

@@ -35,6 +35,8 @@ The sync saves the notes from one Notion database as meetings in chytr. A note i
 
 Column names are case-sensitive. Pages titled VOID are skipped.
 
+You do not need Notion's own AI meeting notes for this. Those record the call and write the transcript and the summary, and Notion includes them only in some paid plans: at the time of writing, Business and Enterprise. See [Notion's help page](https://www.notion.com/help/ai-meeting-notes). The sync saves any page in the database that has its `Summary` filled in, so notes you type yourself or paste from another notetaker work too. The rest of the page is saved with it.
+
 ### Set it up
 
 Steps 1 to 3 need a person, because they handle a key. An agent can do the rest and ask you to approve.
@@ -63,7 +65,13 @@ The sync runs at the start of each hour and saves up to 25 notes per run, newest
 
 The same messages are stored with each run in the `routine_runs` table. A failed scheduled run also shows in `cron_status`.
 
-Saving a meeting does not create follow-up tasks. That needs an agent.
+Saving a meeting does not create follow-up tasks. An agent does that:
+
+1. Set up an agent and turn on [agent wake-ups](/docs/features/agents#let-chytr-wake-your-agent). Its API key also needs `graph:write`.
+2. On the Agents screen, choose it under **Agent for meeting notes**.
+3. On [Queues](/docs/features/queues), turn on **Meeting follow-ups** (`meeting-extract-drain`).
+
+Every new note then wakes that agent once, at most 10 notes every 10 minutes and within its daily limit. It reads the note and proposes follow-up tasks as cards. Nothing becomes a task until you approve it.
 
 ## MCP tools
 
@@ -114,3 +122,7 @@ Expected result: counts by extraction action type for that window. A zero count 
 ## Guides that use this
 
 - [Turn a meeting transcript into follow-up tasks](/docs/guides/meeting-to-tasks)
+
+## Integration pages
+
+- [Notion](/integrations/notion)

@@ -36,11 +36,13 @@ The baseline needs the extensions listed in [Requirements](/docs/self-host/requi
 
 ## Local stack
 
+Before the first `supabase start`, add the sign-in code to the email: create the template file and the `config.toml` lines in [Sign-in email must carry the code](/docs/self-host/app#sign-in-email-must-carry-the-code). Without them nobody can sign in, and adding them later needs a restart.
+
 From the repo root, `supabase start` applies every file in `supabase/migrations` (the baseline, then the release files), then serves Auth, REST, and Edge Functions. It prints the API URL and the local keys. Put those in `apps/cockpit/.env.local`. A local run does not use `supabase link`, `supabase db push`, or `supabase functions deploy`. `functions deploy` needs a linked hosted project. The hosted link path above is still unrehearsed.
 
 `supabase start` on a current CLI prints the keys as **Publishable** and **Secret**. Publishable is the value for `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Secret is the value for `SUPABASE_SERVICE_ROLE_KEY` and for the service-role calls in [First user](/docs/self-host/first-user).
 
-If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
+If another local Supabase project is already running on the machine, `supabase start` stops with `Bind for 0.0.0.0:54322 failed: port is already allocated`. Either stop that project (`supabase stop --project-id <its id>`) or give this one its own `project_id` (the first setting in the file, any short name) and its own ports in your local copy of `supabase/config.toml` (`port` under `[api]`, `[db]`, `[studio]`, `[inbucket]` and `[analytics]`, plus `shadow_port` under `[db]`). The shipped file has no `[inbucket]` and no `[analytics]` section, so add each with `enabled = true` and a `port`. The defaults they replace are 54321 (API), 54322 (database), 54323 (Studio), 54324 (mail catcher) and 54327 (analytics); a start that gets past the database port can still stop on 54327.
 
 Then use your ports wherever these pages use a default. Every `curl` example that names `http://127.0.0.1:54321` means the API URL that `supabase start` printed, the `psql` examples use the database port, and the sign-in email is at the mail catcher (Mailpit) URL from the same output. These settings do not change the app's own URL, `http://127.0.0.1:3000`. If port 3000 is taken too, see [If port 3000 is taken](/docs/self-host/app#if-port-3000-is-taken).
 
@@ -75,9 +77,9 @@ Setup stores two values in Supabase Vault:
 - `project_url`: the address the database calls Edge Functions on. On a local stack this is `http://api.supabase.internal:8000`, the API's name inside the stack's Docker network. Set `JOBS_PROJECT_URL` to use another address.
 - `edge_cron_secret`: a random value that proves to a function that a job called it. The database makes it. It is never printed.
 
-17 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected.
+18 jobs start on: search indexing (every minute), ingestion, workflow triggers, the flow worker, Google sync, the lease and message sweeps, the missed routine check, and clean-up. None of them calls a paid model or sends anything. Google sync does nothing until a Google account is connected: [Google setup](/docs/self-host/google).
 
-8 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money or send email. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync).
+13 jobs start off. Turn one on when you have what it needs. All of them except the Notion sync can cost money, send email, post to X or hand addresses to Resend. The Notion sync needs a short setup first: [Turn on meeting sync](#turn-on-meeting-sync). So does the newsletter: [Newsletter setup](/docs/self-host/newsletter). And X posts: [X setup](/docs/self-host/x).
 
 The list, and how to turn one on or let an agent ask you to, is in [Queues](/docs/features/queues#background-jobs-on-a-self-hosted-install).
 
@@ -98,11 +100,13 @@ An agent can do steps 5 and 6 and ask you to approve. The full list of columns a
 
 ## Edge Functions
 
-Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 32 functions ship in this export.
+Sign-in and the task board use Supabase Auth and PostgREST RPCs. They do not require an Edge Function. You deploy functions when you turn on the features that call them. 37 functions ship in this export.
 
-> The agent heartbeat and dispatch functions (`ops-heartbeat`, `ops-dispatch`), the X, Instagram, and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
+> The Instagram and TikTok publishers and their MCP servers, the Notion marketing bridge, the analytics drain, and the chytr log ingest do not ship. Do not expect them to exist on your project.
 
-**Scheduled agent dispatch is not included.** The function that ticks routines and the function that wakes a runtime on a schedule are left out of this tree. Routine rows exist in the schema, but nothing ticks them. The [background jobs](#background-jobs) are separate and do run. A task still reaches an agent when the agent polls or claims it over MCP. See [Queues](/docs/features/queues).
+**Waking agents starts off.** `ops-dispatch` calls an agent's address and `ops-heartbeat` runs the schedules. Both functions are in the release from v0.1.9; the job that calls them is switched off. A local stack already serves them. On a hosted project, deploy both. They do nothing until an admin turns on agent wake-ups. The other [background jobs](#background-jobs) do not depend on them. While wake-ups are off, an agent gets its work by asking for it over MCP.
+
+An agent that runs in the cloud can only work on an install it can reach over the internet. An install on `127.0.0.1` needs an agent on the same computer. See [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 ### Authentication
 
@@ -160,8 +164,13 @@ A call that fails every mode gets a 401.
 | `backfill-orchestrator` | Manual backfill of ingestion processing and embeddings | Operator | Service key | platform keys |
 | `search-maintenance` | Daily, weekly, and monthly search index maintenance | Worker | Service key only | platform keys |
 | `newsletter-subscribe` | Records a newsletter signup sent by your website's server, then adds the contact to the Resend segment and sends the welcome email | Server-to-server | Shared secret | `NEWSLETTER_SIGNUP_SECRET`, `RESEND_API_KEY` |
+| `newsletter-list-sync` | Copies members of a newsletter campaign to its Resend segment and takes removed ones off. Sends no email | Worker | Cron secret or service key | `RESEND_API_KEY` |
 | `newsletter-webhook` | Receives Resend webhooks and marks subscribers unsubscribed, bounced, or complained | Webhook | Svix signature | `RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY` |
 | `resend-publisher` | Sends approved, scheduled newsletter issues as Resend broadcasts | Worker | Cron secret or service key | `RESEND_API_KEY` |
+| `ops-heartbeat` | Runs scheduled routines that are due and sends wakes that had to wait | Worker | Cron secret or service key. **Run tick now** needs a signed-in admin | platform keys |
+| `ops-dispatch` | Wakes an agent: calls its saved address with the work item | Worker | Cron secret or service key | `MCP_RESOURCE_URL`, for Cursor Cloud agents. The agent's token comes from Vault |
+| `x-publisher` | Publishes approved X posts that are due | Worker | Cron secret or service key | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` |
+| `mcp-x` | A second MCP server with nine tools that read X. It cannot post | User-facing | PAT or OAuth, with the scope `marketing:x:read` | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET`, `MCP_RESOURCE_URL`, `MCP_PUBLIC_ORIGIN`, `MCP_AUTH_SERVER` |
 | `entity-extractor` | Retired. A no-op stub that returns `{"ok":true,"retired":true,"entities_linked":0}` | None | Service key | none |
 
 Platform keys are `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_DB_URL`. Supabase injects them into every function. You do not set them.
@@ -170,7 +179,7 @@ Notes on specific functions:
 
 - **`record-update`** reads a wiki entity file from a GitHub repository with the signed-in user's GitHub OAuth token, patches it, commits it, and mirrors the change into Postgres. The repository name is fixed in code and the owner comes from `GITHUB_ORG`. A standalone install has no such repository, so do not deploy this function unless you maintain a repository with that layout. chytr does not need it to load.
 - **`cb-activity-classifier` and `cb-activity-process`** fetch their prompt text as markdown from a GitHub repository at run time. A 404 or a network failure falls back to a bundled copy for known prompts. Set `CB_ROUTINES_SKILL_BASE_URL` to host the files yourself. Check this behavior on your project before trusting it.
-- **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work. See Notion below.
+- **`notion-sync`** defaults to a dry run that writes nothing. Saving a note does not start any agent work by itself; the job `meeting-extract-drain` does that, and it starts off. See Notion below.
 - **`newsletter-subscribe`, `newsletter-webhook`, and `resend-publisher`** take the sender name, postal address and site in the email footer from **Settings → Organization**. A send is refused while the legal name or postal address is missing. The welcome email uses the copy stored on the newsletter campaign, or a neutral default.
 - **`entity-extractor`** does nothing. Deploying it is harmless and unnecessary.
 
@@ -191,7 +200,9 @@ Add the group for each feature you turn on:
 | Provider connect in Settings | `oauth-integrations` |
 | GitHub pull request tracking and task close | `github-webhook`, `github-repo-status`, `task-close-gate` |
 | Notion meeting notes | `notion-sync` |
-| Newsletter through Resend | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` |
+| Newsletter through Resend | `newsletter-subscribe`, `newsletter-list-sync`, `newsletter-webhook`, `resend-publisher` |
+| Waking agents and running schedules | `ops-dispatch`, `ops-heartbeat` |
+| X posts, and reading X from an agent | `oauth-integrations`, `x-publisher`, `mcp-x` |
 | Voice | `voice-pages`, `voice-token`, `skill-sync` |
 | Workflows | `pgflow-step-worker` |
 | ICP scoring | `icp-scoring-worker` |
@@ -202,11 +213,11 @@ Deploy functions by name rather than all at once. A bare `supabase functions dep
 
 ### How workers are scheduled
 
-The setup command creates 25 background jobs (pg_cron). 17 start on, 8 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
+The setup command creates 31 background jobs (pg_cron). 18 start on, 13 start off. See [Background jobs](#background-jobs) for setup, `--jobs-only`, and the on/off lists.
 
 Two mechanisms drive the workers:
 
-- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The job `process-rag-jobs` runs every minute and `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
+- **Queue drains.** Database functions such as `util.process_rag_jobs`, `util.process_ingestion_jobs`, and `util.process_enrichment_jobs` read a pgmq queue and call the matching Edge Function through `util.invoke_edge_function`. The jobs `process-rag-jobs` and `process-ingestion-jobs` run every minute. An install first set up with v0.1.8 keeps running `process-ingestion-jobs` every 5 minutes. `process-enrichment-jobs` starts off; once on, it runs every 15 minutes.
 - **Direct ticks.** pg_cron calls `util.invoke_edge_function('<name>', '<json body>'::jsonb)` on a cadence. For example, the job `google-sync-poll` calls `google-sync` every hour.
 
 `util.invoke_edge_function` posts to `<project url>/functions/v1/<name>` with `net.http_post`. It builds the URL from a Vault secret named `project_url`, and it sends the cron secret in `x-cron-secret`. Both values live in Vault:
@@ -220,7 +231,7 @@ The setup command stores both in Vault. It creates `edge_cron_secret` if it is m
 
 You never set the cron secret as an Edge Function secret. It is a database-side value. Each function asks the database whether the header matches, and keeps a positive answer in memory for five minutes. If the database is unreachable or the secret is missing, the function returns 401. A rotated value takes effect after the cache expires.
 
-Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, and newsletter sender ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
+Jobs for the activity classifier, activity processor, decision worker, ICP scoring worker, enrichment, newsletter sender, newsletter list, X posts, agent wake-ups, escalation wake-ups, and meeting follow-ups ship and start off. The flow worker (pgflow) job starts on. Turning a job on from Queues also sets its `routine_config` row, so you do not add a row by hand.
 
 `skill-sync` and `backfill-orchestrator` have no job in the list. To schedule something not in the list, call `cron.schedule` yourself. Do not reuse the name of a shipped job. For example, a daily skill sync at 06:00 UTC:
 
@@ -252,11 +263,11 @@ Most provider secrets can also be stored in the app. The LLMs and Integrations s
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | `github-repo-status`, `task-close-gate` | Optional. GitHub App |
 | `GITHUB_WEBHOOK_SECRET` | `github-webhook` | Required if you deploy the webhook |
 | `GITHUB_ORG` | GitHub functions | Optional config. Owner for repository lookups |
-| `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | `oauth-integrations` | Optional. See the X note below |
-| `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state |
+| `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | `oauth-integrations`, `x-publisher`, `mcp-x` | Optional. See the X note below |
+| `INTEGRATIONS_OAUTH_STATE_SECRET` | `oauth-integrations` | Required for any provider connect. Signs the OAuth state. **Generate** under OAuth signing on the Integrations screen makes one |
 | `NOTION_INTEGRATION_TOKEN` (alias `NOTION_INTERNAL_TOKEN`) | `notion-sync` | Required for Notion |
 | `NOTION_MEETING_NOTES_DB_ID` | `notion-sync` | Required for Notion. The id of your meeting-notes database |
-| `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
+| `RESEND_API_KEY` | `newsletter-subscribe`, `newsletter-list-sync`, `newsletter-webhook`, `resend-publisher` | Required for the newsletter |
 | `RESEND_WEBHOOK_SECRET` | `newsletter-webhook` | Required if you deploy the webhook |
 | `NEWSLETTER_SIGNUP_SECRET` | `newsletter-subscribe` | Required if you deploy the signup endpoint |
 | `OAUTH_INTEGRATIONS_REDIRECT_URI` | `oauth-integrations` | Optional. Overrides the callback URL |
@@ -288,12 +299,14 @@ Each integration is off until you configure it. Set a value either as a function
 
 ### Google (Gmail and Calendar)
 
-1. In Google Cloud, create an OAuth client of type Web application. Enable the Gmail API, the Google Calendar API, and the Drive API.
+The full steps, including which type of Google app to create, are in [Google setup](/docs/self-host/google). Sync was tested against a stand-in for Google, not a real Gmail account.
+
+1. In Google Cloud, create an OAuth client of type Web application. Enable the Gmail API and the Google Calendar API.
 2. Add the redirect URI. It is the `oauth-integrations` function URL, `https://<your-project-ref>.supabase.co/functions/v1/oauth-integrations`, unless you set `OAUTH_INTEGRATIONS_REDIRECT_URI`, in which case use that value exactly.
 3. Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`, plus `INTEGRATIONS_OAUTH_STATE_SECRET` (any long random string).
 4. Set `COCKPIT_ORIGIN` to your chytr origin, or add it to `OAUTH_UI_RETURN_ORIGINS`. The connect flow only returns to an allowed origin.
 5. Deploy `oauth-integrations`, then `google-sync`, `ingestion-worker`, and the processing workers. The jobs for `google-sync` and `ingestion-worker` start on. The jobs for the processing workers start off, because they call paid models; turn them on from Queues. See [Background jobs](#background-jobs).
-6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail, Calendar, and Drive. Set `GOOGLE_OAUTH_SCOPES` to narrow them.
+6. Connect from Settings. The default scopes are `openid`, `email`, `profile`, and read-only access to Gmail and Calendar. Set `GOOGLE_OAUTH_SCOPES` to change them.
 
 ### GitHub App and webhook
 
@@ -318,7 +331,7 @@ Turning on the `notion-sync-poll` job switches the sync on and schedules it hour
 
 A direct call is a dry run unless the body has `{"dry_run": false}`. A dry run works while the sync is off. A live call while it is off answers `{"skipped":true,"reason":"disabled"}` plus a message naming the job to turn on. For the other answers, see [Meeting sync answers](#meeting-sync-answers).
 
-Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Its `dispatch` switch wakes an agent through functions that do not ship, so leave it off.
+Each run compares every note that has a summary against the notes already stored and saves the missing ones. Saving a note does not create tasks. An older time-window mode is still reachable with `{"mode": "window"}`. Leave its `dispatch` switch off. To have an agent propose follow-up tasks from new notes, choose one under **Agent for meeting notes** on the Agents screen and turn on the job `meeting-extract-drain`; see [Meeting pipeline](/docs/features/meeting-pipeline).
 
 ### xAI voice
 
@@ -330,7 +343,7 @@ Store the Anthropic key on the Integrations screen for the activity pipeline. It
 
 ### X
 
-The X connect flow in `oauth-integrations` exists and needs `X_OAUTH_CLIENT_ID` and `X_OAUTH_CLIENT_SECRET`. No X publisher ships in this release, so connecting an account does not post anything.
+`oauth-integrations` connects an account and needs `X_OAUTH_CLIENT_ID` and `X_OAUTH_CLIENT_SECRET`. From v0.1.9 the release has a publisher, `x-publisher`, but its job starts off, so connecting an account does not post anything. Once the job is on, it posts only what a signed-in admin approved. See [X setup](/docs/self-host/x).
 
 ### chytr log drain
 
@@ -354,3 +367,4 @@ The 409 and 500 answers are recorded as failed runs. In v0.1.7 and earlier, a sy
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

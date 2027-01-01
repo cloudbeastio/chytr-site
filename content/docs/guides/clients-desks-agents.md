@@ -9,6 +9,7 @@ status: published
 unlisted: false
 features:
   - features/desks
+  - features/projects
   - features/agents
   - features/api-keys
   - features/permission-sets
@@ -43,7 +44,7 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 Two things to know before you start:
 
 - **A key cannot be limited to one desk or one client.** It is limited by type of action, such as "read tasks". A desk keeps each client's work in order. It is not a wall between clients. Step 5 shows exactly what one client's agent can reach. If a client's information must be out of reach of another client's agent, do not put both in the same install.
-- **A new install does not wake the agents.** Each agent asks for its work (step 7).
+- **Waking agents starts off.** Each agent asks for its work (step 7). From v0.1.9 you can [let chytr wake them](/docs/features/agents#let-chytr-wake-your-agent).
 
 Use your own host in place of `https://chytr.example.com`.
 
@@ -73,11 +74,11 @@ Open **Organization → Workforce → Agents** (`/settings/agents`). Under **Cre
 | Endpoint URL | `https://agent.larkfield.example/wake` | `https://agent.larkfield.example/wake` |
 | Bearer token | `not-used-on-a-new-install` | `not-used-on-a-new-install` |
 
-Choose **Save runtime** after each. As in the first guide, nothing calls the endpoint yet, so any `https://` address works.
+Choose **Save runtime** after each. As in the first guide, nothing calls the endpoint while wake-ups are off, so any `https://` address works here.
 
 ### 3. Create a desk for each client
 
-A desk is a project, and the screen uses both words. Open **Desks** (`/desks`), choose **List**, then **+ New project**.
+A desk is a project, and the screen uses both words. [Projects](/docs/features/projects) explains the fields, and how to close a client's project when the work ends. Open **Desks** (`/desks`), choose **List**, then **+ New project**.
 
 | Field | Quillfeather desk | Brambleby desk |
 |---|---|---|
@@ -95,7 +96,7 @@ Choose **Create**. The rest of the settings are on the edit form. In the list, c
 | Parent (master) | Type `Default` and pick it | Type `Default` and pick it |
 | Runtime binding | `larkfield-quillfeather` | `larkfield-brambleby` |
 
-Leave **Dispatch mode** as it is and choose **Save**. The binding list says "no jobs" next to each agent. That is expected, because a new install runs no schedules.
+Leave **Dispatch mode** as it is and choose **Save**. The binding list says "no jobs" next to each agent. That is expected: an agent added with the form has no pickup routine. It needs one only if you [let chytr wake it](/docs/features/agents#let-chytr-wake-your-agent).
 
 Now choose **Team**, next to **List** at the top right. Both desks hang under **Default**, each with its agent's name on it.
 
@@ -320,6 +321,7 @@ To have other agents check a client's work before you see it, see [Have one agen
 ## Features used
 
 - [Desks](/docs/features/desks): a desk per client, the Team view, and the desk memory each agent reads.
+- [Projects](/docs/features/projects): the type, parent and client account on each desk.
 - [Connecting agents](/docs/features/agents): the two agents and how work reaches them.
 - [API keys](/docs/features/api-keys): one key per agent.
 - [Permission sets](/docs/features/permission-sets): the **Client agent** set both keys use.

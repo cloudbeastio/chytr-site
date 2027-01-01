@@ -37,9 +37,9 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 - A terminal with `curl`. The steps show each call the agent makes. If you already have an agent that speaks MCP, give it the prompt in step 5 and let it make the same calls.
 - No outside service.
 
-Two things a new install does not do, which shape the steps below:
+Two things about a new install shape the steps below:
 
-- **It does not wake the agent.** No schedule is running, so nothing calls the agent when a task is ready. The agent asks for its work (step 5).
+- **Waking agents starts off.** From v0.1.9 chytr can call your agent when a task is ready, once you turn that on; [Let chytr wake your agent](/docs/features/agents#let-chytr-wake-your-agent) shows how. This guide leaves it off, so the agent asks for its work (step 5).
 - **It treats an agent's task as code unless told otherwise.** A task with no pull request has to be marked as non-code work before the agent can finish it (step 4).
 
 Use your own host in place of `https://chytr.example.com`.
@@ -59,7 +59,7 @@ Open **Organization → Workforce → Agents** (`/settings/agents`). Under **Cre
 
 Choose **Save runtime**. The agent appears under **Saved runtimes** as enabled.
 
-The form needs an endpoint and a token even though nothing calls them yet. They are where chytr would wake the agent once you run a schedule. Any `https://` address works for this guide. Pick the runtime kind that matches your agent when you connect a real one; see [Connecting agents](/docs/features/agents).
+The form needs an endpoint and a token even though this guide does not use them. They are where chytr calls the agent once you turn on wake-ups. Any `https://` address works here. Pick the runtime kind that matches your agent when you connect a real one; see [Connecting agents](/docs/features/agents).
 
 ![The Agents page with larkfield-helper saved](/docs/guides/connect-your-first-agent/agent-saved.png)
 
@@ -269,3 +269,5 @@ What you have now is the loop every other guide builds on: a person hands over a
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)

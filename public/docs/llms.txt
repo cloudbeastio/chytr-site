@@ -1,5 +1,10 @@
 # chytr docs
 
+> A company can hand its work to AI agents and still own its business, if it keeps the decisions, keeps the record, and can check the work.
+
+- [chytr is a thesis to be tested](https://chytr.ai/docs)
+- [Full text of every page in one file](https://chytr.ai/docs/llms-full.txt)
+
 Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-action-has-a-receipt.mp4)
 
 ## Getting started
@@ -33,6 +38,7 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Chaining tasks](https://chytr.ai/docs/guides/chaining-tasks)
 - [Stop duplicate records and tasks](https://chytr.ai/docs/guides/stop-duplicates)
 - [Turn a meeting transcript into follow-up tasks](https://chytr.ai/docs/guides/meeting-to-tasks)
+- [Run a chief of staff agent](https://chytr.ai/docs/guides/chief-of-staff-agent)
 
 ## Self-host
 
@@ -42,6 +48,10 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [First user](https://chytr.ai/docs/self-host/first-user)
 - [Upgrading](https://chytr.ai/docs/self-host/upgrading)
 - [Changelog](https://chytr.ai/docs/self-host/changelog)
+- [Google setup](https://chytr.ai/docs/self-host/google)
+- [Newsletter setup](https://chytr.ai/docs/self-host/newsletter)
+- [X setup](https://chytr.ai/docs/self-host/x)
+- [Setup guide for agents](https://chytr.ai/docs/self-host/setup-guide)
 
 ## Features
 
@@ -82,6 +92,8 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Work items](https://chytr.ai/docs/features/work-items)
 - [Pull requests](https://chytr.ai/docs/features/pull-requests)
 - [GitHub](https://chytr.ai/docs/features/github)
+- [Escalations](https://chytr.ai/docs/features/escalations)
+- [Pre-call briefs](https://chytr.ai/docs/features/briefs)
 
 ### Organization · Departments · Support
 
@@ -123,6 +135,11 @@ Video: [Every AI action has a receipt](https://chytr.ai/docs/media/every-ai-acti
 - [Notifications](https://chytr.ai/docs/features/notifications)
 - [Queues](https://chytr.ai/docs/features/queues)
 - [Logs](https://chytr.ai/docs/features/logs)
+
+### Organization · Workspace
+
+- [Projects](https://chytr.ai/docs/features/projects)
+- [Comments](https://chytr.ai/docs/features/comments)
 
 ## Reference
 

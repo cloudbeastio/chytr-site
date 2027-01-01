@@ -106,6 +106,14 @@
           "status": "published",
           "unlisted": false,
           "group": "Operations"
+        },
+        {
+          "slug": "chief-of-staff-agent",
+          "title": "Run a chief of staff agent",
+          "order": 10,
+          "status": "published",
+          "unlisted": false,
+          "group": "Operations"
         }
       ],
       "site": true
@@ -154,6 +162,34 @@
           "slug": "changelog",
           "title": "Changelog",
           "order": 6,
+          "status": "published",
+          "unlisted": false
+        },
+        {
+          "slug": "google",
+          "title": "Google setup",
+          "order": 7,
+          "status": "published",
+          "unlisted": false
+        },
+        {
+          "slug": "newsletter",
+          "title": "Newsletter setup",
+          "order": 8,
+          "status": "published",
+          "unlisted": false
+        },
+        {
+          "slug": "x",
+          "title": "X setup",
+          "order": 9,
+          "status": "published",
+          "unlisted": false
+        },
+        {
+          "slug": "setup-guide",
+          "title": "Setup guide for agents",
+          "order": 10,
           "status": "published",
           "unlisted": false
         }
@@ -301,9 +337,25 @@
           "group": "Organization · Departments · Operations & Product"
         },
         {
+          "slug": "escalations",
+          "title": "Escalations",
+          "order": 18,
+          "status": "published",
+          "unlisted": false,
+          "group": "Organization · Departments · Operations & Product"
+        },
+        {
+          "slug": "briefs",
+          "title": "Pre-call briefs",
+          "order": 19,
+          "status": "published",
+          "unlisted": false,
+          "group": "Organization · Departments · Operations & Product"
+        },
+        {
           "slug": "cases",
           "title": "Cases",
-          "order": 18,
+          "order": 20,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Departments · Support"
@@ -311,7 +363,7 @@
         {
           "slug": "users",
           "title": "Users and members",
-          "order": 19,
+          "order": 21,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Workforce"
@@ -319,7 +371,7 @@
         {
           "slug": "agents",
           "title": "Connecting agents",
-          "order": 20,
+          "order": 22,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Workforce"
@@ -327,7 +379,7 @@
         {
           "slug": "desks",
           "title": "Desks",
-          "order": 21,
+          "order": 23,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Workforce"
@@ -335,7 +387,7 @@
         {
           "slug": "permission-sets",
           "title": "Permission sets",
-          "order": 22,
+          "order": 24,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Workforce"
@@ -343,7 +395,7 @@
         {
           "slug": "accounts",
           "title": "Accounts",
-          "order": 23,
+          "order": 25,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -351,7 +403,7 @@
         {
           "slug": "contacts",
           "title": "Contacts",
-          "order": 24,
+          "order": 26,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -359,7 +411,7 @@
         {
           "slug": "activities",
           "title": "Activities",
-          "order": 25,
+          "order": 27,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -367,7 +419,7 @@
         {
           "slug": "meetings",
           "title": "Meetings and extraction",
-          "order": 26,
+          "order": 28,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -375,7 +427,7 @@
         {
           "slug": "territories",
           "title": "Territories",
-          "order": 27,
+          "order": 29,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -383,7 +435,7 @@
         {
           "slug": "knowledge",
           "title": "Knowledge",
-          "order": 28,
+          "order": 30,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Knowledge"
@@ -391,7 +443,7 @@
         {
           "slug": "routines",
           "title": "Routines",
-          "order": 29,
+          "order": 31,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -399,7 +451,7 @@
         {
           "slug": "llms",
           "title": "LLMs",
-          "order": 30,
+          "order": 32,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -407,7 +459,7 @@
         {
           "slug": "classifiers",
           "title": "Classifiers",
-          "order": 31,
+          "order": 33,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -415,7 +467,7 @@
         {
           "slug": "decision-flows",
           "title": "Decision flows",
-          "order": 32,
+          "order": 34,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -423,7 +475,7 @@
         {
           "slug": "decisions",
           "title": "Decisions",
-          "order": 33,
+          "order": 35,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -431,7 +483,7 @@
         {
           "slug": "workflows",
           "title": "Workflows",
-          "order": 34,
+          "order": 36,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Automations"
@@ -439,7 +491,7 @@
         {
           "slug": "integrations",
           "title": "Integrations",
-          "order": 35,
+          "order": 37,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -447,7 +499,7 @@
         {
           "slug": "api-keys",
           "title": "API keys",
-          "order": 36,
+          "order": 38,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -455,7 +507,7 @@
         {
           "slug": "domains",
           "title": "Domains",
-          "order": 37,
+          "order": 39,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -463,7 +515,7 @@
         {
           "slug": "approval-types",
           "title": "Approval types",
-          "order": 38,
+          "order": 40,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -471,7 +523,7 @@
         {
           "slug": "kg-health",
           "title": "KG Health",
-          "order": 39,
+          "order": 41,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -479,7 +531,7 @@
         {
           "slug": "meeting-pipeline",
           "title": "Meeting pipeline",
-          "order": 40,
+          "order": 42,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -487,7 +539,7 @@
         {
           "slug": "notifications",
           "title": "Notifications",
-          "order": 41,
+          "order": 43,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -495,7 +547,7 @@
         {
           "slug": "queues",
           "title": "Queues",
-          "order": 42,
+          "order": 44,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
@@ -503,10 +555,26 @@
         {
           "slug": "logs",
           "title": "Logs",
-          "order": 43,
+          "order": 45,
           "status": "published",
           "unlisted": false,
           "group": "Organization · Administration"
+        },
+        {
+          "slug": "projects",
+          "title": "Projects",
+          "order": 46,
+          "status": "published",
+          "unlisted": false,
+          "group": "Organization · Workspace"
+        },
+        {
+          "slug": "comments",
+          "title": "Comments",
+          "order": 47,
+          "status": "published",
+          "unlisted": false,
+          "group": "Organization · Workspace"
         }
       ]
     },

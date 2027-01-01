@@ -139,7 +139,7 @@ On a new install, the name search finds exact names and saved aliases only. We s
 {"entities":[]}
 ```
 
-To find similar names, chytr needs an index of every name. One of its own functions builds it, with a small language model that runs inside your install. Nothing schedules that function on a new install, so call it yourself. The address below is for a hosted project. On a local stack, use the API URL that `supabase start` printed instead:
+To find similar names, chytr needs an index of every name. One of its own functions builds it, with a small language model that runs inside your install. No background job runs that function, on v0.1.9 either, so call it yourself. The address below is for a hosted project. On a local stack, use the API URL that `supabase start` printed instead:
 
 ```bash
 export SUPABASE_URL="https://<your-project-ref>.supabase.co"
@@ -367,7 +367,7 @@ If something new shows they are the same after all, the agent adds it inside `me
 
 ### **Merge…** in a record's panel fails
 
-Each account and contact has its own **Merge…** button, meant for a person who spots a duplicate. It shows the warning and asks you to tick a box, and it only files a card. On v0.1.7 it ends in an error on a new install:
+Each account and contact has its own **Merge…** button, meant for a person who spots a duplicate. It shows the warning and asks you to tick a box, and it only files a card. On v0.1.7 and v0.1.9 it ends in an error on a new install:
 
 ```text
 requested_by "cockpit:accounts-drawer" is not a registered actor
@@ -394,7 +394,7 @@ The task is created, and the reply repeats the match and the reason. A different
 Besides a different wording, these are the gaps we found:
 
 - **You created it in the app.** The **New** form does not check for duplicates. We used it to add a task with the same title as one already on the board, and got no warning.
-- **The first task is in QA.** On v0.1.7 the check skips tasks in **QA**. It does look at Backlog, Todo, Doing, Review and Stuck.
+- **The first task is in QA.** On v0.1.7 and v0.1.9 the check skips tasks in **QA**. It does look at Backlog, Todo, Doing, Review and Stuck.
 - **It is on another desk.** The check looks at one desk at a time.
 - **The first one is old or cancelled.** Finished tasks count for 30 days. Cancelled tasks never count.
 

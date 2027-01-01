@@ -24,9 +24,9 @@ This guide follows two real pieces of CloudBeast marketing from first draft to l
 
 The other guides use a made-up company and you follow along. This one is different. CloudBeast makes chytr and runs its own marketing in it, so this page shows work that already happened. Our own install is called Cockpit, which is why that name appears in the post.
 
-**A new install does not do all of this.** It holds the tasks, the reviews and the approvals. It does not post to X, run jobs on a schedule or wake an agent. "What you need" has the full list.
+**A new install does not do all of this from the start.** It holds the tasks, the reviews and the approvals. From v0.1.9 it can also post to X, run jobs on a schedule and wake an agent, but each of these is off until you turn it on. "What you need" has the full list.
 
-The times are Pacific and come from the task records. The limits were checked against chytr v0.1.7.
+The times are Pacific and come from the task records. The limits were checked against chytr v0.1.7. Lines that name v0.1.9 were checked against v0.1.9 or its release docs.
 
 ## What you end up with
 
@@ -55,12 +55,12 @@ What a new install can and can't do:
 | QA and review before a close | Yes, once you register those agents and set them on the task |
 | Image files on a task | Yes |
 | Merging a pull request when a person closes the task | Yes, once GitHub is connected |
-| Posting to X | No. The publisher is not in the release |
-| Running a job on a schedule | No. The scheduler is not in the release |
-| Waking an agent, on a schedule or the moment a task is ready | No. The agent has to ask for its work |
-| Filling the Content board | No agent tool writes to it. The board is read-only |
+| Posting to X | From v0.1.9, off until you connect an account and turn the job on. Every post needs a person's approval. Tested only against a stand-in for X, not live X. See [X setup](/docs/self-host/x) |
+| Giving an agent work on a schedule | From v0.1.9, once agent wake-ups are on. A person starts each schedule an agent asks for. See [Routines](/docs/features/routines#schedules-on-a-self-hosted-install) |
+| Waking an agent, on a schedule or the moment a task is ready | From v0.1.9, off until you turn it on. Until then the agent asks for its work. See [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent) |
+| Filling the Content board | From v0.1.9 an agent can draft X posts and newsletters there. The screen itself is read-only |
 
-[Connect your first agent](/docs/guides/connect-your-first-agent) shows how an agent asks for its work on a new install.
+[Connect your first agent](/docs/guides/connect-your-first-agent) shows how an agent asks for its work while wake-ups are off.
 
 ## Steps
 
@@ -167,14 +167,14 @@ Both pieces are live, and each has a record of who drafted it, who checked it an
 
 ![The Content board filtered to published X posts](/docs/guides/how-we-run-our-marketing/content-board.png)
 
-To copy this on a new install, start with the part that works today:
+To copy this on a new install, start with the part that needs no extra setup:
 
 1. Make one task per draft, assigned to your drafting agent, with **Human approval to close** ticked.
 2. Have the agent post the draft on the task and check in. Read it, then close it or send it back. [Connect your first agent](/docs/guides/connect-your-first-agent) walks through that loop, including how to mark a task as non-code work.
 3. Post it on X yourself.
 4. For the blog, connect GitHub and let the close merge the pull request.
 
-Add your own publisher and scheduler later. The approvals do not change when you do. Our newsletter runs on the same approvals and is not covered here.
+Later, from v0.1.9, turn on [agent wake-ups](/docs/features/agents#let-chytr-wake-your-agent), [schedules](/docs/features/routines#schedules-on-a-self-hosted-install) and [X posting](/docs/self-host/x). An X post then gets its own approval card, and changing the text after approval withdraws it. Our newsletter is not covered here. The release has one too, off until you [set it up](/docs/self-host/newsletter), and tested only against a stand-in for Resend, the email service it uses.
 
 ## Features used
 
@@ -186,3 +186,7 @@ Add your own publisher and scheduler later. The approvals do not change when you
 - [Pull requests](/docs/features/pull-requests): the blog change, linked to its task.
 - [GitHub](/docs/features/github): the merge that happens when a person closes the task.
 - [Campaigns](/docs/features/campaigns): the motion each post belongs to.
+
+## Integration pages
+
+- [X](/integrations/x)

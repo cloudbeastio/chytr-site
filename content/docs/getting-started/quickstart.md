@@ -32,11 +32,11 @@ Open **Work** in the rail (`/tasks`):
 3. Leave **Human approval to close** off if you want the assignee to finish it. Turn it on if a person must accept the close.
 4. Save. The card starts in **Backlog**.
 
-Drag it to **Todo** when an agent should pick it up. An agent can only claim it once it is in `todo` and a runtime is assigned. Moving it there does not wake the agent on a self-hosted install. The agent checks for work and claims it with `task_claim`. See [Queues](/docs/features/queues).
+Drag it to **Todo** when an agent should pick it up. An agent can only claim it once it is in `todo` and a runtime is assigned. On a self-hosted install, waking agents starts off, so the agent checks for work and claims it with `task_claim`. To have it woken instead, see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent).
 
 ## 3. Open the approval queue
 
-Open **Inbox** in the rail (`/approvals`). The deck shows one pending card. Approve, reject, or skip. **List** is the same queue with filters and bulk actions. On Dash (**Organization → Strategy → Dash**), **Approvals by desk** lists the same cards grouped by desk, with inline Approve and Reject.
+Open **Inbox** in the rail (`/approvals`). The queue is on the left and the open card is on the right. Approve, reject, or skip. You can also tick several cards and decide them together. See [Approvals](/docs/features/approvals). On Dash (**Organization → Strategy → Dash**), **Approvals by desk** charts the cards for each desk and links to them.
 
 Approving a create card inserts the record. Rejecting it does not. Approving a task's close card merges its linked pull request, then closes the task. If the pull request is not ready, the card stays pending. See [GitHub](/docs/features/github).
 
@@ -44,8 +44,8 @@ Approving a create card inserts the record. Rejecting it does not. Approving a t
 
 Go to **Organization → Administration → API Keys** (`/settings/keys`). Create a personal access token for the agent, pick the sets and extra scopes for that token, and copy the `cbpat_…` value. It is shown once. That token is the agent credential. A signed-in user's API token is meant to inherit the user's permission set. That inheritance is planned and off by default. See [Permissions and API keys](/docs/reference/permissions).
 
-Point the agent at `https://chytr.example.com/api/mcp` with `Authorization: Bearer <token>`. The tool list is in [MCP tools](/docs/reference/mcp-tools). Register the agent itself under **Organization → Workforce → Agents** so tasks can be assigned to it. chytr does not wake it on a self-hosted install. See [Connecting agents](/docs/features/agents).
+Point the agent at `https://chytr.example.com/api/mcp` with `Authorization: Bearer <token>`. The tool list is in [MCP tools](/docs/reference/mcp-tools). Register the agent itself under **Organization → Workforce → Agents** so tasks can be assigned to it. Waking it starts off on a self-hosted install. See [Connecting agents](/docs/features/agents).
 
 ## 5. Look something up
 
-The top bar search matches tasks, accounts, contacts, and deals by name after two characters. It also resolves short ids. That search is not the semantic index. Ask Goose, the bar at the bottom of every page, when you want a question answered from your records and notes. Cmd+J or Ctrl+J focuses it. Goose needs an Anthropic key in **Organization → Administration → Integrations**. See [Search](/docs/features/search).
+The top bar search matches pages, agents, tasks, accounts, contacts, and deals by name after two characters. It also resolves short ids. That search is not the semantic index. Ask Goose, the bar at the bottom of every page, when you want a question answered from your records and notes. Cmd+J or Ctrl+J focuses it. Goose needs an Anthropic key in **Organization → Administration → Integrations**. See [Search](/docs/features/search).

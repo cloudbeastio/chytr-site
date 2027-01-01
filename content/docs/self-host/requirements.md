@@ -34,7 +34,7 @@ The chytr repository is not open to everyone yet. [Ask for early access](/#early
 
 ```bash
 cd chytr
-git checkout v0.1.8
+git checkout v0.1.9
 ```
 
 The tree holds three directories you use:
@@ -79,3 +79,4 @@ For a hosted project the CLI needs two credentials of your own: a Supabase acces
 ## Integration pages
 
 - [Supabase](/integrations/supabase)
+- [Vercel](/integrations/vercel)

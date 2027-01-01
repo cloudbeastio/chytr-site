@@ -17,11 +17,12 @@ The rules are in the README, under "Integration pages". The short version:
   be run, leave the page as a draft and say why where the work is tracked. Do not write a step from the code.
 - Screenshots come from that install, with the made-up company in content/docs-guides/_example/larkfield.json,
   and go in public/integrations/<name>/. No keys, tokens or real email addresses in any image.
-- A new install has no scheduler. Say what runs, and how the reader runs it by hand.
+- Many background jobs start off on a new install, waking agents among them. Say which job the page needs, whether it starts on, and how the reader turns it on.
 - Check the provider's steps against the provider's own current docs. Follow their rules on name and logo.
   No wording that implies a partnership.
 - Do not print a repository address or a git clone URL. Say "clone the repository" and link
   Requirements and the early-access list (/#early-access).
+- When you publish, give this provider's entry in content/integrations/_hub.json a "slug" in place of its "summary".
 - Keep the six sections below, with these headings, in this order. The check stops the sync if one is missing.
 -->
 

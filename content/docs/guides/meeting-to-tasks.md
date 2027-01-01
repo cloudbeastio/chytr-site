@@ -16,6 +16,7 @@ features:
   - features/tasks
   - features/contacts
   - features/accounts
+  - features/briefs
   - reference/mcp-tools
 ---
 
@@ -44,7 +45,7 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 Three things to know before you start:
 
 - **chytr does not record or transcribe calls.** The transcript comes from the notetaker you already use.
-- **Saving a meeting does not start an agent.** A new install does not wake agents, so you hand the agent the transcript.
+- **Saving a meeting does not start an agent.** Waking agents starts off, so you hand the agent the transcript. From v0.1.9 chytr can also wake an agent for each new note once you set that up; [Meeting pipeline](/docs/features/meeting-pipeline) has the steps. We did not test that part.
 - **The Notion import is off on a new install.** Once you switch it on, it is a dry run that saves nothing until you tell it to save. Start with a pasted transcript. Step 8 covers Notion.
 
 Use your own host in place of `https://chytr.example.com`.
@@ -178,7 +179,7 @@ Open **Activities** (`/activities`). The page starts on **Today**, so choose **A
 
 ![The meeting with its three tasks, two people and one client](/docs/guides/meeting-to-tasks/meeting.png)
 
-The three tasks, the two people and the client are listed under the meeting. On v0.1.7 the **Links** line above them, and the **Links** column in the list, still say "No CRM links". Go by the lists.
+The three tasks, the two people and the client are listed under the meeting. On v0.1.7 and v0.1.9 the **Links** line above them, and the **Links** column in the list, still say "No CRM links". Go by the lists.
 
 The panel does not show the transcript, and v0.1.7 has no screen for the notes. Both are saved for your agents. To read a note yourself, ask for it:
 
@@ -198,7 +199,7 @@ Open **write Pia a note on changing a price**. The agent can do this one, so pic
 
 ![A proposed task, with larkfield-ops picked to do it](/docs/guides/meeting-to-tasks/start-card.png)
 
-The card warns that the agent "cannot run". It means chytr will not wake the agent, which is true of every new install. The agent asks for the work itself in step 7.
+The card warns that the agent "cannot run". It means chytr has no pickup routine to wake this agent with. The agent asks for the work itself in step 7.
 
 Open **correct the Monday opening hours**. This one needs someone who can edit the bakery's site, so leave **Assignee** on yourself and choose **Start task**.
 
@@ -321,11 +322,11 @@ Create the contact in the app, then let the agent link it. An agent can also ask
 
 ### The task stays in Todo
 
-Nothing wakes the agent on a new install. Give it the prompt in step 7. If the task is assigned to you, `work_item_id` is empty and there is nothing for the agent to claim. Change the assignee first.
+Nothing wakes the agent until you [turn that on](/docs/features/agents#let-chytr-wake-your-agent). Give it the prompt in step 7. If the task is assigned to you, `work_item_id` is empty and there is nothing for the agent to claim. Change the assignee first.
 
 ### **Meeting Pipeline** is empty
 
-That page (`/meeting-pipeline`) reports on scheduled meeting runs, and a new install has none. It says "No meeting-ingest run recorded yet" even after this guide. Look in **Activities** instead.
+That page (`/meeting-pipeline`) reports on meeting runs that this guide does not use. On v0.1.9 it still says "No meeting-ingest run recorded yet" after you save a meeting this way. Look in **Activities** instead.
 
 ### `insufficient_scope`
 
@@ -341,6 +342,8 @@ Open **Work** (`/tasks`), unfold **Done** and open the price note. Read its acti
 
 The agent did the reading and the filing. You decided what became work.
 
+The call and the two notes are also what an agent reads to write a [pre-call brief](/docs/features/briefs) before you next speak to the bakery.
+
 ## Features used
 
 - [Meetings and extraction](/docs/features/meetings): the check-in that files a whole call.
@@ -351,4 +354,9 @@ The agent did the reading and the filing. You decided what became work.
 - [Tasks](/docs/features/tasks): the follow-ups and where each one ended.
 - [Contacts](/docs/features/contacts): Pia and Oswin, and the note on Pia.
 - [Accounts](/docs/features/accounts): Brambleby Bakery and its note.
+- [Pre-call briefs](/docs/features/briefs): what an agent can write from this call before the next one. This guide does not make one.
 - [MCP tools](/docs/reference/mcp-tools): `entity_match_search`, `meeting_graph_checkin`, `entity_notes_list`, `graph_checkin_revert`, `activity_timeline`, `task_list`, `work_clock_in`, `task_pickup`, `comment_create`, `work_item_checkin`.
+
+## Integration pages
+
+- [Notion](/integrations/notion)

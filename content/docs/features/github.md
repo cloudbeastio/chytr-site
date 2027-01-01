@@ -45,6 +45,8 @@ Which path runs depends on the task's `human_approval_to_close` flag.
 
 For a close-gated task, the person's approve or Close click is the authorization. The merge is not skipped and not automatic before that click.
 
+Known gap: on a self-hosted install, **Close task** in the drawer fails, and a close-gated code task assigned to an agent gets no close card. See [Checks before a task closes](/docs/features/tasks#checks-before-a-task-closes).
+
 ### Merge commit only, all or nothing
 
 - Every merge is a **merge commit**. chytr never squashes, so each change keeps its own history.
@@ -180,3 +182,7 @@ Expected result, task not close-gated and the pull request ready: the pull reque
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+
+## Integration pages
+
+- [GitHub](/integrations/github)

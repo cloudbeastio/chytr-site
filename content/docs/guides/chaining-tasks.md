@@ -11,6 +11,7 @@ features:
   - features/tasks
   - features/approvals
   - features/work-items
+  - features/comments
   - features/workflows
   - features/agents
   - reference/mcp-tools
@@ -36,7 +37,7 @@ Checked on a new install of chytr v0.1.7. The screenshots are from that install.
 - The agent `larkfield-helper`, its key and the `mcp` shell helper from [Connect your first agent](/docs/guides/connect-your-first-agent). If you have not done that guide, do it first. The same key works here with no extra scope.
 - No outside service.
 
-**A new install does not wake the agent.** When a task is closed, the next one moves to Todo by itself, but nothing calls its agent. The agent has to check for work (step 6).
+**Waking agents starts off.** When a task is closed, the next one moves to Todo by itself, but until you turn wake-ups on, nothing calls its agent. The agent has to check for work (step 6). From v0.1.9 you can [let chytr wake it](/docs/features/agents#let-chytr-wake-your-agent): in our test, closing one task woke the agent of the next.
 
 **You ask an agent to set the links.** The screens show what a task is waiting for. No screen adds, changes or removes a link.
 
@@ -172,7 +173,7 @@ Open **Inbox** (`/approvals`). One **Start task** card covers all five tasks. **
 
 ![One start card for the whole chain](/docs/guides/chaining-tasks/chain-start-card.png)
 
-The card has a warning that `larkfield-helper` cannot run. That is the new install again: nothing wakes the agent. Approve anyway.
+The card has a warning that `larkfield-helper` cannot run. It means chytr has no pickup routine to wake this agent with. The steps here do not need one, so approve anyway.
 
 | Button | What it does |
 |---|---|
@@ -257,7 +258,7 @@ To see every waiting task, open **Work**, choose **Blocked** and unfold **Backlo
 
 The next task was not on the start card you approved, so chytr does not start it. It stays in Backlog, and a new card arrives in the Inbox with the note "Predecessor finished — approve to start this task." Choose **Start task** on it. The close card warns you first, with **Needs your promote** in its **Kicks off** list.
 
-**Subtasks are different.** A task that has a parent starts when the task before it closes, even if nobody approved it. If you want to approve every task, do not make the tasks in a chain subtasks of another task.
+**Subtasks are different.** For a subtask, approval of its parent counts too. From v0.1.9, when the earlier task closes, a waiting subtask moves to Todo only if a person approved the subtask, its parent, or a task above the parent. Otherwise it stays in Backlog and a start card arrives in the Inbox. An agent can add a subtask under a parent you already approved, and that subtask starts without a card. If you want to approve every task yourself, do not make the tasks in a chain subtasks of another task.
 
 ### You cancel a task in the middle
 
@@ -322,13 +323,14 @@ All five tasks are in **Done**. The sixth in our count is the welcome note from 
 
 A chain is for one project. You make the tasks, link them, and it is over when the last one closes. If you run the same set of tasks for every client, save them as a [workflow template](/docs/features/workflows). Applying a template creates a new set of tasks each time.
 
-To have a second and third agent check each task before it closes and the next one starts, see [Have one agent check another's work](/docs/guides/one-agent-checks-another).
+To have a second and third agent check each task before it closes and the next one starts, see [Have one agent check another's work](/docs/guides/one-agent-checks-another). To have an agent notice when a task in the chain stalls, see [Run a chief of staff agent](/docs/guides/chief-of-staff-agent).
 
 ## Features used
 
 - [Tasks](/docs/features/tasks): the board, the waiting line and the **Blocked** view.
 - [Approvals](/docs/features/approvals): the start card for the chain, and the close cards with their **Kicks off** list.
 - [Work items](/docs/features/work-items): what the agent claims when a task reaches Todo.
+- [Comments](/docs/features/comments): where each task's result is, for the next task to read.
 - [Workflows](/docs/features/workflows): templates for a set of tasks you repeat.
 - [Connecting agents](/docs/features/agents): the agent that creates, links and works the tasks.
 - [MCP tools](/docs/reference/mcp-tools): `task_create`, `task_dependency_set`, `task_dependency_list`, `task_dependency_remove`, `task_request_promote`, `comment_list`, `work_item_checkin`.

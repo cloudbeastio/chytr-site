@@ -7,6 +7,7 @@ import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs
 import path from "node:path"
 import { findPrivateData } from "./docs-transform.mjs"
 import { GUIDES_SECTION, applyBacklinks, backlinksFor, mergeGuidesNav, parseGuide, sortGuides, stripBacklinks } from "./guides.mjs"
+import { readLanding } from "./landing.mjs"
 
 const isDir = (dir) => stat(dir).then((s) => s.isDirectory(), () => false)
 
@@ -94,14 +95,20 @@ export async function writeAgentIndexes(siteRoot) {
   const problems = []
   await mkdir(destPublic, { recursive: true })
   const nav = JSON.parse(await readFile(path.join(dest, "_nav.json"), "utf8"))
-  const index = ["# chytr docs", ""]
+  const landing = await readLanding(siteRoot)
+  const index = [
+    "# chytr docs", "",
+    `> ${landing.claim}`, "",
+    `- [${landing.title}](https://chytr.ai/docs)`,
+    "- [Full text of every page in one file](https://chytr.ai/docs/llms-full.txt)", "",
+  ]
   // The landing page video, when there is one: title and link only.
   const videoText = await readFile(path.join(siteRoot, "content", "docs-landing", "video.json"), "utf8").catch(() => null)
   if (videoText !== null) {
     const video = JSON.parse(videoText)
     index.push(`Video: [${video.title}](https://chytr.ai${video.src})`, "")
   }
-  const full = []
+  const full = [`# source: https://chytr.ai/docs\n\n${landing.markdown}\n`]
   for (const section of [...nav.sections].sort((a, b) => a.order - b.order)) {
     index.push(`## ${section.title}`, "")
     let group = ""

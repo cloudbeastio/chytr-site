@@ -1,9 +1,30 @@
 # chytr-site
 
+Think of this site as a thesis to be tested against. It is my point of view on how an organization adopts AI, written down as work you can copy.
+
+A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work, with the code there for you to check.
+
+A company can hand its work to AI agents and still own its business, if it keeps the decisions, keeps the record, and can check the work.
+
+## What is here and where to find it
+
+| If you want | Go to |
+|---|---|
+| What chytr is and how its screens are organized | [Overview](https://www.chytr.ai/docs/getting-started/overview) |
+| The ideas: agents propose, people decide | [Core concepts](https://www.chytr.ai/docs/getting-started/core-concepts) |
+| To see it working in a few minutes | [Quickstart](https://www.chytr.ai/docs/getting-started/quickstart) |
+| A real job done start to finish | [Guides](https://www.chytr.ai/docs/guides), starting with [“Connect your first agent”](https://www.chytr.ai/docs/guides/connect-your-first-agent) |
+| What each screen does | [Feature pages](https://www.chytr.ai/docs/features) |
+| To run it yourself | [Self-host](https://www.chytr.ai/docs/self-host), starting with [Requirements](https://www.chytr.ai/docs/self-host/requirements) |
+| What an agent can call, and with which permissions | [MCP tools](https://www.chytr.ai/docs/reference/mcp-tools), [Permissions](https://www.chytr.ai/docs/reference/permissions) and [API keys](https://www.chytr.ai/docs/features/api-keys) |
+| The whole docs set in one file, for an agent | [llms.txt](https://www.chytr.ai/docs/llms.txt) |
+
+## This repository
+
 Public site for chytr (chytr.ai). Next.js, static.
 
 - `/` is the landing page.
-- `/docs` is the product and self-host documentation, rendered from `content/docs/` (markdown plus `_nav.json`).
+- `/docs` is the thesis page, from `content/docs-landing/thesis.md`. Under it is the product and self-host documentation, rendered from `content/docs/` (markdown plus `_nav.json`).
 - `/integrations` is a hub with one page per service chytr connects to, rendered from `content/integrations/`.
 
 ## Docs sync
@@ -50,6 +71,19 @@ site page, check each fact against the release, then record the new hashes:
 npm run sync:docs -- /path/to/chytr-release-checkout --record-site-pages
 ```
 
+### Pages ahead of the release
+
+Some pages can be published before the release that ships their text, when the installed version
+already does what they describe. `content/docs-site/_ahead.json` lists them, with the older release
+and the hash of each page file in it (`null` for a page that release does not have).
+
+A sync from a checkout that still has the older text, or lacks one of the pages, stops before it
+writes anything and names the pages. A later release that has them passes with no extra step. After
+that sync, delete `_ahead.json`.
+
+To publish pages this way, sync from an export of the source made with the release's own export
+script, never from the raw source, and check that nothing else differs from the published release.
+
 ### Guides
 
 Guides are written here, not in the release docs. They live in `content/docs-guides/`:
@@ -81,8 +115,9 @@ Rules for a guide:
 - One exception: `how-we-run-our-marketing` shows CloudBeast's own published marketing instead of a
   test run, with cropped screenshots of our own posts. It may name CloudBeast, Mark and the
   marketing engine. Every other rule here still applies to it, and no other guide may do this.
-- Describe only what the installable version does. A new install does not wake agents or run
-  schedules, so say how the agent gets its work.
+- Describe only what the installable version does. From v0.1.9 a new install can wake
+  agents and run schedules, but both are off until an admin turns them on. Say how the agent gets
+  its work.
 - No real client, contact or agent names, task numbers, session links or private URLs, in pages,
   images, commits or pull requests. Made-up email addresses use a `.example` domain; the check
   allows those and no others. Pass the names to block in `DOCS_PRIVATE_NAMES`.
@@ -113,8 +148,12 @@ search "<name> + AI agents / business OS"), `description`, `summary` (one line f
 `order`, `status` (`published` or `draft`), `checked_on` (the release tag the steps were run on),
 and `docs` (the docs pages the page links, such as `self-host/database`).
 
-A published page appears on the hub, in the sitemap and in the header link with no other edit. The
-hub lists only published pages. A draft is not built.
+The hub lists every provider on the app's Integrations settings screen, in the same groups, from
+`content/integrations/_hub.json`. An entry has a `summary` while its page is not written, and shows
+"Page coming soon" with no link. Do not add an empty page for it. When you publish a page, replace
+that entry's `summary` with `"slug": "<name>"`; the hub then links the page and shows the page's own
+`summary`. The build and `npm test` fail when a published page is missing from the list. The sitemap
+lists published pages with no other edit. A draft is not built.
 
 Each page has these sections, in this order, and the sync stops if one is missing or out of order:
 What it does in chytr, What you need, Set it up (numbered steps), What it can access, Limits,
@@ -147,11 +186,20 @@ npm test
 npm run build && npm run check:seo
 ```
 
+### Docs landing page
+
+`content/docs-landing/thesis.md` is the page at `/docs`. It is written here, so the docs sync never
+changes it. The video in `video.json` shows after the first two paragraphs. `{{X_LINK}}` becomes the
+link to the X profile in `X_HANDLE` (`lib/site.ts`). The sync puts the claim at the top of
+`llms.txt`. The opening, the claim and the table at the top of this README are copies: change them
+here too, or `npm test` fails. After an edit, run `npm run sync:guides`.
+
 ### Sidebar groups
 
 A page in `_nav.json` may carry a `group`, with levels separated by ` · `
 (`Organization · Departments · Sales`). The sidebar, the docs index and `llms.txt` show the pages
-under those headings, in page order. Groups never change a URL.
+under those headings, in page order. The sync keeps pages of one group together. Groups never
+change a URL.
 
 ## Sitemap, robots and page addresses
 
@@ -170,7 +218,8 @@ npm run check:seo
 ```
 
 The check fails when a page has no title or description of its own, shares one with another page,
-has a canonical tag or `og:url` on another address, or is missing from the sitemap.
+has a canonical tag or `og:url` on another address, or is missing from the sitemap. It also reads the
+JSON-LD: it must parse, and a list may only link pages in the sitemap.
 
 ## License wording
 

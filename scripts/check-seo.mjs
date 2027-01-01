@@ -98,6 +98,21 @@ for (const page of pages) {
     errors.push(`${page.route}: ogUrl is not exactly the expected URL`)
   }
 
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(json)
+      if (data["@context"] !== "https://schema.org") errors.push(`${page.route}: JSON-LD has no schema.org context`)
+      for (const node of data["@graph"] ?? [data]) {
+        if (!node["@type"]) errors.push(`${page.route}: JSON-LD node has no @type`)
+        for (const item of node.itemListElement ?? []) {
+          if (item.url && !pages.some((p) => p.expectedUrl === item.url)) errors.push(`${page.route}: JSON-LD links ${item.url}, which is not a page`)
+        }
+      }
+    } catch {
+      errors.push(`${page.route}: JSON-LD does not parse`)
+    }
+  }
+
   pageData.push({ route: page.route, title, description, canonical, ogUrl })
 }
 

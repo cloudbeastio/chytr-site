@@ -22,12 +22,17 @@
  * the source text each one was merged from. When the source moves on, the sync stops
  * and names the page: merge the new source text in, then run again with
  * --record-site-pages to record the new hashes.
+ *
+ * Pages ahead of the release: content/docs-site/_ahead.json lists pages this site took before
+ * the release that ships them. A checkout that would take one back stops the sync before anything
+ * is written. See scripts/lib/ahead.mjs.
  */
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile, access } from "node:fs/promises"
 import path from "node:path"
 import { createHash } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { applyGuides, writeAgentIndexes } from "./lib/guides-apply.mjs"
+import { checkAhead } from "./lib/ahead.mjs"
 import { applyIntegrations } from "./lib/integrations-apply.mjs"
 import { SITE_PUBLISHED_SECTIONS, findPrivateData, publishFrontmatter, renameText, transformNav } from "./lib/docs-transform.mjs"
 
@@ -35,6 +40,7 @@ const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const DEST = path.join(SITE_ROOT, "content", "docs")
 const SITE_PAGES = path.join(SITE_ROOT, "content", "docs-site")
 const SITE_PAGE_SOURCES = path.join(SITE_PAGES, "_sources.json")
+const AHEAD = path.join(SITE_PAGES, "_ahead.json")
 const ARGS = process.argv.slice(2)
 const RECORD_SITE_PAGES = ARGS.includes("--record-site-pages")
 const WIKI_ROOT =
@@ -79,6 +85,16 @@ async function main() {
     }
   }
   if (!found) throw new Error(`missing source: ${SRC_CANDIDATES.map((c) => `${c}/_nav.json`).join(" or ")}`)
+
+  const aheadText = await readFile(AHEAD, "utf8").catch(() => null)
+  if (aheadText !== null) {
+    const hashes = new Map()
+    for (const file of await walk(SRC)) {
+      hashes.set(path.relative(SRC, file).split(path.sep).join("/"), sha256(await readFile(file, "utf8")))
+    }
+    const behind = checkAhead(JSON.parse(aheadText), hashes)
+    if (behind.length) throw new Error("sync stopped, nothing was changed:\n" + behind.join("\n"))
+  }
 
   await rm(DEST, { recursive: true, force: true })
   await mkdir(DEST, { recursive: true })

@@ -14,13 +14,13 @@ unlisted: false
 
 Queues show whether work is waiting, running, or stuck, so you can repair the clock without reading a database.
 
-> **Self-hosted installs:** background jobs (search indexing, sync, workflow triggers) run from v0.1.8. See [below](#background-jobs-on-a-self-hosted-install). The agent scheduler is not in the release: the `ops-heartbeat` function, which wakes agents and ticks routines, is left out. So **Run tick now** fails, the master tick stays off, and routines do not start on a schedule until you supply your own scheduler.
+> **Self-hosted installs:** background jobs (search indexing, sync, workflow triggers) run from v0.1.8. See [below](#background-jobs-on-a-self-hosted-install). Waking agents and running routines starts off; see [Connecting agents](/docs/features/agents#let-chytr-wake-your-agent). Until then **Run tick now** answers that wake-ups are off.
 >
 > On a self-hosted install:
 >
-> - **Run tick now** (`run_now`) calls the `ops-heartbeat` Edge Function. The function is not deployed, so the call fails and the route returns HTTP 500 with a message that starts `ops-heartbeat`, followed by the upstream status (expect a 404) and the error text. Nothing is dispatched.
-> - **Repair scheduled jobs** (`bootstrap`) creates any missing background job or returns an error. It does not register the heartbeat.
-> - The snapshot, job list, and on/off switches are database reads and writes, so they work. Expect no recent ticks.
+> - **Run tick now** (`run_now`) calls the `ops-heartbeat` Edge Function. With agent wake-ups off, the function refuses with a 409 and nothing runs. The app route passes that on as HTTP 500, with a message that starts `ops-heartbeat 409` and names `wakes_off`. With them on, it runs every enabled scheduled routine once, whatever its time, and the schedules do not move.
+> - **Repair scheduled jobs** (`bootstrap`) creates any missing background job or returns an error. A job it creates starts on or off as listed below, so it does not turn on agent wake-ups.
+> - The snapshot, job list, and on/off switches are database reads and writes, so they work with wake-ups off. Expect no recent ticks until wake-ups are on.
 
 Open **Organization → Administration → Queues** (`/queue`). The panel is the tick snapshot: queue depth, in-progress leases, and recent ticks. From here you can repair the heartbeat cron (`bootstrap`) or dispatch a tick now (`run_now`). You can also enable or disable a job on the cron plane. Binding a routine to a runtime is saved through the jobs route.
 
@@ -28,7 +28,7 @@ The screen only calls the session API. Agents do not administer the tick. They c
 
 ## Background jobs on a self-hosted install
 
-The **System queues** table lists every background job with its schedule, its last run and whether it is on. 17 jobs start on. 8 start off, because they cost money, send email or need a choice from you first.
+The **System queues** table lists every background job with its schedule, its last run and whether it is on. 18 jobs start on. 13 start off, because they cost money, send email, post to X or need a choice from you first.
 
 The jobs that start off:
 
@@ -41,9 +41,14 @@ The jobs that start off:
 | `routine-decision-worker` | Runs the decision flows you switched on | A key for the model those flows use |
 | `routine-icp-scoring-worker` | Scores accounts against your ideal customer profiles | An xAI key and an active profile |
 | `goose-runner-tick` | Runs queued Goose threads | The Goose runner address and secret, and a model key |
-| `resend-publisher-tick` | Sends newsletter issues that were approved and are due | A Resend key and a verified sender |
+| `resend-publisher-tick` | Sends newsletter issues that a person approved and that are due | A Resend key, a From address, a test recipient, a postal address and a campaign with a Resend segment. See [Newsletter setup](/docs/self-host/newsletter) |
+| `newsletter-list-sync-tick` | Copies new members of a newsletter campaign to its Resend segment and takes off the ones you disqualify or remove. Sends no email | A Resend key and a campaign with a Resend segment |
+| `x-publisher-tick` | Publishes X posts that a person approved and that are due. Runs every 5 minutes | A connected X account with credits. See [X setup](/docs/self-host/x) |
+| `ops-heartbeat-tick` | **Agent wake-ups**, the master switch: wakes agents and runs schedules | An agent with its address and token |
+| `escalation-dispatch-debounce` | Wakes the chief of staff agent for blocked tasks. Turns itself on when it can work | Agent wake-ups, one wake that worked, and a chief of staff agent |
+| `meeting-extract-drain` | Gives each new meeting note to an agent, which proposes follow-up tasks | Agent wake-ups and an agent chosen for meeting notes |
 
-All of them except the Notion sync can cost money or send email.
+All of them except the Notion sync can cost money, send email, post to X or hand addresses to Resend.
 
 - **Turn a job on or off:** open the row menu and choose **Resume** or **Pause**. If the change cannot be made, you see an error and the job stays as it was.
 - **Repair scheduled jobs** creates any job that is missing. It does not change which jobs are on. If setup has not run, it stops and names the command to run.
@@ -127,3 +132,8 @@ Expected result: that lease's status and last heartbeat, or an empty result when
   "status": "claimed"
 }
 ```
+
+## Integration pages
+
+- [Notion](/integrations/notion)
+- [Resend](/integrations/resend)

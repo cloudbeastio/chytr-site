@@ -71,8 +71,11 @@ Expected result with `approvals:read` on the key: pending cards for that owner, 
 - [Connect your first agent](/docs/guides/connect-your-first-agent)
 - [Run several clients with a desk and an agent for each](/docs/guides/clients-desks-agents)
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
+- [Run a chief of staff agent](/docs/guides/chief-of-staff-agent)
 
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
 - [Supabase](/integrations/supabase)
+- [Claude](/integrations/claude)
+- [Cursor (Grok Build)](/integrations/cursor)

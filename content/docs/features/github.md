@@ -182,3 +182,7 @@ Expected result, task not close-gated and the pull request ready: the pull reque
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+
+## Integration pages
+
+- [GitHub](/integrations/github)

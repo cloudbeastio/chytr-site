@@ -19,7 +19,7 @@
     {
       "title": "Development",
       "providers": [
-        { "name": "GitHub", "summary": "Reads pull requests and their check results, links them to tasks, and can merge them when a task closes." },
+        { "name": "GitHub", "slug": "github" },
         { "name": "Cursor Cloud", "slug": "cursor" },
         { "name": "Vercel", "slug": "vercel" },
         { "name": "Chytr (log drain)", "summary": "The settings hold the address and keys for sending agent session logs to a separate viewer. The log drain itself is not included in release v0.1.9." }

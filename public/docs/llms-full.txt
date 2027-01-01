@@ -5898,6 +5898,7 @@ Expected result: pending cards visible to the token owner. Resolving a `graph_en
 - [AI agents](/integrations/ai-agents)
 - [X](/integrations/x)
 - [Resend](/integrations/resend)
+- [GitHub](/integrations/github)
 
 # source: https://chytr.ai/docs/features/tasks
 
@@ -6201,6 +6202,7 @@ Expected result: doing tasks on that desk that this token's owner is allowed to 
 ## Integration pages
 
 - [AI agents](/integrations/ai-agents)
+- [GitHub](/integrations/github)
 
 # source: https://chytr.ai/docs/features/goals
 
@@ -7219,6 +7221,10 @@ Expected result when the task is not close-gated and the request is open with gr
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
 - [Have one agent check another's work](/docs/guides/one-agent-checks-another)
 
+## Integration pages
+
+- [GitHub](/integrations/github)
+
 # source: https://chytr.ai/docs/features/github
 
 # GitHub
@@ -7395,6 +7401,10 @@ Expected result, task not close-gated and the pull request ready: the pull reque
 ## Guides that use this
 
 - [How we run our marketing with chytr](/docs/guides/how-we-run-our-marketing)
+
+## Integration pages
+
+- [GitHub](/integrations/github)
 
 # source: https://chytr.ai/docs/features/escalations
 
@@ -9874,6 +9884,7 @@ Expected result: active connections, without stored secrets. Each item names a `
 - [Google](/integrations/google)
 - [Resend](/integrations/resend)
 - [Vercel](/integrations/vercel)
+- [GitHub](/integrations/github)
 
 # source: https://chytr.ai/docs/features/api-keys
 

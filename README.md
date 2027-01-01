@@ -2,7 +2,7 @@
 
 Think of this site as a thesis to be tested against. It is my point of view on how an organization adopts AI, written down as work you can copy.
 
-A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work. The code opens to everyone soon, so you can check it yourself.
+A lot of what is sold about AI agents right now is snake oil. This is how it can really be done, shown on real work, with the code there for you to check.
 
 A company can hand its work to AI agents and still own its business, if it keeps the decisions, keeps the record, and can check the work.
 

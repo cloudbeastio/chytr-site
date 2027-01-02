@@ -48,6 +48,11 @@ The sync:
 - replaces wording that is true only on the publisher's own install (see `PUBLIC_WORDING` in
   `scripts/lib/docs-transform.mjs`);
 - applies the site-maintained pages (below);
+- copies screenshots: an image kept beside its page in the source, at
+  `<section>/media/<page>/<name>.png`, goes to `public/docs/<section>/<page>/<name>.png`, and the
+  page's `![alt](media/<page>/<name>.png)` line is pointed there. `public/docs/_synced-media.json`
+  lists what the last sync copied, so an image the source drops is removed. Put feature-page
+  screenshots in the source, never in a site-maintained page;
 - regenerates `public/docs/llms*.txt`;
 - fails if any private data (UUID, email, internal hostname, project ref, task id, key) or
   private wording survives.

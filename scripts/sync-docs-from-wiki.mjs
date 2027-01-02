@@ -5,7 +5,8 @@
  *   node scripts/sync-docs-from-wiki.mjs [/path/to/checkout]
  *
  * Source: <checkout>/docs/cockpit/ (release) or <checkout>/docs/public/cockpit/ (source repo)
- * Writes ONLY content/docs/** and public/docs/llms*.txt.
+ * Writes ONLY content/docs/**, public/docs/llms*.txt and the source screenshots
+ * (public/docs/<section>/<page>/*, listed in public/docs/_synced-media.json).
  * Applies the rename (Cockpit -> chytr, /docs/cockpit -> /docs), publishes the
  * self-host install section (a preview in the source, live on this site), and
  * fails the sync if any private data survives the transform. Never writes
@@ -23,6 +24,10 @@
  * and names the page: merge the new source text in, then run again with
  * --record-site-pages to record the new hashes.
  *
+ * Screenshots: an image at <section>/media/<page>/<name>.<ext> in the source is copied to
+ * public/docs/<section>/<page>/<name>.<ext>, and the page's relative link to it is pointed there.
+ * See scripts/lib/docs-media.mjs. Images from the last sync that the source no longer has are removed.
+ *
  * Pages ahead of the release: content/docs-site/_ahead.json lists pages this site took before
  * the release that ships them. A checkout that would take one back stops the sync before anything
  * is written. See scripts/lib/ahead.mjs.
@@ -33,6 +38,7 @@ import { createHash } from "node:crypto"
 import { fileURLToPath } from "node:url"
 import { applyGuides, writeAgentIndexes } from "./lib/guides-apply.mjs"
 import { checkAhead } from "./lib/ahead.mjs"
+import { isMedia, mediaDest, rewriteMediaLinks } from "./lib/docs-media.mjs"
 import { applyIntegrations } from "./lib/integrations-apply.mjs"
 import { SITE_PUBLISHED_SECTIONS, findPrivateData, publishFrontmatter, renameText, transformNav } from "./lib/docs-transform.mjs"
 
@@ -41,6 +47,8 @@ const DEST = path.join(SITE_ROOT, "content", "docs")
 const SITE_PAGES = path.join(SITE_ROOT, "content", "docs-site")
 const SITE_PAGE_SOURCES = path.join(SITE_PAGES, "_sources.json")
 const AHEAD = path.join(SITE_PAGES, "_ahead.json")
+const PUBLIC_DOCS = path.join(SITE_ROOT, "public", "docs")
+const MEDIA_RECORD = path.join(PUBLIC_DOCS, "_synced-media.json")
 const ARGS = process.argv.slice(2)
 const RECORD_SITE_PAGES = ARGS.includes("--record-site-pages")
 const WIKI_ROOT =
@@ -110,11 +118,24 @@ async function main() {
   const stale = []
   const problems = []
   const written = []
+  const media = []
+  const linkedMedia = []
   for (const file of await walk(SRC)) {
     const rel = path.relative(SRC, file)
     const [top] = rel.split(path.sep)
     if (SKIP_FILES.has(path.basename(rel))) continue
+    if (isMedia(rel)) {
+      const { dest, problem } = mediaDest(rel.split(path.sep).join("/"))
+      if (problem) problems.push(problem)
+      else media.push({ file, dest })
+      continue
+    }
     let text = await readFile(file, "utf8")
+    if (rel.endsWith(".md")) {
+      const rewritten = rewriteMediaLinks(text, rel.split(path.sep).join("/"))
+      text = rewritten.text
+      linkedMedia.push(...rewritten.linked.map((served) => ({ rel, served })))
+    }
     text = path.basename(rel) === "_nav.json" ? transformNav(text) : renameText(text)
     if (SITE_PUBLISHED_SECTIONS.has(top) && rel.endsWith(".md")) text = publishFrontmatter(text)
     const key = rel.split(path.sep).join("/")
@@ -140,6 +161,19 @@ async function main() {
     )
   }
 
+  // Screenshots: drop the ones the last sync copied, then copy this checkout's.
+  const previous = JSON.parse(await readFile(MEDIA_RECORD, "utf8").catch(() => "[]"))
+  for (const dest of previous) await rm(path.join(PUBLIC_DOCS, dest), { force: true })
+  for (const { file, dest } of media) {
+    await mkdir(path.dirname(path.join(PUBLIC_DOCS, dest)), { recursive: true })
+    await cp(file, path.join(PUBLIC_DOCS, dest))
+  }
+  const copied = new Set(media.map((m) => m.dest))
+  for (const { rel, served } of linkedMedia) {
+    if (!copied.has(served)) problems.push(`${rel}: image /docs/${served} is not in the source`)
+  }
+  await writeFile(MEDIA_RECORD, JSON.stringify([...copied].sort(), null, 2) + "\n", "utf8")
+
   // Guides are written on this site (content/docs-guides). Add them to the fresh pages:
   // their own nav section, and a back-link on every feature page a guide uses.
   const guideRun = await applyGuides(SITE_ROOT)
@@ -158,7 +192,7 @@ async function main() {
     console.error("sync stopped:\n" + problems.join("\n"))
     process.exit(1)
   }
-  console.log(`synced ${written.length} files → content/docs, public/docs/llms*.txt (${Object.keys(sourceHashes).length} site-maintained, ${guideRun.guides.length} guide(s))`)
+  console.log(`synced ${written.length} files, ${media.length} image(s) → content/docs, public/docs (${Object.keys(sourceHashes).length} site-maintained, ${guideRun.guides.length} guide(s))`)
 }
 
 main().catch((err) => {

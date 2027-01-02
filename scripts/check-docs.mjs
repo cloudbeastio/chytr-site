@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails if any shipped doc text contains private data or a link still on the source site's /docs/cockpit path.
-import { readFile, readdir } from "node:fs/promises"
+import { readFile, readdir, stat } from "node:fs/promises"
 import path from "node:path"
 import { findPrivateData } from "./lib/docs-transform.mjs"
 
@@ -22,6 +22,11 @@ for (const root of ["content/docs", "content/docs-site", "content/docs-guides", 
     const text = await readFile(file, "utf8")
     for (const hit of findPrivateData(text)) errors.push(`${file}: ${hit.name} "${hit.match}"`)
     if (/\/docs\/cockpit\b/.test(text)) errors.push(`${file}: stale docs link`)
+    // Every image a docs page shows must be a file this site serves.
+    for (const m of text.matchAll(/!\[[^\]]*\]\((\/docs\/[^)\s]+)\)/g)) {
+      const target = path.join("public", m[1])
+      if (!(await stat(target).then((s) => s.isFile(), () => false))) errors.push(`${file}: image ${m[1]} is missing`)
+    }
   }
 }
 if (errors.length) {
